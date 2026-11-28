@@ -441,6 +441,17 @@ def check_quoted_kela_getstring():
     return errors
 
 
+def check_readme_bbcode():
+    """README.bbcode (the ESOUI description) is generated from README.md."""
+    import readme_bbcode
+
+    generated = readme_bbcode.convert(read_text(readme_bbcode.SOURCE))
+    current = read_text(readme_bbcode.TARGET) if readme_bbcode.TARGET.exists() else ""
+    if current.replace("\r\n", "\n") != generated:
+        return ["README: README.bbcode does not match README.md; run python _tools/readme_bbcode.py"]
+    return []
+
+
 def check_versions():
     metadata = manifest_metadata(MANIFEST)
     version = metadata.get("Version", "")
@@ -776,6 +787,7 @@ def main():
     errors.extend(check_text_encoding())
     errors.extend(check_quoted_kela_getstring())
     errors.extend(check_versions())
+    errors.extend(check_readme_bbcode())
     errors.extend(check_library_dependencies())
     dialog_hook_errors = check_dialog_hooks()
     errors.extend(dialog_hook_errors)

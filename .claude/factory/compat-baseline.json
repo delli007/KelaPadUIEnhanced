@@ -1,0 +1,79 @@
+{
+ "addons": {
+  "ArkadiusTradeTools": {},
+  "CollectiblesTracker": {
+   "APIVersion": "101051 101052",
+   "AddOnVersion": "306061",
+   "Version": "3.6.6.1"
+  },
+  "LibCharacterKnowledge": {
+   "APIVersion": "101051 101052",
+   "AddOnVersion": "301050",
+   "Version": "3.1.5"
+  },
+  "LibCombat": {
+   "APIVersion": "101049 101050",
+   "AddOnVersion": "89",
+   "Version": "89"
+  },
+  "LibCustomMenu": {
+   "APIVersion": "101044 101045",
+   "AddOnVersion": "730",
+   "Version": "7.3.0"
+  },
+  "LibDebugLogger": {
+   "APIVersion": "101051 101052",
+   "AddOnVersion": "331",
+   "Version": "2.7.2"
+  },
+  "LibFoodDrinkBuff": {
+   "APIVersion": "101049 101050",
+   "AddOnVersion": "19",
+   "Version": "19"
+  },
+  "LibGroupCombatStats": {
+   "APIVersion": "101046 101047",
+   "AddOnVersion": "20261004",
+   "Version": "2026-10-04"
+  },
+  "LibItemLink": {
+   "APIVersion": "100031 100032",
+   "AddOnVersion": "940",
+   "Version": "9.4.0"
+  },
+  "LibSets": {
+   "APIVersion": "101051 101052",
+   "AddOnVersion": "0009040",
+   "Version": "0.9.4"
+  },
+  "LootLog": {
+   "APIVersion": "101051 101052",
+   "AddOnVersion": "410080",
+   "Version": "4.10.8"
+  },
+  "PersonalAssistant": {
+   "APIVersion": "101051",
+   "AddOnVersion": "20260927",
+   "Version": "2026.09.27"
+  },
+  "Raidificator": {
+   "APIVersion": "101051 101052",
+   "AddOnVersion": "408040",
+   "Version": "4.8.4"
+  },
+  "TamrielTradeCentre": {
+   "APIVersion": "101049",
+   "Version": "4.27.281.39281"
+  },
+  "USPF": {
+   "APIVersion": "101051",
+   "AddOnVersion": "70504",
+   "Version": "7.5.4"
+  }
+ },
+ "game": {
+  "api_version": "101051",
+  "branch": "live",
+  "commit": "f819c808d57e237707c76e7b52518e2589c9e191"
+ }
+}

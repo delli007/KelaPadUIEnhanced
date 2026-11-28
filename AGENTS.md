@@ -290,10 +290,12 @@ each one exists because the shortcut it forbids shipped a defect.
 - Preserve the five tooltip types, `QUAD1*` styles, `getStyleHeaderLine`, the
   `ZO_CRAFTING_TOOLTIP_STYLES` copy, the flattened settings list, and the
   KELAPADUI entry directly below Options.
-- At release time, keep `README.bbcode` in sync with `README.md`; it is the ESOUI listing
-  description. It has no tables and no `[code]` (use
-  `[font=Courier New][color=#4682B4]` for inline code), and each `[*]` item sits
-  on its own line inside `[list]` / `[/list]`.
+- `README.bbcode` (the ESOUI listing description) is generated from `README.md`:
+  edit `README.md`, then run `python _tools/readme_bbcode.py`; the audit fails when
+  they differ. The generator writes ESOUI's dialect (tables become lists, inline
+  code becomes `[font=Courier New][color=#4682B4]`, one `[*]` per line). Text only
+  the listing should show goes in `<!-- bbcode: ... -->`, and text it should leave
+  out between `<!-- bbcode-skip -->` and `<!-- /bbcode-skip -->`.
 - At release time, update `changelog.txt` (newest first) and affected docs for
   user-facing changes. Keep `## Version`, `## AddOnVersion`, the top `changelog.txt` version,
   and the release tag (`v<version>`) in sync; the audit checks the first three
@@ -305,6 +307,21 @@ each one exists because the shortcut it forbids shipped a defect.
   `## APIVersion` (`101051`). Bump `## APIVersion` and add the pair to
   `COMPATIBLE_VERSIONS` in `_tools/esoui_compat.py` on every game update; the
   release workflow fails when the pair is missing or not offered by ESOUI.
+
+## Agent factory
+
+Routine work has repo skills that run multi-agent workflows: `/kpui-bugfix`,
+`/kpui-feature`, `/kpui-triage`, and `/kpui-compat` (see `.claude/factory/README.md`).
+They start only by hand, never commit, push or post, and end with an in-game test
+checklist. Their checks are scripts any agent can run directly:
+
+- `python _tools/lua_names.py` - undefined names and stray globals in changed Lua
+  files (`--all` for every file; known findings in older code live in
+  `_tools/lua_names_baseline.json`).
+- `python _tools/l10n_review.py` - changed strings beside each translation, flagged.
+- `python _tools/game_terms.py "<term>"` - the game's own wording in every language.
+- `python _tools/compat_scan.py all` - base-game, dependency and add-on conflict checks.
+- `python _tools/sv_inspect.py` - what Fight Stats saved, one line per fight.
 
 ## Read next
 

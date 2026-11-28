@@ -1,5 +1,40 @@
 # KelaPadUI Enhanced
 
+> **AI disclosure:** The code in this add-on is written and refactored with the
+> help of AI (Claude, by Anthropic), under strict project guidance and with human
+> edits. I test it in game.
+
+## At a glance
+
+New in 3.0.0:
+
+- **Fight Stats (beta):** your recent fights on a gamepad character sheet, with a
+  one-screen Summary, your Stats per target, the Group page (members' DPS and HPS
+  through LibGroupCombatStats), and your Loadout. Boss fights are kept over trash
+  pulls, and battleground matches are saved as one entry.
+- **PersonalAssistant banking rules** from the gamepad inventory, next to the
+  permanent junk action.
+- **Account-wide settings:** share the game's Camera, Interface, Nameplates,
+  Social, and Combat options across your characters.
+- **Ability bar upgrades:** stack counts on both bars, an expiry warning, a
+  taller back row, and sliders for the attribute and health bars.
+- **Loot Log, Collectibles Tracker, and Raidificator** screens with filters, and
+  Master Merchant as a price source.
+
+Also included:
+
+- Item and guild store tooltips with TTC, ATT, and Master Merchant prices, deal
+  ratings, and your trading history.
+- A sets browser, item set and recipe search, achievement filters, a trait
+  research matrix, and a Character Knowledge browser.
+- The KELAPAD dashboard: daily resets, writs, pledges, events, research, and
+  inventory space at a glance.
+- Main-menu shortcuts, a dungeon finder with pledges, chat and map tools, and
+  companion information.
+- Fixes for the gamepad group menu and the battleground scoreboard.
+
+## About
+
 KelaPadUI Enhanced is a maintained successor to the original KelaPadUI add-on.
 It enhances the Elder Scrolls Online gamepad interface with extra item
 information, trading data, daily-progress tracking, and quick access to the
@@ -449,15 +484,19 @@ tracker:
 - [Open a bug report or feature request](https://github.com/delli007/KelaPadUIEnhanced/issues/new/choose)
 - [Browse open and closed issues](https://github.com/delli007/KelaPadUIEnhanced/issues)
 
+<!-- bbcode-skip -->
 If you do not have a GitHub account, you can also comment on the add-on page:
 [KelaPadUI Enhanced on ESOUI](https://www.esoui.com/downloads/info5044-KelaPadUIEnhanced.html).
 Tag the comment with `#bug`, `#enhancement`, `#request`, or `#issue` so it is
 mirrored into this tracker automatically.
+<!-- /bbcode-skip -->
+<!-- bbcode: If you do not have a GitHub account, you can also comment on this add-on. Start the comment with `#bug`, `#enhancement`, `#request`, or `#issue` and it is mirrored into the GitHub tracker automatically. -->
 
 Include the add-on version from the listing or `changelog.txt`, your platform
 (PC, PS5, or Xbox), whether ESO Plus is active, the steps that reproduce it, and the expected and actual result.
 `LibDebugLogger` (https://www.esoui.com/downloads/info2275-LibDebugLogger.html) output helps when the game logs an error.
 
+<!-- bbcode-skip -->
 ## Documentation
 
 - `docs/SETTINGS.md` - settings model, IDs, and how to add or retire a setting.
@@ -467,6 +506,8 @@ Include the add-on version from the listing or `changelog.txt`, your platform
 - `docs/RELEASING.md` - packaging, GitHub Actions, and ESOUI upload.
 - `TODO.md` - deferred work and rated candidate enhancements.
 - `changelog.txt` - release history.
+- `.claude/factory/README.md` - the agent factory used to develop and check this add-on.
+<!-- /bbcode-skip -->
 
 ## Credits
 

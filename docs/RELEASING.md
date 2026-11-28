@@ -38,8 +38,8 @@ The script verifies its own output and fails when:
 
 - the manifest is not at the archive root of the add-on folder;
 - a manifest-listed file is missing;
-- a development path (`_tools`, `docs`, `.git`, `.github`, `dist`,
-  `__pycache__`) or file (`*.py`, `*.bbcode`, `AGENTS.md`, `TODO.md`,
+- a development path (`_tools`, `docs`, `.git`, `.github`, `.claude`, `.factory`,
+  `dist`, `__pycache__`) or file (`*.py`, `*.bbcode`, `AGENTS.md`, `TODO.md`,
   `.gitignore` or a build artifact) leaked into the archive.
 
 Everything else in the tree ships, so new textures and data files need no
@@ -77,10 +77,11 @@ updatefile=<the zip>
 `https://api.esoui.com/addons/updatetest` is the equivalent test endpoint. The
 release workflow posts the same request there first and only publishes when it
 is accepted, so a malformed field fails the job without touching the listing.
-`README.bbcode` is the source of the listing's long description and is uploaded
-with every release. Keep it in sync with `README.md` and in the ESOUI dialect:
-no tables and no `[code]` (use `[font=Courier New][color=#4682B4]` for inline
-code), and one indented `[*]` item per line between `[list]` and `[/list]`.
+`README.bbcode` is the listing's long description and is uploaded with every
+release. It is generated from `README.md` by `python _tools/readme_bbcode.py` in
+ESOUI's dialect (no tables, no `[code]`, inline code as
+`[font=Courier New][color=#4682B4]`, one indented `[*]` per line), and the audit
+fails when it is out of date, so the release workflow never uploads a stale one.
 
 ### Changelog field
 

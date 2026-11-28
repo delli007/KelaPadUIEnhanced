@@ -33,7 +33,8 @@ CHANGELOG = ROOT / "changelog.txt"
 
 # Never shipped. Everything else in the tree is included, so new textures or
 # data files are picked up without editing this list.
-EXCLUDE_DIRS = {".git", ".github", "_tools", "docs", "dist", "__pycache__"}
+# .claude holds the agent factory (skills, agents, workflows) and .factory its run folders.
+EXCLUDE_DIRS = {".git", ".github", ".claude", ".factory", "_tools", "docs", "dist", "__pycache__"}
 EXCLUDE_SUFFIXES = {".py", ".pyc", ".pyo", ".bak", ".tmp", ".log", ".zip", ".bbcode"}
 EXCLUDE_FILES = {"AGENTS.md", "TODO.md", ".gitignore"}
 

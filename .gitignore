@@ -12,3 +12,7 @@ _tools/.translation_cache.json
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Claude Code agent factory: Lua parser cache and per-run working folders
+_tools/.node/
+.factory/

@@ -1,0 +1,167 @@
+{
+ "kpui_core/kpui_settings_gamepad.lua": {
+  "undefined": [],
+  "globals": [
+   "SETTING_TYPE_KELA",
+   "kela_SettingsData"
+  ]
+ },
+ "kpui_core/kpui_tooltip_gamepad.lua": {
+  "undefined": [
+   "SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS",
+   "SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS_INACTIVE",
+   "SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS_INACTIVE_PERCENT",
+   "SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS_PERCENT"
+  ],
+  "globals": [
+   "kelaReColorDescription"
+  ]
+ },
+ "kpui_core/kpui_tooltip_styles.lua": {
+  "undefined": [],
+  "globals": [
+   "kelaTotalRedefineStyles"
+  ]
+ },
+ "kpui_core/kpui_utils.lua": {
+  "undefined": [],
+  "globals": [
+   "getStyleHeaderLine",
+   "kelaGetAlliance",
+   "spairs"
+  ]
+ },
+ "kpui_features/fixes/kpui_basegame_fixes.lua": {
+  "undefined": [
+   "ZO_BATTLEGROUND_SCOREBOARD_PLAYER_SMALL_ROW_HEIGHT_GAMEPAD"
+  ],
+  "globals": []
+ },
+ "kpui_features/kpui_info_tooltip.lua": {
+  "undefined": [],
+  "globals": [
+   "kelaReplaceTooltips"
+  ]
+ },
+ "kpui_features/kpui_map_rally.lua": {
+  "undefined": [
+   "ZO_WorldMapScroll"
+  ],
+  "globals": []
+ },
+ "kpui_features/sets/kpui_sets_gamepad.lua": {
+  "undefined": [
+   "ANIMATE_INSTANTLY",
+   "FORCE_FULL_DURABILITY",
+   "NOT_EQUIPPED",
+   "NO_CREATOR_NAME",
+   "gotEntry"
+  ],
+  "globals": [
+   "GetDataTypeInfo"
+  ]
+ },
+ "kpui_features/tradinghouse/kpui_trading_history.lua": {
+  "undefined": [
+   "kpuiSavedVariablesBuyingData",
+   "kpuiSavedVariablesListingData"
+  ],
+  "globals": []
+ },
+ "kpui_features/tradinghouse/kpui_tradinghouse_controls.lua": {
+  "undefined": [
+   "ArkadiusTradeToolsSalesGraph",
+   "TEXT_VERTICAL_ALIGN_CENTER"
+  ],
+  "globals": []
+ },
+ "kpui_features/tradinghouse/kpui_tradinghouse_hooks.lua": {
+  "undefined": [
+   "ctlAlchemyTooltip",
+   "ctlCreationTooltip",
+   "ctlEnchantingTooltip",
+   "ctlListingClearProfitAmountLabel",
+   "ctlListingPriceLabel",
+   "ctlProvisionerTooltip"
+  ],
+  "globals": [
+   "ctlAlchemyTooltip",
+   "ctlCreationTooltip",
+   "ctlEnchantingTooltip",
+   "ctlListingClearProfitAmountLabel",
+   "ctlListingPriceLabel",
+   "ctlProvisionerTooltip"
+  ]
+ },
+ "kpui_features/tradinghouse/kpui_tradinghouse_shared.lua": {
+  "undefined": [
+   "KPUI_ATTGraph",
+   "ctlCraftingComponentsInfo",
+   "ctlCreationGraph",
+   "ctlCreationInfo",
+   "ctlCreationListings",
+   "ctlCreationOther",
+   "ctlCreationTooltip",
+   "ctlItemTypeGuildStat",
+   "ctlOtherQualityInfo",
+   "ctlPreviousListings",
+   "ctlProductMaterialInfoRow",
+   "ctlProvisionerTooltip",
+   "ctlResultGraph",
+   "ctlResultInfo",
+   "ctlResultListings",
+   "ctlResultNotes",
+   "ctlResultOther",
+   "ctlSourceGraph",
+   "ctlSourceInfo",
+   "ctlSourceListings",
+   "ctlSourceNotes",
+   "ctlSourceOther",
+   "ctlTradingInfo"
+  ],
+  "globals": []
+ },
+ "kpui_features/tradinghouse/kpui_tradinghouse_tooltips.lua": {
+  "undefined": [
+   "KPUI_ATTGraph",
+   "ctlCraftingComponentsInfo",
+   "ctlCreationGraph",
+   "ctlCreationInfo",
+   "ctlCreationListings",
+   "ctlCreationOther",
+   "ctlItemTypeGuildStat",
+   "ctlOtherQualityInfo",
+   "ctlPreviousListings",
+   "ctlProductMaterialInfoRow",
+   "ctlResultGraph",
+   "ctlResultInfo",
+   "ctlResultListings",
+   "ctlResultOther",
+   "ctlSourceGraph",
+   "ctlSourceInfo",
+   "ctlSourceListings",
+   "ctlSourceOther",
+   "ctlTradingInfo"
+  ],
+  "globals": [
+   "ctlCraftingComponentsInfo",
+   "ctlCreationGraph",
+   "ctlCreationInfo",
+   "ctlCreationListings",
+   "ctlCreationOther",
+   "ctlItemTypeGuildStat",
+   "ctlOtherQualityInfo",
+   "ctlPreviousListings",
+   "ctlProductMaterialInfoRow",
+   "ctlResultGraph",
+   "ctlResultInfo",
+   "ctlResultListings",
+   "ctlResultOther",
+   "ctlSourceGraph",
+   "ctlSourceInfo",
+   "ctlSourceListings",
+   "ctlSourceOther",
+   "ctlTradingInfo"
+  ]
+ }
+}
