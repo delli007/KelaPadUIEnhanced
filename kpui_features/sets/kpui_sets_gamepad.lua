@@ -335,7 +335,6 @@ end
 function Kela_Sets_List:GetBackKeybindCallback()
     return function()
 		self:Deactivate()
-		kelaReColorDescription(false)
 		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP)
         KELA_SETS:ActivateCategories()
     end
@@ -1714,7 +1713,6 @@ function Kela_Sets_List:OnSelectionChanged(oldData, newData)
 	if self.showInfoTooltip then
 		if newData then
 			KELA_LAST_SELECTED_DATA = ZO_ScrollList_GetSelectedData(self.list)
-			kelaReColorDescription(true)
 			KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP)
 			KPUI_GAMEPAD_TOOLTIPS:LayoutSetTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP, newData)		
 			KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybindStripDescriptor)
@@ -1738,13 +1736,6 @@ function Kela_Sets:Initialize(control)
     ZO_Gamepad_ParametricList_Screen.Initialize(self, control, ZO_GAMEPAD_HEADER_TABBAR_DONT_CREATE, nil, KELA_SETS_SCENE)
     local kelaSetsFragment = ZO_FadeSceneFragment:New(control)
     KELA_SETS_SCENE:AddFragment(kelaSetsFragment)
-    -- The set list recolors the game-wide inactive-bonus strings; restore them
-    -- however the scene is left, not only through the list's back keybind.
-    KELA_SETS_SCENE:RegisterCallback("StateChange", function(_, newState)
-        if newState == SCENE_HIDDEN then
-            kelaReColorDescription(false)
-        end
-    end)
     self.headerData = {
         titleText = GetString(KELA_MAINMENU_SETS),
     }

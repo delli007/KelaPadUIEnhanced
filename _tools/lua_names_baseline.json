@@ -6,17 +6,6 @@
    "kela_SettingsData"
   ]
  },
- "kpui_core/kpui_tooltip_gamepad.lua": {
-  "undefined": [
-   "SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS",
-   "SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS_INACTIVE",
-   "SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS_INACTIVE_PERCENT",
-   "SI_ITEM_FORMAT_STR_SET_PROPERTY_BONUS_PERCENT"
-  ],
-  "globals": [
-   "kelaReColorDescription"
-  ]
- },
  "kpui_core/kpui_tooltip_styles.lua": {
   "undefined": [],
   "globals": [
