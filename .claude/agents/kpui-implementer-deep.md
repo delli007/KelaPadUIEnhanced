@@ -16,6 +16,10 @@ Rules (AGENTS.md has the full list):
 - Prove every API, constant, template and library call exists before using it:
   grep `../../../esoui-sourcecode/ESOUIDocumentation.txt`, the base-game source, or the
   library's own folder. Never guess.
+- A check for a name that does not exist yet (`if ZO_FOO == nil then`) is often a
+  guard that turns a workaround off once the game ships its own fix. Before removing
+  one, run `git -C ../../../esoui-sourcecode grep -n <name> origin/pts`; if the test
+  server defines it, keep the guard.
 - New user text goes in `kpui_lang/en.lua` only; do not run the translation script or
   touch the other locale files, the changelog, READMEs, or version fields.
 - Edit files in place and keep their line endings.

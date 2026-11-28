@@ -34,6 +34,9 @@ caused bugs before) or `nit` (style, naming, a comment). Unsure means `nit`.
 - User-facing text through `KELA_*` ids in `en.lua`, read with `GetString(KELA_FOO)`.
 - No TODO/FIXME/HACK/XXX markers; no `SI_*` assignments.
 - New files in `KelaPadUIEnhanced.txt`; static data in `kpui_data/`.
+- A removed `== nil` guard on a game name is important when the test server defines
+  that name (`git -C ../../../esoui-sourcecode grep -n <name> origin/pts`): the guard
+  turns a workaround off once the game ships the fix.
 
 ## Strings (`en.lua` changed)
 
