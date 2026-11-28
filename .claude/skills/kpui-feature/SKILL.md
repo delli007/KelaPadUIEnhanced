@@ -19,7 +19,9 @@ Build a feature with the factory (see `.claude/factory/README.md`). Input: $ARGU
    stop. To revise, edit `plan.md` with their answers (keep it short) and ask again.
 4. On approval, run `kpui-feature` again with
    `{ "run": ..., "task": ..., "stage": "build", "phase": 1, "route": <route.json> }`.
-5. Show the build `summary` and report path. Stop there: the user tests the phase in
+5. If `releaseNote` is not empty, append it as a `- ` line in `docs/UNRELEASED.md`
+   (one line per feature: on later phases, rewrite that feature's line rather than
+   adding another). Show the build `summary`, the release note and the `checklist`. Stop there: the user tests the phase in
    game (AGENTS.md). Tell them to run `/kpui-feature continue <run id> 2` afterwards.
 
 **Continue** (`continue <run id> [phase]`): check the tree is clean except for the

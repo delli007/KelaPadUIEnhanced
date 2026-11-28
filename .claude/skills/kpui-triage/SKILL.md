@@ -14,6 +14,6 @@ Triage open issues with the factory (see `.claude/factory/README.md`). $ARGUMENT
 2. Make `.factory/runs/<date +%Y%m%d-%H%M>-triage/`.
 3. Run the saved workflow `kpui-triage` with
    `{ "run": "<run folder>", "issues": [{ "number": n, "title": "..." }, ...], "skipped": <count> }`.
-4. Show the returned table and the report path. Ask the user which suggestion to start,
+4. Show the returned table. Ask the user which suggestion to start,
    if any. Do not post the draft replies, add labels, or close issues unless the user
    asks for that specific action.

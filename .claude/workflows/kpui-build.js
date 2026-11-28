@@ -1,13 +1,13 @@
 export const meta = {
   name: 'kpui-build',
-  description: 'KelaPadUI: scout, route, plan, implement with gates, blind review, refute, loop, report',
+  description: 'KelaPadUI: scout, route, plan, implement with gates, blind review, refute, loop, summarise',
   whenToUse: 'Run by /kpui-bugfix and /kpui-feature. Args: { run, task, mode, issue?, phase?, route?, skipScout?, planExists? }',
   phases: [
     { title: 'Scout', detail: 'context.md and difficulty' },
     { title: 'Plan', detail: 'plan.md for M and L work' },
     { title: 'Build', detail: 'implement and pass the gates' },
     { title: 'Review', detail: 'blind reviewers, then refuters' },
-    { title: 'Report', detail: 'report.md and the in-game checklist' },
+    { title: 'Report', detail: 'summary, release note and the in-game checklist' },
   ],
 }
 
@@ -180,9 +180,28 @@ const data = {
   checklist: impl ? impl.checklist : [],
   implementerNotes: impl ? impl.notes || '' : '',
 }
-const summary = await agent(
-  `Write ${run}/report.md from this run data, then answer with a summary of at most 12 lines ` +
-  `(status, files, open findings, how to test in game):\n${JSON.stringify(data, null, 1)}`,
-  { agentType: 'kpui-judge', label: 'report' })
+const OUTCOME = {
+  type: 'object',
+  properties: {
+    summary: { type: 'string' },
+    releaseNote: { type: 'string' },
+    checklist: { type: 'array', items: { type: 'string' } },
+  },
+  required: ['summary', 'releaseNote', 'checklist'],
+}
+const outcome = await agent(
+  `Summarise this run. Return:\n` +
+  `- summary: at most 8 lines (status, files changed, gate results, open findings if any).\n` +
+  `- releaseNote: one changelog bullet for players in the voice of changelog.txt: short, friendly, ` +
+  `names the area of the game, no file or function names, no leading "- ". Empty when nothing ` +
+  `players see changed or when status is not done.\n` +
+  `- checklist: the in-game test steps, at most 6, each one line.\n` +
+  `${JSON.stringify(data, null, 1)}`,
+  { agentType: 'kpui-judge', schema: OUTCOME, label: 'summary' })
 
-return { status, reason, run, report: `${run}/report.md`, difficulty: route.difficulty, files: data.files, summary }
+return {
+  status, reason, run, difficulty: route.difficulty, files: data.files,
+  summary: outcome ? outcome.summary : `${status}: ${reason}`,
+  releaseNote: outcome && status === 'done' ? outcome.releaseNote : '',
+  checklist: outcome ? outcome.checklist : data.checklist,
+}

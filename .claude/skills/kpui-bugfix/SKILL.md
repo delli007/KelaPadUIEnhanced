@@ -1,6 +1,6 @@
 ---
 name: kpui-bugfix
-description: Fix one KelaPadUI Enhanced bug, from a GitHub issue number or a description, with blind multi-agent review. Ends with a report and an in-game test checklist; never commits.
+description: Fix one KelaPadUI Enhanced bug, from a GitHub issue number or a description, with blind multi-agent review. Ends with a summary, a release note for the next version, and an in-game test checklist; never commits.
 argument-hint: "<#issue or description>"
 disable-model-invocation: true
 ---
@@ -18,7 +18,10 @@ Fix a bug with the factory (see `.claude/factory/README.md`). The input is: $ARG
 3. Run the saved workflow `kpui-bugfix` with args
    `{ "run": ".factory/runs/<id>", "task": "...", "issue": <number or omit> }`.
    Do not read the run folder while it works.
-4. When it returns, show the user its `summary`, the report path, and the status:
-   - `done`: ask them to /reloadui and follow the checklist in the report.
-   - `escalate`: say why (the `reason`) and that the open findings are in the report.
+4. When it returns:
+   - `done`: if `releaseNote` is not empty, append it as a `- ` line under the list in
+     `docs/UNRELEASED.md` (add an issue reference like `(#42)` when there was one).
+     Show the `summary`, the release note, and the `checklist`; ask the user to
+     /reloadui and work through the checklist.
+   - `escalate`: show the `summary` and say why (the `reason`); add no release note.
    Do not commit, push, comment on the issue, or start another run.

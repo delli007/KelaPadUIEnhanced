@@ -3,6 +3,13 @@
 Two things get published per release: the add-on zip and, optionally, an update
 to the ESOUI listing. Both are automated from a version tag.
 
+## Release notes
+
+During development, each user-facing change gets one bullet in
+`docs/UNRELEASED.md` (the factory skills add them). At release, those bullets
+become the new `changelog.txt` entry and the list in `docs/UNRELEASED.md` is
+emptied.
+
 ## Version rules
 
 - `## Version` in `KelaPadUIEnhanced.txt` is `major.minor.patch`.

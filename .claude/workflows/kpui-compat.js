@@ -5,7 +5,7 @@ export const meta = {
   phases: [
     { title: 'Scan', detail: 'compat_scan.py for live, PTS, add-ons, conflicts' },
     { title: 'Assess', detail: 'one analyst per item, refuter for breaking ones' },
-    { title: 'Report', detail: 'compat.md' },
+    { title: 'Report', detail: 'risk table' },
   ],
 }
 
@@ -63,7 +63,7 @@ if (!scan) {
 }
 let items = scan.items
 if (items.length > maxItems) {
-  log(`${items.length} items found; assessing the first ${maxItems}, the rest are listed in the report unassessed.`)
+  log(`${items.length} items found; assessing the first ${maxItems}, the rest are listed unassessed.`)
 }
 const assessed = items.slice(0, maxItems)
 
@@ -83,11 +83,11 @@ const results = await pipeline(assessed,
 
 phase('Report')
 const summary = await agent(
-  `Write ${run}/compat.md: the scan summary, then a table of items by risk (breaks, watch, none) with evidence and ` +
+  `Return as text, writing no file: the scan summary, then a table of items by risk (breaks, watch, none) with evidence and ` +
   `the fix, then the items not assessed. End with whether the baseline can be accepted (no "breaks" left). ` +
   `Answer with the table and that last line only.\n` +
   `${JSON.stringify({ summary: scan.summary, results: results.filter(Boolean), notAssessed: items.slice(maxItems) }, null, 1)}`,
   { agentType: 'kpui-judge', label: 'report' })
 
 const breaks = results.filter(r => r && r.risk && r.risk.risk === 'breaks').length
-return { status: 'done', run, report: `${run}/compat.md`, breaks, summary }
+return { status: 'done', run, breaks, summary }

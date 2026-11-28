@@ -20,7 +20,7 @@ What is checked (`_tools/compat_scan.py`):
 Steps:
 1. Make `.factory/runs/<date +%Y%m%d-%H%M>-compat/`.
 2. Run the saved workflow `kpui-compat` with `{ "run": "<run folder>", "maxItems": <input or 12> }`.
-3. Show the returned table, the number of `breaks`, and the report path.
+3. Show the returned table, the number of `breaks`, and the summary.
 4. If there are no `breaks`, ask the user whether to accept the new baseline; only on a
    yes run `python _tools/compat_scan.py accept`. When the API version moved, remind them
    that `## APIVersion` and `_tools/esoui_compat.py` need the new pair at release (AGENTS.md).

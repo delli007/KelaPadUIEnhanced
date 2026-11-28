@@ -4,7 +4,7 @@ export const meta = {
   whenToUse: 'Started by /kpui-triage. Args: { run, issues: [{ number, title }], skipped? }',
   phases: [
     { title: 'Classify', detail: 'one Haiku triager per issue' },
-    { title: 'Report', detail: 'triage.md' },
+    { title: 'Report', detail: 'ranked table' },
   ],
 }
 
@@ -39,9 +39,9 @@ const results = (await pipeline(issues,
 
 phase('Report')
 const summary = await agent(
-  `Write ${args.run}/triage.md: a table of these issues ranked by what to do first (high-severity bugs, then ` +
+  `Return as text, writing no file: a table of these issues ranked by what to do first (high-severity bugs, then ` +
   `requests that are small, then the rest), each with its suggested next command, and the draft replies below ` +
-  `the table marked "not posted". Then answer with the table only.\n${JSON.stringify(results, null, 1)}`,
+  `the table marked "not posted".\n${JSON.stringify(results, null, 1)}`,
   { agentType: 'kpui-judge', label: 'report' })
 
-return { status: 'done', run: args.run, report: `${args.run}/triage.md`, issues: results.length, summary }
+return { status: 'done', run: args.run, issues: results.length, summary }

@@ -19,7 +19,8 @@ each one exists because the shortcut it forbids shipped a defect.
   `README.md`, `README.bbcode`, or the version fields, and do not polish docs
   for a feature that may still change. Add new strings to `en.lua` only (English
   loads first, so a locale without them shows English) and keep the audit
-  passing. Do all of that in one pass when the user says it is time to release.
+  passing. Note each user-facing change as one bullet in `docs/UNRELEASED.md`
+  instead. Do all of that in one pass when the user says it is time to release.
 - **Prove every API exists before using it.** The base-game UI source is at
   `..\..\..\esoui-sourcecode\esoui` (read-only) and the full API list is
   `..\..\..\esoui-sourcecode\ESOUIDocumentation.txt`. Grep both. Things that
@@ -296,8 +297,8 @@ each one exists because the shortcut it forbids shipped a defect.
   code becomes `[font=Courier New][color=#4682B4]`, one `[*]` per line). Text only
   the listing should show goes in `<!-- bbcode: ... -->`, and text it should leave
   out between `<!-- bbcode-skip -->` and `<!-- /bbcode-skip -->`.
-- At release time, update `changelog.txt` (newest first) and affected docs for
-  user-facing changes. Keep `## Version`, `## AddOnVersion`, the top `changelog.txt` version,
+- At release time, turn `docs/UNRELEASED.md` into the new `changelog.txt` entry
+  (newest first), empty its list, and update affected docs for user-facing changes. Keep `## Version`, `## AddOnVersion`, the top `changelog.txt` version,
   and the release tag (`v<version>`) in sync; the audit checks the first three
   and the release workflow rejects a mismatched tag.
 - `changelog.txt` is also the ESOUI changelog, uploaded in full on every release.

@@ -2,14 +2,14 @@
 
 Repo-specific skills, agents and workflows for routine work on KelaPadUI
 Enhanced. Everything starts by hand and nothing commits, pushes, posts, or
-ships: each run ends with a report and an in-game test checklist, as
+ships: each run ends with a short summary and an in-game test checklist, as
 AGENTS.md requires ("The user tests in game; you do not ship").
 
 ## Kickoff
 
 | Command | Does | Workflow |
 | --- | --- | --- |
-| `/kpui-bugfix <#issue or text>` | Find the cause, fix it, review it blind, report | `kpui-bugfix` (runs `kpui-build`) |
+| `/kpui-bugfix <#issue or text>` | Find the cause, fix it, review it blind, add a release note | `kpui-bugfix` (runs `kpui-build`) |
 | `/kpui-feature "<description>"` | Plan (you approve `plan.md`), then build one phase at a time | `kpui-feature` (runs `kpui-build`) |
 | `/kpui-triage` | Classify open GitHub issues (ESOUI comments are mirrored there) and suggest the next command | `kpui-triage` |
 | `/kpui-compat` | Base-game (live and PTS), dependency, and add-on conflict checks | `kpui-compat` |
@@ -26,11 +26,14 @@ AGENTS.md requires ("The user tests in game; you do not ship").
    Reviewers see the diff and `plan.md`, never the implementer's reasoning.
 6. A refuter (Sonnet) tries to disprove each finding; findings need evidence.
 7. The judge (Sonnet) sends confirmed important findings back to step 4 (at most
-   three rounds), or writes `report.md`.
+   three rounds), or returns a summary, a one-line release note for players, and
+   the in-game checklist. The skill appends the note to `docs/UNRELEASED.md`, which
+   becomes the next `changelog.txt` entry at release time.
 
 ## Files
 
-- `.factory/runs/<id>/` (not in git): `context.md`, `plan.md`, `changes.txt`, `findings.json`, `report.md`.
+- `.factory/runs/<id>/` (not in git): `context.md`, `plan.md`, `changes.txt`, `findings.json`.
+- `docs/UNRELEASED.md`: release notes for the next version, one bullet per fix or feature.
 - `.claude/factory/compat-baseline.json`: the base-game commit, API version and dependency versions last accepted by `/kpui-compat`.
 - [review-rubric.md](review-rubric.md): what each reviewer checks and how a finding must be backed.
 - [routing.md](routing.md): difficulty, risk tags, and which model and effort each role uses.
