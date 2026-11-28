@@ -323,6 +323,8 @@ checklist. Their checks are scripts any agent can run directly:
 - `python _tools/game_terms.py "<term>"` - the game's own wording in every language.
 - `python _tools/compat_scan.py all` - base-game, dependency and add-on conflict checks.
 - `python _tools/sv_inspect.py` - what Fight Stats saved, one line per fight.
+- `python _tools/factory_gates.py <run folder>` - a run's changed files from git, plus
+  the audit and lua_names, as JSON.
 
 ## Read next
 

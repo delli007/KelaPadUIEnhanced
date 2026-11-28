@@ -34,6 +34,7 @@ These areas shipped real bugs before; the reviewers look harder at them.
 | Conventions review | `kpui-review-conventions` | Haiku | low |
 | Strings review | `kpui-review-l10n` | Haiku | low |
 | Refuter | `kpui-refuter` | Sonnet | medium |
+| Gates check | `kpui-gates` (runs `_tools/factory_gates.py`) | Haiku | low |
 | Judge | `kpui-judge` | Sonnet | low |
 | Compatibility analyst | `kpui-compat-analyst` | Sonnet | medium |
 

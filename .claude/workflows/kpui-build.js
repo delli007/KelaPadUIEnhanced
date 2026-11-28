@@ -5,7 +5,7 @@ export const meta = {
   phases: [
     { title: 'Scout', detail: 'context.md and difficulty' },
     { title: 'Plan', detail: 'plan.md for M and L work' },
-    { title: 'Build', detail: 'implement and pass the gates' },
+    { title: 'Build', detail: 'implement, then check the gates from git' },
     { title: 'Review', detail: 'blind reviewers, then refuters' },
     { title: 'Report', detail: 'summary, release note and the in-game checklist' },
   ],
@@ -32,13 +32,21 @@ const ROUTE = {
 const IMPL = {
   type: 'object',
   properties: {
-    files: { type: 'array', items: { type: 'string' } },
-    gatesPass: { type: 'boolean' },
-    gateOutput: { type: 'string' },
     checklist: { type: 'array', items: { type: 'string' } },
     notes: { type: 'string' },
   },
-  required: ['files', 'gatesPass', 'gateOutput', 'checklist'],
+  required: ['checklist'],
+}
+// What actually changed and whether the gates pass, from git and the scripts
+// (_tools/factory_gates.py), never from the implementer's own account.
+const GATES = {
+  type: 'object',
+  properties: {
+    files: { type: 'array', items: { type: 'string' } },
+    gatesPass: { type: 'boolean' },
+    gateOutput: { type: 'string' },
+  },
+  required: ['files', 'gatesPass', 'gateOutput'],
 }
 const FINDING = {
   type: 'object',
@@ -97,6 +105,7 @@ const implEffort = route.difficulty === 'S' ? 'medium' : 'high'
 const key = f => `${f.file}:${f.line}:${f.claim.slice(0, 60)}`
 let pending = []
 let impl = null
+let gates = null
 let status = 'done'
 let reason = 'No confirmed findings.'
 const rounds = []
@@ -115,10 +124,28 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
     reason = 'The implementer did not finish.'
     break
   }
-  if (!impl.gatesPass) {
+  gates = await agent(`Run folder: ${run}`, { agentType: 'kpui-gates', schema: GATES, label: `gates r${round}` })
+  if (!gates) {
     status = 'escalate'
-    reason = `Gates still fail after five fix attempts: ${impl.gateOutput}`
+    reason = 'The gates check did not finish.'
     break
+  }
+  if (!gates.files.length) {
+    status = 'escalate'
+    reason = 'The implementer changed no files.'
+    break
+  }
+  if (!gates.gatesPass) {
+    const gateKey = `gates:${gates.gateOutput.slice(-200)}`
+    if (round === MAX_ROUNDS || seenImportant.has(gateKey)) {
+      status = 'escalate'
+      reason = `The gates fail: ${gates.gateOutput}`
+      break
+    }
+    seenImportant.add(gateKey)
+    pending = [{ file: 'gates', line: 0, claim: 'The audit or lua_names fails', evidence: gates.gateOutput, severity: 'important' }]
+    log(`Round ${round}: the gates fail; sending their output back to the implementer.`)
+    continue
   }
 
   phase('Review')
@@ -126,7 +153,7 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
     { agentType: correctness, label: 'correctness' },
     { agentType: 'kpui-review-conventions', label: 'conventions' },
   ]
-  const stringsChanged = impl.files.some(f => /kpui_lang[\\/]en\.lua$/.test(f)) || route.risks.includes('strings')
+  const stringsChanged = gates.files.some(f => /kpui_lang[\\/]en\.lua$/.test(f)) || route.risks.includes('strings')
   if (stringsChanged) {
     reviewers.push({ agentType: 'kpui-review-l10n', label: 'strings' })
   }
@@ -144,7 +171,7 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
           .then(v => (v && v.confirmed ? f : null))))
     })
   const confirmed = perReviewer.filter(Boolean).flat().filter(Boolean)
-  rounds.push({ round, files: impl.files, confirmed: confirmed.length })
+  rounds.push({ round, files: gates.files, confirmed: confirmed.length })
   log(`Round ${round}: ${confirmed.length} confirmed important finding(s), ${nits.length} nit(s) so far.`)
   if (!confirmed.length) {
     status = 'done'
@@ -173,8 +200,8 @@ const data = {
   task, mode, issue: args.issue || null, phase: args.phase || null, route,
   models: { implementer, correctness, implEffort },
   status, reason, rounds,
-  files: impl ? impl.files : [],
-  gates: impl ? impl.gateOutput : null,
+  files: gates ? gates.files : [],
+  gates: gates ? gates.gateOutput : null,
   openFindings: status === 'done' ? [] : pending,
   nits: nits.map(n => `${n.file}:${n.line} ${n.claim}`),
   checklist: impl ? impl.checklist : [],

@@ -20,12 +20,12 @@ Rules (AGENTS.md has the full list):
   touch the other locale files, the changelog, READMEs, or version fields.
 - Edit files in place and keep their line endings.
 
-After editing, run these gates and fix what they report, up to five rounds:
-  python _tools/audit_addon.py
-  python _tools/lua_names.py
-  npx.cmd --yes luaparse <each changed .lua file>   (on Windows; npx elsewhere)
+After editing, run the gates and fix what they report, up to five rounds:
+  python _tools/factory_gates.py <run folder>
+It lists the changed files from git, writes `<run>/changes.txt`, and runs the audit
+and lua_names (which parses every changed Lua file). The workflow runs it again
+after you finish and trusts that result, not your answer.
 
-Then write the list of files you changed, one per line, to `<run>/changes.txt`.
-Never commit, push, tag, or post. Return what the schema asks for: the files you
-changed, whether the gates pass, their last output in a few lines, and an in-game
-test checklist for this change (steps the user can follow after /reloadui).
+Never commit, push, tag, or post. Return what the schema asks for: an in-game test
+checklist for this change (steps the user can follow after /reloadui) and notes on
+anything you saw outside the scope.

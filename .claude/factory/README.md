@@ -20,7 +20,10 @@ AGENTS.md requires ("The user tests in game; you do not ship").
 2. Router (Haiku) rates the work S, M or L and lists risk tags (see [routing.md](routing.md)).
 3. For M and L, a planner (Sonnet; Opus for L) writes `plan.md`.
 4. The implementer (Sonnet; Opus for L) edits and runs the gates until they pass
-   (at most five rounds): `audit_addon.py`, `lua_names.py`, a Lua parse check.
+   (at most five rounds). Then a gates agent (Haiku) runs `_tools/factory_gates.py`,
+   and the workflow trusts only that: the changed files come from `git status`, and
+   the audit and `lua_names.py` (which parses every changed Lua file) must pass. No
+   change escalates; failing gates go back to the implementer as a finding.
 5. Blind review in parallel: correctness (the other model family from the
    implementer), conventions (Haiku), strings (Haiku, only when `en.lua` changed).
    Reviewers see the diff and `plan.md`, never the implementer's reasoning.
@@ -38,7 +41,7 @@ AGENTS.md requires ("The user tests in game; you do not ship").
 - [review-rubric.md](review-rubric.md): what each reviewer checks and how a finding must be backed.
 - [routing.md](routing.md): difficulty, risk tags, and which model and effort each role uses.
 - Scripts the agents run instead of reasoning: `_tools/lua_names.py`, `l10n_review.py`,
-  `game_terms.py`, `compat_scan.py`, `sv_inspect.py`, plus `audit_addon.py` and `translate_kpui_lang.py`.
+  `game_terms.py`, `compat_scan.py`, `sv_inspect.py`, `factory_gates.py`, plus `audit_addon.py` and `translate_kpui_lang.py`.
 
 Start from a clean working tree: the reviewers judge `git diff`, so unrelated
 uncommitted edits would be reviewed as part of the run.
