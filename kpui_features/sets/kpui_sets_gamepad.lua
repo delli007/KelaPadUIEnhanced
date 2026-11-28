@@ -19,6 +19,11 @@ local KELA_SETS_ROW_DROPDLC = 6
 -- data.row, not by list position.
 local KELA_SETS_ROW_SEARCH = 7
 
+-- The base UI keeps these as file-local constants, so they are not globals.
+-- Same values as the base game (scroll list and tooltip layout).
+local ANIMATE_INSTANTLY = true
+local FORCE_FULL_DURABILITY = true
+
 KELA_SETS_DIALOG_ITEM_WEAPON = 1
 KELA_SETS_DIALOG_ITEM_LIGHTARMOR = 2
 KELA_SETS_DIALOG_ITEM_MEDIUMARMOR = 3

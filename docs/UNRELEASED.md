@@ -6,3 +6,4 @@ one bullet per area of the game, no file or function names. `/kpui-bugfix` and
 these bullets become the new `changelog.txt` entry and the list is emptied.
 
 - Trading house: Master Merchant prices now sit centred in their row, level with the other prices.
+- Sets browser: item tooltips show full durability, and the list jumps straight to your selection instead of scrolling to it.

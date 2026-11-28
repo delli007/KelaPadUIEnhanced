@@ -51,8 +51,6 @@
  },
  "kpui_features/sets/kpui_sets_gamepad.lua": {
   "undefined": [
-   "ANIMATE_INSTANTLY",
-   "FORCE_FULL_DURABILITY",
    "NOT_EQUIPPED",
    "NO_CREATOR_NAME",
    "gotEntry"
