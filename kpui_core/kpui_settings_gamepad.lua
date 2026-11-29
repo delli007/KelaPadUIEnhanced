@@ -52,6 +52,7 @@ KELA_SETTING_PANEL_FEATURES_FIGHT_STATS = 7418
 KELA_SETTING_PANEL_FIGHT_STATS_PVE = 7419
 KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS = 7420
 KELA_SETTING_PANEL_FIGHT_STATS_KEPT = 7421
+KELA_SETTING_PANEL_FIGHT_STATS_LOG = 7422
 -- FIXES AND PATCHES
 KELA_SETTING_PANEL_FIXES 						= 7600
 KELA_SETTING_PANEL_FIXES_GROUP_MENU 			= 7601
@@ -264,6 +265,7 @@ KELA_SETTINGS_DATA =
         { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_FIGHT_STATS_PVE },
         { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS },
         { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_FIGHT_STATS_KEPT },
+        { panel = KELA_SETTING_PANEL_JOURNALS, system = SETTING_TYPE_KELA, settingId = KELA_SETTING_PANEL_FIGHT_STATS_LOG },
     },
 	-- TRADING
     [KELA_SETTING_PANEL_TRADE] =
@@ -480,6 +482,20 @@ kela_SettingsData =
 				maxValue = 40,
 				gamepadValueStep = 1,
 				showValue = true,
+				enabled = KelaFightStatsSettingsEnabled,
+			},
+			[KELA_SETTING_PANEL_FIGHT_STATS_LOG] =
+			{
+				controlType = OPTIONS_CHECKBOX,
+				system = SETTING_TYPE_KELA,
+				panel = KELA_SETTING_PANEL_JOURNALS,
+				settingId = KELA_SETTING_PANEL_FIGHT_STATS_LOG,
+				text = KELA_SETTINGS_FIGHT_STATS_LOG,
+				-- Defined with the screen, which loads later; read when the help shows.
+				tooltipText = function()
+					return KelaGetFightStatsLogTooltip and KelaGetFightStatsLogTooltip() or ""
+				end,
+				events = { [true] = "KELA_FIGHT_STATS_SETTINGS_CHANGED", [false] = "KELA_FIGHT_STATS_SETTINGS_CHANGED" },
 				enabled = KelaFightStatsSettingsEnabled,
 			},
 		},
@@ -968,6 +984,7 @@ KELA_SETTINGS_DEFAULTS =
 		[KELA_SETTING_PANEL_FIGHT_STATS_PVE] 			= "true",
 		[KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS] 	= "true",
 		[KELA_SETTING_PANEL_FIGHT_STATS_KEPT] 			= "10",
+		[KELA_SETTING_PANEL_FIGHT_STATS_LOG] 			= "false",
 		[KELA_SETTING_PANEL_FEATURES_PA_JUNK] 			= "true",
 		[KELA_SETTING_PANEL_FEATURES_PS5_BUTTONS] 		= "false",
 		-- FIXES AND PATCHES

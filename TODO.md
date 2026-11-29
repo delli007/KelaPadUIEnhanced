@@ -10,6 +10,11 @@ This file tracks open and deferred work. Keep it updated after each refactor pha
   "Pledge: " quest-name prefix, so it is blank on DE/FR/RU clients. Match by
   quest or zone ID instead (`kpui_features/kpui_dungeon_finder.lua`,
   `kpui_features/mainmenu/kpui_main_menu_dashboard.lua`).
+- Fight Stats group damage taken: logged dungeon fights had no `G` lines at all,
+  as hits on other members carry no unit type. It now matches the target's unit
+  id instead. Record a group dungeon and a battleground with "Record full fight
+  log" on, then check that `G` lines appear (`python _tools/sv_inspect.py --log
+  <n>`) and match the Group page.
 
 
 - Account-wide settings: the Gameplay panel is not shared. If it is added,

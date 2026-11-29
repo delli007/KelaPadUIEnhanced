@@ -82,6 +82,7 @@ assigning it.
 | `7419` | `KELA_SETTING_PANEL_FIGHT_STATS_PVE` | `true` |
 | `7420` | `KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS` | `true` |
 | `7421` | `KELA_SETTING_PANEL_FIGHT_STATS_KEPT` | `10` (fights, 1-40) |
+| `7422` | `KELA_SETTING_PANEL_FIGHT_STATS_LOG` | `false` |
 
 - One panel for the menu screens: the sets browser, the trait research matrix,
   Character Knowledge, Loot Log, Collectibles Tracker, and Raidificator.
@@ -90,7 +91,7 @@ assigning it.
 - The old one-row panels, `7300` (Item sets) and `7302` (Trait research), are
   retired in `KELA_RETIRED_SETTING_IDS`, and so is `7407` (Extended Journal),
   which the three add-on toggles replaced.
-- Fight Stats (`7418`-`7421`) lives in `kpui_features/journals/fightstats/` (recording in `kpui_fight_records.lua`).
+- Fight Stats (`7418`-`7422`) lives in `kpui_features/journals/fightstats/` (recording in `kpui_fight_records.lua`).
   - `7418` is the master toggle and needs LibCombat. The rows below it follow it
     (`enabled` is a function). All four fire `KELA_FIGHT_STATS_SETTINGS_CHANGED`,
     so changes apply live, with no reload.
@@ -101,6 +102,11 @@ assigning it.
     never reads or writes Combat Metrics' `fighthistory`. The slider help shows
     an estimate of the memory Fight Stats uses at the current value
     (`BYTES_PER_ENTRY`, about 40 KB per entry).
+  - `7422` records the full fight log (`kpui_fight_log.lua`), off by default:
+    every event the tally receives, as text chunks of at most 1000 bytes, cut
+    at 8 MB per fight and kept on the 3 newest entries only. The help shows the
+    estimated size per minute and the size of the newest saved log. Read a log
+    with `python _tools/sv_inspect.py --log <n>`.
 - The trait research matrix is reload-gated. The sets browser, Character
   Knowledge, Loot Log, Collectibles Tracker, and Raidificator check their
   setting whenever the menu is built.

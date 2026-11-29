@@ -249,18 +249,28 @@ each one exists because the shortcut it forbids shipped a defect.
   events (`kpui_features/journals/fightstats/kpui_fight_tally.lua`), registered
   and unregistered together with the summary callback, in battlegrounds too
   regardless of Combat Metrics' light mode. The callbacks only add into
-  counters; never store a per-event log.
+  counters. The one per-event record is the opt-in full fight log
+  (`kpui_fight_log.lua`, setting `7422`, off by default): text chunks of at most
+  1000 bytes (the game cuts long saved strings), cut at 8 MB per fight and kept
+  on the 3 newest fights only. Keep those limits when changing it, and never
+  log anything when the setting is off.
   The game names the source of a hit only when you are the attacker or the
   target, so another member's damage and healing cannot be counted from
   `EVENT_COMBAT_EVENT` (saved trial fights showed every member at 0). The
   group's total per enemy comes from LibCombat's units (`groupDamageOut`, kept
   on by a `GROUPRECAP` listener), each member's own DPS and HPS from
   LibGroupCombatStats (registered once for `SKILLLINES`, `DPS`, `HPS`, which
-  also shares yours), and members' damage taken from `EVENT_COMBAT_EVENT` with a
-  group-target filter. Keep each registration's filters in one
+  also shares yours), and members' damage taken from `EVENT_COMBAT_EVENT`
+  matched by target unit id (learned from members' `EVENT_EFFECT_CHANGED`): a
+  hit on another member has no unit type, so a `COMBAT_UNIT_TYPE_GROUP` target
+  filter matched nothing in logged dungeon fights. Keep each registration's filters in one
   `AddFilterForEvent` call, as a second call replaces the first. Enemy debuffs come from both `EFFECTS_OUT` (yours) and
   `GROUPEFFECTS_OUT` (the group's); an effect is up while any of its effect
   slots is. Fight Stats never reads or writes Combat Metrics' settings.
+  Synergies used are counted from the synergy cooldown effects gained on you
+  (`EFFECTS_IN`; ids in `kpui_data/kpui_fight_effects.lua`): the game has no
+  "synergy used" event, and LibCombat's `LIBCOMBAT_EVENT_SYNERGY` is never fired
+  (its handler is commented out).
 - The buffs and debuffs Fight Stats knows are data in
   `kpui_data/kpui_fight_effects.lua`. Add an ability id only when it is proven
   (another add-on's source or the game); otherwise give the English name and the
@@ -322,7 +332,8 @@ checklist. Their checks are scripts any agent can run directly:
 - `python _tools/l10n_review.py` - changed strings beside each translation, flagged.
 - `python _tools/game_terms.py "<term>"` - the game's own wording in every language.
 - `python _tools/compat_scan.py all` - base-game, dependency and add-on conflict checks.
-- `python _tools/sv_inspect.py` - what Fight Stats saved, one line per fight.
+- `python _tools/sv_inspect.py` - what Fight Stats saved, one line per fight
+  (`--log <n>` writes that fight's full fight log as CSV).
 - `python _tools/factory_gates.py <run folder>` - a run's changed files from git, plus
   the audit and lua_names, as JSON.
 

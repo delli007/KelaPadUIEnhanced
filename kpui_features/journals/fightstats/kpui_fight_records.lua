@@ -114,6 +114,33 @@ function KelaGetFightStatsKeptTooltip()
 	return zo_strformat(GetString(KELA_SETTINGS_FIGHT_STATS_KEPT_TOOLTIP), FormatMemory(kept * BYTES_PER_ENTRY))
 end
 
+-- Full fight logs (kpui_fight_log.lua) are kept on the newest fights only, so
+-- the saved variables stay a size the game loads quickly.
+local LOG_FIGHTS_KEPT = 3
+-- A log's size per minute of fighting, for the help text, from simulated logs:
+-- about 20 events a second alone (55 KB a minute) to about 150 in a full trial
+-- group, where members' effect changes make lines longer (590 KB a minute). The
+-- help also shows the size of the newest saved log, which is measured.
+local LOG_BYTES_PER_MINUTE_LOW, LOG_BYTES_PER_MINUTE_HIGH = 50 * 1024, 600 * 1024
+
+-- The help text of "Record full fight log": the estimate, then what the
+-- newest saved log really took.
+function KelaGetFightStatsLogTooltip()
+	local text = zo_strformat(GetString(KELA_SETTINGS_FIGHT_STATS_LOG_TOOLTIP),
+		FormatMemory(LOG_BYTES_PER_MINUTE_LOW) .. " - " .. FormatMemory(LOG_BYTES_PER_MINUTE_HIGH),
+		LOG_FIGHTS_KEPT,
+		FormatMemory(LOG_FIGHTS_KEPT * (KPUI_FIGHT_LOG and KPUI_FIGHT_LOG.MAX_BYTES or 0)))
+	for _, record in ipairs(KPUI_FIGHT_STATS.GetRecords and KPUI_FIGHT_STATS.GetRecords() or {}) do
+		if type(record.log) == "table" and type(record.log.bytes) == "number" then
+			local seconds = zo_round(record.duration or 0)
+			text = text .. "\n\n" .. zo_strformat(GetString(KELA_SETTINGS_FIGHT_STATS_LOG_NEWEST),
+				FormatMemory(record.log.bytes), string.format("%d:%02d", zo_floor(seconds / 60), seconds % 60))
+			break
+		end
+	end
+	return text
+end
+
 -- ---------------------------------------------------------------------------
 -- Records
 -- ---------------------------------------------------------------------------
@@ -483,6 +510,10 @@ local function TrimRecords()
 		end
 		table.remove(records, victim)
 	end
+	-- Full fight logs stay on the newest fights only.
+	for index = LOG_FIGHTS_KEPT + 1, #records do
+		records[index].log = nil
+	end
 end
 
 local function LoadRecords()
@@ -525,7 +556,7 @@ end
 -- Battlegrounds: one entry per match
 -- ---------------------------------------------------------------------------
 
-local function AddToSession(fight, detail)
+local function AddToSession(fight, detail, log)
 	if not session then
 		session =
 		{
@@ -548,6 +579,7 @@ local function AddToSession(fight, detail)
 	s.groupDamage = s.groupDamage + (fight.groupDamageOut or 0)
 	GetEnemies(fight.units, s.enemies)
 	s.detail = KPUI_FIGHT_TALLY.Merge(s.detail, detail)
+	s.log = KPUI_FIGHT_LOG.Append(s.log, log)
 	if type(fight.charData) == "table" then
 		-- The character and loadout of the latest fight stand for the match;
 		-- only copies are kept, never LibCombat's own tables.
@@ -583,6 +615,7 @@ local function BuildMatchRecord(s)
 		enemies = topEnemies, enemyCount = enemyCount,
 		loadout = s.loadout,
 		detail = s.detail,
+		log = s.log,
 	}, s.character or CharacterFields({})))
 end
 
@@ -643,14 +676,14 @@ local function OnFightSummary(_, fight)
 		return
 	end
 	-- Always taken, so the counters start over for the next fight.
-	local detail = KPUI_FIGHT_TALLY.Take(fight)
+	local detail, log = KPUI_FIGHT_TALLY.Take(fight)
 	local context = GetContext()
 	-- A fight that finishes after you left the match still belongs to it.
 	local inMatch = context == CONTEXT_BATTLEGROUND
 		or (session ~= nil and fight.zoneId ~= nil and fight.zoneId == session.zoneId)
 	if inMatch then
 		if KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS) then
-			AddToSession(fight, detail)
+			AddToSession(fight, detail, log)
 			if session.record then
 				PublishSession()
 			end
@@ -658,6 +691,9 @@ local function OnFightSummary(_, fight)
 	elseif context == CONTEXT_PVE then
 		if KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FIGHT_STATS_PVE) then
 			local record = BuildFightRecord(fight, detail)
+			if record then
+				record.log = log
+			end
 			AddRecord(record)
 			RefreshSharedStatsLater(record)
 		end
@@ -743,6 +779,7 @@ local function OnSettingsChanged()
 	TrimRecords()
 	SaveRecords()
 	UpdateRegistration()
+	KPUI_FIGHT_TALLY.UpdateLogging()
 	NotifyChanged()
 end
 
