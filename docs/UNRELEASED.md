@@ -10,3 +10,5 @@ these bullets become the new `changelog.txt` entry and the list is emptied.
 - Fight Stats: a new "Record full fight log" option (off by default) saves every combat event of your newest fights, so you can help us check the numbers.
 - Fight Stats: the Group page now records damage taken by every group member, not only you.
 - Fight Stats: the Stats page shows the healing you received, by healer and by skill, and the synergies you used.
+- Fight Stats: its settings have their own category, and open-world fights have their own "Record overland fights" switch (off by default), so short fights while questing no longer push your dungeon and trial fights out of the list.
+- Fight Stats: a death recap shows the hits and heals in the seconds before each death, with health left, on the Group and Stats pages.

@@ -927,6 +927,73 @@ do
 		end
 	end
 
+	local RECAP_HEALS =
+	{
+		[ACTION_RESULT_HEAL] = true, [ACTION_RESULT_CRITICAL_HEAL] = true,
+		[ACTION_RESULT_HOT_TICK] = true, [ACTION_RESULT_HOT_TICK_CRITICAL] = true,
+	}
+
+	-- One event of a death recap: { ms before the death, result, ability id,
+	-- amount, absorbed, health, source } (see CopyRecap in the tally).
+	local function AddRecapEvent(sheet, recap, event)
+		local msBefore, result, abilityId, amount, absorbed, health, source =
+			event[1], event[2], event[3], event[4] or 0, event[5] or 0, event[6], event[7]
+		local parts = { zo_strformat(GetString(KELA_FIGHT_STATS_RECAP_SECONDS), string.format("%.1f", (msBefore or 0) / 1000)) }
+		if type(source) == "string" and source ~= "" then
+			parts[#parts + 1] = ZO_CachedStrFormat(SI_UNIT_NAME, source)
+		end
+		if type(health) == "number" and recap.maxHealth then
+			parts[#parts + 1] = zo_strformat(GetString(KELA_FIGHT_STATS_RECAP_HEALTH), FormatPercent(zo_clamp(health / recap.maxHealth, 0, 1)))
+		end
+		local value
+		if result == ACTION_RESULT_DODGED then
+			value = GetString(KELA_FIGHT_STATS_RECAP_DODGED)
+		elseif RECAP_HEALS[result] then
+			value = COLOR_GOOD:Colorize("+" .. FormatNumber(amount))
+		else
+			value = COLOR_BAD:Colorize("-" .. FormatNumber(amount))
+			if result == ACTION_RESULT_BLOCKED_DAMAGE then
+				parts[#parts + 1] = GetString(KELA_FIGHT_STATS_RECAP_BLOCKED)
+			end
+			if absorbed > 0 then
+				parts[#parts + 1] = zo_strformat(GetString(KELA_FIGHT_STATS_RECAP_ABSORBED), FormatNumber(absorbed))
+			end
+		end
+		local name = abilityId and abilityId > 0 and GetAbilityText(abilityId) or ""
+		local icon = abilityId and abilityId > 0 and GetAbilityIcon(abilityId) or nil
+		sheet:IconRow(icon, name ~= "" and name or "-", Join(parts), value)
+	end
+
+	-- What led up to each death: the last hits and heals before it, oldest
+	-- first. `onlyName` shows one person's deaths.
+	local function AddDeathRecap(sheet, record, detail, onlyName)
+		local recaps = {}
+		for _, recap in ipairs(detail.recaps or {}) do
+			if type(recap.events) == "table" and #recap.events > 0 and (not onlyName or recap.name == onlyName) then
+				recaps[#recaps + 1] = recap
+			end
+		end
+		if #recaps == 0 then
+			return
+		end
+		table.sort(recaps, function(a, b)
+			return a.t < b.t
+		end)
+		sheet:Heading(GetString(KELA_FIGHT_STATS_DEATH_RECAP))
+		for _, recap in ipairs(recaps) do
+			local title = zo_strformat(GetString(KELA_FIGHT_STATS_RECAP_TITLE), recap.name, FormatDuration(recap.t))
+			if recap.name == record.character then
+				title = COLORS.COLOR_GOLD:Colorize(title)
+			end
+			sheet:Text(title)
+			for _, event in ipairs(recap.events) do
+				if type(event) == "table" then
+					AddRecapEvent(sheet, recap, event)
+				end
+			end
+		end
+	end
+
 	-- Each essential buff: how much of the fight the group had it (those it matters
 	-- to, by role), and who had it for under half.
 	local function AddBuffCoverage(sheet, record, detail)
@@ -1010,6 +1077,7 @@ do
 	Sections.Rotation = AddRotationSection
 	Sections.Timeline = AddTimeline
 	Sections.DeathLog = AddDeathLog
+	Sections.DeathRecap = AddDeathRecap
 	Sections.BuffCoverage = AddBuffCoverage
 	Sections.AmountBars = AddAmountBars
 end

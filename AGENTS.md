@@ -271,6 +271,13 @@ each one exists because the shortcut it forbids shipped a defect.
   (`EFFECTS_IN`; ids in `kpui_data/kpui_fight_effects.lua`): the game has no
   "synergy used" event, and LibCombat's `LIBCOMBAT_EVENT_SYNERGY` is never fired
   (its handler is commented out).
+  Death recaps come from LibCombat's `DEATHRECAP` callback (yours and group
+  members'), sent up to about 0.7 seconds after the death, so a recap can
+  arrive after the fight's summary; the tally then adds it to the fight that
+  just ended (and its battleground match). Only codes are copied out (ability
+  id, result, amounts, health, source name), capped per death and per fight.
+  Registering it turns on LibCombat's death-recap listeners, so it follows the
+  same PvE and battleground gate as the other callbacks.
 - The buffs and debuffs Fight Stats knows are data in
   `kpui_data/kpui_fight_effects.lua`. Add an ability id only when it is proven
   (another add-on's source or the game); otherwise give the English name and the

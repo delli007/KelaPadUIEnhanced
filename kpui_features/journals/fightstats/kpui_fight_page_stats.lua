@@ -121,6 +121,9 @@ local function BuildStatsPage(_, sheet, record)
 		DEBUFFS, debuffList, debuffSeconds, record.roleId, record.content)
 	AddEffectSection(sheet, GetString(KELA_FIGHT_STATS_ESSENTIAL_BUFFS), GetString(KELA_FIGHT_STATS_BUFFS_SELF),
 		BUFFS, detail.effects and detail.effects.selfBuffs, detail.seconds, record.roleId, record.content)
+	if not target then
+		Sections.DeathRecap(sheet, record, detail, record.character)
+	end
 
 	-- Column 3: where your damage came from, by kind and by skill, then
 	-- healing and damage taken.

@@ -94,6 +94,7 @@ local function BuildWholeGroup(sheet, record, detail)
 	sheet:SetColumn(2)
 	Sections.BuffCoverage(sheet, record, detail)
 	Sections.DeathLog(sheet, record, detail)
+	Sections.DeathRecap(sheet, record, detail)
 
 	sheet:SetColumn(3)
 	Sections.Timeline(sheet, detail)
@@ -170,6 +171,7 @@ local function BuildMember(sheet, record, detail, name)
 	sheet:SetColumn(2)
 	AddEffectSection(sheet, GetString(KELA_FIGHT_STATS_ESSENTIAL_BUFFS), GetString(KELA_FIGHT_STATS_BUFFS_MEMBER),
 		BUFFS, detail.memberBuffs and detail.memberBuffs[name], detail.seconds, info.roleId, record.content)
+	Sections.DeathRecap(sheet, record, detail, name)
 
 	sheet:SetColumn(3)
 	if info.skillLines then

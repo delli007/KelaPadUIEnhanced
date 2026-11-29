@@ -82,6 +82,8 @@ local function NewTally()
 		lastWasAttack = nil,
 		-- Deaths and revives in the fight: { ms, state, unitId, ability }.
 		deaths = {},
+		-- LibCombat's death recaps, copied (see CopyRecap).
+		recaps = {},
 		-- Damage, healing and damage taken per ten seconds, and the boss health.
 		timeline = { damage = {}, healing = {}, taken = {}, boss = {} },
 		bossHp = {},
@@ -378,6 +380,12 @@ end
 local TIMELINE_STEP = 10
 local MAX_TIMELINE_BUCKETS = 360
 local MAX_DEATHS = 60
+-- Death recaps kept per fight (and per battleground match), and the last
+-- events kept of each: enough to see what killed someone, small when saved.
+local MAX_RECAPS = 10
+local MAX_MATCH_RECAPS = 20
+local MAX_RECAP_EVENTS = 12
+local MAX_RECAP_NAME = 40
 
 local function GetBucket(timems)
 	local startMs = tally.startMs
@@ -565,6 +573,94 @@ end
 local function OnDeathEvent(_, timems, state, unitId, abilityId)
 	if tally and tally.started and unitId and #tally.deaths < MAX_DEATHS then
 		tally.deaths[#tally.deaths + 1] = { ms = timems, state = state, unitId = unitId, ability = abilityId }
+	end
+end
+
+-- The fight that ended last: LibCombat sends a recap up to about 0.7 seconds
+-- after the death, which can be after the fight's summary when the death ended
+-- it (a wipe). Such a recap joins the fight it belongs to.
+local lastFight = nil
+
+-- A recap as plain codes: LibCombat's recap is its own unit cache object, so
+-- only what is needed is copied out. Each event is
+-- { ms before the death, result, ability id, amount, absorbed, health, source };
+-- `maxHealth` is the highest health maximum seen in its events.
+local function CopyRecap(timems, recap)
+	if type(recap) ~= "table" or type(recap.log) ~= "table" or type(timems) ~= "number" then
+		return nil
+	end
+	local copy = { ms = timems, unitId = recap.unitId, events = {}, maxHealth = 0 }
+	if type(recap.name) == "string" and recap.name ~= "" then
+		copy.name = string.sub(recap.name, 1, MAX_RECAP_NAME)
+	end
+	local log = recap.log
+	local first = zo_max(#log - MAX_RECAP_EVENTS + 1, 1)
+	for index = first, #log do
+		local data = log[index]
+		if type(data) == "table" and type(data[1]) == "number" then
+			local source = type(data[3]) == "string" and string.sub(data[3], 1, MAX_RECAP_NAME) or nil
+			copy.events[#copy.events + 1] =
+			{
+				data[1] - timems, data[2], data[4], data[6], data[7], data[8], source,
+			}
+			if type(data[9]) == "number" and data[9] > copy.maxHealth then
+				copy.maxHealth = data[9]
+			end
+		end
+	end
+	if #copy.events == 0 then
+		return nil
+	end
+	return copy
+end
+
+-- A copied recap as saved: { t = seconds into the fight, name, maxHealth, events }.
+-- `name` is the fight's name for the unit when known, else the recap's own.
+local function FinishRecap(copy, startMs, name)
+	if not name and copy.name then
+		name = ZO_CachedStrFormat(SI_UNIT_NAME, copy.name)
+	end
+	if not name then
+		return nil
+	end
+	return
+	{
+		t = zo_floor(zo_max(copy.ms - startMs, 0) / 100 + 0.5) / 10,
+		name = name,
+		maxHealth = copy.maxHealth > 0 and copy.maxHealth or nil,
+		events = copy.events,
+	}
+end
+
+local function OnDeathRecap(_, timems, recap)
+	if not tally or type(timems) ~= "number" then
+		return
+	end
+	local current = tally.started and (not tally.startMs or timems >= tally.startMs)
+	if not current then
+		-- A death that ended the fight before: saved with that fight.
+		if lastFight and #lastFight.recaps < MAX_RECAPS
+			and timems >= lastFight.startMs and timems <= lastFight.endMs + 2000 then
+			local copy = CopyRecap(timems, recap)
+			local finished = copy and FinishRecap(copy, lastFight.startMs)
+			if finished then
+				lastFight.recaps[#lastFight.recaps + 1] = finished
+				local match = lastFight.match
+				if match and #match.recaps < MAX_MATCH_RECAPS then
+					match.recaps[#match.recaps + 1] =
+					{
+						t = finished.t + match.offset, name = finished.name, maxHealth = finished.maxHealth, events = finished.events,
+					}
+				end
+			end
+		end
+		return
+	end
+	if #tally.recaps < MAX_RECAPS then
+		local copy = CopyRecap(timems, recap)
+		if copy then
+			tally.recaps[#tally.recaps + 1] = copy
+		end
 	end
 end
 
@@ -1117,6 +1213,7 @@ local CALLBACKS =
 	{ LIBCOMBAT_EVENT_PLAYERSTATS, OnStat },
 	{ LIBCOMBAT_EVENT_RESOURCES, OnResource },
 	{ LIBCOMBAT_EVENT_DEATH, OnDeathEvent },
+	{ LIBCOMBAT_EVENT_DEATHRECAP, OnDeathRecap },
 	{ LIBCOMBAT_EVENT_MESSAGES, OnMessage },
 	{ LIBCOMBAT_EVENT_BOSSHP, OnBossHp },
 	{ LIBCOMBAT_EVENT_QUICKSLOT, OnQuickslot },
@@ -1523,6 +1620,14 @@ local function BuildDetail(t, fight)
 		end
 	end
 
+	local recaps = {}
+	for _, copy in ipairs(t.recaps) do
+		local finished = FinishRecap(copy, startMs, copy.unitId and GetFightUnitName(copy.unitId) or nil)
+		if finished then
+			recaps[#recaps + 1] = finished
+		end
+	end
+
 	-- Healing you received by who gave it.
 	local healingIn = {}
 	for unitId, entry in pairs(t.healIn) do
@@ -1594,6 +1699,11 @@ local function BuildDetail(t, fight)
 		deaths = deaths,
 		timeline = timeline,
 		yourHealing = yourHealing,
+		recaps = recaps,
+		-- The fight's span, for a recap that arrives after the summary; Take
+		-- moves these out before the detail is saved.
+		recapStartMs = startMs,
+		recapEndMs = endMs,
 		healingIn = healingIn,
 		healInSkills = CopySkills(t.healInSkills, MAX_HEAL_SKILLS),
 		synergies = synergies,
@@ -1678,7 +1788,7 @@ local function CanTally()
 		and LIBCOMBAT_SKILLSTATUS_INSTANT ~= nil
 		and LIBCOMBAT_EVENT_HEAL_OUT ~= nil and LIBCOMBAT_EVENT_HEAL_SELF ~= nil
 		and LIBCOMBAT_EVENT_DAMAGE_IN ~= nil and LIBCOMBAT_EVENT_HEAL_IN ~= nil
-		and LIBCOMBAT_EVENT_DEATH ~= nil and LIBCOMBAT_EVENT_MESSAGES ~= nil and LIBCOMBAT_EVENT_BOSSHP ~= nil
+		and LIBCOMBAT_EVENT_DEATH ~= nil and LIBCOMBAT_EVENT_DEATHRECAP ~= nil and LIBCOMBAT_EVENT_MESSAGES ~= nil and LIBCOMBAT_EVENT_BOSSHP ~= nil
 		and LIBCOMBAT_MESSAGE_WEAPONSWAP ~= nil and LIBCOMBAT_EVENT_QUICKSLOT ~= nil
 		and LIBCOMBAT_EVENT_GROUPEFFECTS_OUT ~= nil and LIBCOMBAT_EVENT_GROUPRECAP ~= nil
 end
@@ -1754,6 +1864,8 @@ function KPUI_FIGHT_TALLY.Take(fight)
 		end
 		return nil
 	end
+	lastFight = { startMs = detail.recapStartMs, endMs = detail.recapEndMs, recaps = detail.recaps }
+	detail.recapStartMs, detail.recapEndMs = nil, nil
 	return detail, log
 end
 
@@ -1858,6 +1970,16 @@ function KPUI_FIGHT_TALLY.Merge(into, from)
 		if #into.deaths < MAX_DEATHS then
 			into.deaths[#into.deaths + 1] = { t = death.t + offsetSeconds, name = death.name, state = death.state, ability = death.ability }
 		end
+	end
+	into.recaps = into.recaps or {}
+	for _, recap in ipairs(from.recaps or {}) do
+		if #into.recaps < MAX_MATCH_RECAPS then
+			into.recaps[#into.recaps + 1] = { t = recap.t + offsetSeconds, name = recap.name, maxHealth = recap.maxHealth, events = recap.events }
+		end
+	end
+	-- A recap of this fight that arrives late goes into the match too.
+	if lastFight and lastFight.recaps == from.recaps then
+		lastFight.match = { recaps = into.recaps, offset = offsetSeconds }
 	end
 	into.timeline = into.timeline or { step = TIMELINE_STEP, n = 0, damage = {}, healing = {}, taken = {}, boss = {} }
 	local before = into.timeline.n or 0

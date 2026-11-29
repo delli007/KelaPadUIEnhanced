@@ -182,6 +182,15 @@ local function GetContentType()
 	return CONTENT_OVERLAND
 end
 
+-- Whether PvE fights here are recorded: the open world has its own setting,
+-- every instance (dungeons, trials, arenas, the Infinite Archive, delves,
+-- public dungeons, houses) follows the PvE one.
+local function IsPveRecorded()
+	local settingId = GetContentType() == CONTENT_OVERLAND and KELA_SETTING_PANEL_FIGHT_STATS_OVERLAND
+		or KELA_SETTING_PANEL_FIGHT_STATS_PVE
+	return KelaGetSetting_Bool(SETTING_TYPE_KELA, settingId)
+end
+
 local function CopyBars(bars)
 	local copy = {}
 	if type(bars) == "table" then
@@ -689,7 +698,7 @@ local function OnFightSummary(_, fight)
 			end
 		end
 	elseif context == CONTEXT_PVE then
-		if KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FIGHT_STATS_PVE) then
+		if IsPveRecorded() then
 			local record = BuildFightRecord(fight, detail)
 			if record then
 				record.log = log
@@ -716,8 +725,7 @@ local function ShouldRecord()
 	if context == CONTEXT_BATTLEGROUND then
 		return battlegrounds
 	elseif context == CONTEXT_PVE then
-		return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FIGHT_STATS_PVE)
-			or (battlegrounds and IsMatchSettling())
+		return IsPveRecorded() or (battlegrounds and IsMatchSettling())
 	end
 	return false
 end

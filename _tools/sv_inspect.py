@@ -55,11 +55,11 @@ for i = 1, math.min(last, #history.records) do
   local healedBy, synergies = 0, 0
   for _, e in pairs(d.healingIn or {}) do healedBy = healedBy + (e.heal or 0) end
   for _, e in pairs(d.synergies or {}) do synergies = synergies + (e.count or 0) end
-  print(string.format("#%d %s | %s%s | %s | dmg %d dps %d | group %s dmg %d | roster %d shared %d buffs %d takenBy %d | targets %d skills %d | healedBy %d (%d) synergies %d%s",
+  print(string.format("#%d %s | %s%s | %s | dmg %d dps %d | group %s dmg %d | roster %d shared %d buffs %d takenBy %d | targets %d skills %d | healedBy %d (%d) synergies %d recaps %d%s",
     i, tostring(r.target), tostring(r.content), r.bossFight and " boss" or "", r.kind or "fight",
     r.damageOut or 0, r.dpsOut or 0, tostring(r.group), r.groupDamage or 0,
     count(d.roster), shared, count(d.memberBuffs), count(d.takenBy), #(d.targets or {}), count(d.skills),
-    count(d.healingIn), healedBy, synergies, log))
+    count(d.healingIn), healedBy, synergies, #(d.recaps or {}), log))
 end
 """
 
