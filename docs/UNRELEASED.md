@@ -12,3 +12,4 @@ these bullets become the new `changelog.txt` entry and the list is emptied.
 - Fight Stats: the Stats page shows the healing you received, by healer and by skill, and the synergies you used.
 - Fight Stats: its settings have their own category, and open-world fights have their own "Record overland fights" switch (off by default), so short fights while questing no longer push your dungeon and trial fights out of the list.
 - Fight Stats: a death recap shows the hits and heals in the seconds before each death, with health left, on the Group and Stats pages.
+- Sets browser: removed the empty character dropdown at the top, which did nothing.

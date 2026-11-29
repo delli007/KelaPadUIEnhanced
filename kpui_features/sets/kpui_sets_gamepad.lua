@@ -1058,26 +1058,16 @@ end
 
 function Kela_Sets_List:InitializeDropdownFilter()
 	ZO_GamepadInteractiveSortFilterList.InitializeDropdownFilter(self)
-	local dropdown = self.filterDropdown
-	dropdown:ClearItems()
-	
-	local defaultIndex = 1
-	local currentIndex = 0
-	
-	local changedCallback = nil
-
-	local entry = ZO_ComboBox:CreateItemEntry("---", changedCallback)
-	dropdown:AddItem(entry, ZO_COMBOBOX_SUPRESS_UPDATE)
-	currentIndex = currentIndex + 1
-
-	entry = ZO_ComboBox:CreateItemEntry(zo_strformat("<<1>>", GetUnitName("player")), changedCallback)
-	dropdown:AddItem(entry, ZO_COMBOBOX_SUPRESS_UPDATE)
-	currentIndex = currentIndex + 1
-
-	local IGNORE_CALLBACK = true
-	dropdown:SelectItemByIndex(defaultIndex, IGNORE_CALLBACK)
-	dropdown:GetContainer():SetHidden(currentIndex == 1)		
-	
+	-- The sets list has no dropdown filter; its filters are the Kela settings.
+	-- Hide the base dropdown header and move the title's left edge to the header's left edge.
+	self.filterControl:SetHidden(true)
+	local TITLE_SEARCH_GAP = 10
+	local titleControl = self.contentHeader:GetNamedChild("TitleContainerTitle")
+	local titleContainer = self.contentHeader:GetNamedChild("TitleContainer")
+	local searchControl = self.contentHeader:GetNamedChild("SearchFilter")
+	titleControl:ClearAnchors()
+	titleControl:SetAnchor(BOTTOMLEFT, titleContainer, BOTTOMLEFT, 0, 0)
+	titleControl:SetAnchor(BOTTOMRIGHT, searchControl, BOTTOMLEFT, -TITLE_SEARCH_GAP, 0)
 end
 
 function Kela_Sets_List:FilterScrollList()
