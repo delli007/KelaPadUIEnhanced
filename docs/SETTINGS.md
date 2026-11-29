@@ -110,9 +110,11 @@ assigning it.
     (`enabled` is a function). They fire `KELA_FIGHT_STATS_SETTINGS_CHANGED`,
     so changes apply live, with no reload.
   - `7419` records PvE fights in instances: group dungeons, trials, arenas,
-    the Infinite Archive, delves, public dungeons, and houses. `7423` records
-    the open world (content `overland`) on its own, off by default, as those
-    fights are short and push others out of the list (`IsPveRecorded`).
+    the Infinite Archive, and houses. `7423` records the open world, delves,
+    and public dungeons (content `overland`) on its own, off by default, as
+    those fights are short and push others out of the list (`IsPveRecorded`).
+    The game reports delves and public dungeons as dungeons; only a group
+    dungeon has a difficulty (`GetCurrentZoneDungeonDifficulty`).
   - `7420` records battlegrounds as one entry per match. Cyrodiil, Imperial
     City, Vengeance, and Jerall Pass have no setting and are never recorded.
   - `7421` is the number of entries kept (1-40). It is Fight Stats' own and

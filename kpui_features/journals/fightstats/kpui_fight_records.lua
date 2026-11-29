@@ -155,10 +155,12 @@ local function GetContext()
 	return CONTEXT_PVE
 end
 
--- Where the player is now, as a content code. A battleground is reported by
--- the game; the game counts arenas as raids like trials, so the few arenas are
--- known by zone (KELA_ARENA_ZONE_IDS); any other instance is a dungeon (a
--- delve or public dungeon counts as one).
+-- Where the player is now, as a content code. A battleground and a house are
+-- reported by the game; the game counts arenas as raids like trials, so the few
+-- arenas are known by zone (KELA_ARENA_ZONE_IDS). The game reports delves and
+-- public dungeons as dungeons too, but only a group dungeon has a difficulty
+-- (normal or veteran), the same test CombatAlerts' LibCodesCommonCode and
+-- CrutchAlerts use; a delve or public dungeon is overland.
 local function GetContentType()
 	if IsActiveWorldBattleground() then
 		return CONTENT_BATTLEGROUND
@@ -176,15 +178,15 @@ local function GetContentType()
 	if IsPlayerInRaid() then
 		return CONTENT_TRIAL
 	end
-	if IsUnitInDungeon("player") then
+	if IsUnitInDungeon("player") and GetCurrentZoneDungeonDifficulty() ~= DUNGEON_DIFFICULTY_NONE then
 		return CONTENT_DUNGEON
 	end
 	return CONTENT_OVERLAND
 end
 
--- Whether PvE fights here are recorded: the open world has its own setting,
--- every instance (dungeons, trials, arenas, the Infinite Archive, delves,
--- public dungeons, houses) follows the PvE one.
+-- Whether PvE fights here are recorded: the open world, delves, and public
+-- dungeons have their own setting (overland); every other instance (group
+-- dungeons, trials, arenas, the Infinite Archive, houses) follows the PvE one.
 local function IsPveRecorded()
 	local settingId = GetContentType() == CONTENT_OVERLAND and KELA_SETTING_PANEL_FIGHT_STATS_OVERLAND
 		or KELA_SETTING_PANEL_FIGHT_STATS_PVE

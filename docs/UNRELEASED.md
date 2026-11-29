@@ -13,3 +13,4 @@ these bullets become the new `changelog.txt` entry and the list is emptied.
 - Fight Stats: its settings have their own category, and open-world fights have their own "Record overland fights" switch (off by default), so short fights while questing no longer push your dungeon and trial fights out of the list.
 - Fight Stats: a death recap shows the hits and heals in the seconds before each death, with health left, on the Group and Stats pages.
 - Sets browser: removed the empty character dropdown at the top, which did nothing.
+- Fight Stats: delves and public dungeons now follow "Record overland fights" (off by default) instead of "Record PvE fights", so they stop being recorded unless you turn the overland setting on.
