@@ -387,9 +387,9 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 	local isCrafting
 
 	if currentScene == "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS" and leftAnchor then
-		KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_TRADING_TOOLTIP.bgType = KPUI_GAMEPAD_TOOLTIP_DARK_BG	
+		KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_TRADING_TOOLTIP.bgType = KelaPadUI.TooltipBackground.DARK	
 	else
-		KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_TRADING_TOOLTIP.bgType = KPUI_GAMEPAD_TOOLTIP_NORMAL_BG
+		KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_TRADING_TOOLTIP.bgType = KelaPadUI.TooltipBackground.NORMAL
 	end
 	
 	local currentSceneName = SCENE_MANAGER:GetCurrentScene():GetName()
@@ -399,7 +399,7 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 		if offsetY == nil then offsetY = 0 end
 
 
-		local tooltypeTradingControl = KPUI_GAMEPAD_TOOLTIPS:GetTooltipInfo(tooltipType).control
+		local tooltypeTradingControl = KelaPadUI.GamepadTooltips:GetTooltipInfo(tooltipType).control
 		tooltypeTradingControl:ClearAnchors()
 		if leftAnchor then 
 			tooltypeTradingControl:SetAnchor(TOPRIGHT, parentControl, TOPLEFT, -offsetX, offsetY) 
@@ -597,9 +597,9 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 			lastControl = AddClearLine(self, lastControl, 0, -15)	
 		else
 			HideTradingTooltipControls()
-			KPUI_GAMEPAD_TOOLTIPS:HideTooltip(KPUI_GAMEPAD_TRADING_TOOLTIP)	
+			KelaPadUI.GamepadTooltips:HideTooltip(KelaPadUI.TooltipType.TRADING)	
 		end
 	else
-		KPUI_GAMEPAD_TOOLTIPS:HideTooltip(KPUI_GAMEPAD_TRADING_TOOLTIP)
+		KelaPadUI.GamepadTooltips:HideTooltip(KelaPadUI.TooltipType.TRADING)
 	end
 end

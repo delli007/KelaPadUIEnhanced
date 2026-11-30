@@ -91,7 +91,7 @@ function KelaSetupTooltips()
 	local tooltipLeft = GAMEPAD_TOOLTIPS:GetTooltip(GAMEPAD_LEFT_TOOLTIP)
 	local tooltipRight = GAMEPAD_TOOLTIPS:GetTooltip(GAMEPAD_RIGHT_TOOLTIP)	
 
-	kelaTotalRedefineStyles()
+	KelaPadUI.RedefineTooltipStyles()
 
 	GAMEPAD_TOOLTIPS.tooltips.GAMEPAD_LEFT_TOOLTIP.control:ClearAnchors()
 	GAMEPAD_TOOLTIPS.tooltips.GAMEPAD_LEFT_TOOLTIP.control:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 535, 53) 
@@ -103,10 +103,10 @@ function KelaSetupTooltips()
 	GAMEPAD_TOOLTIPS.tooltips.GAMEPAD_RIGHT_TOOLTIP.control:SetAnchor(BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, -10, -125) 
 	GAMEPAD_TOOLTIPS.tooltips.GAMEPAD_RIGHT_TOOLTIP.control:SetWidth(KelaPadUI.TooltipSize.WIDTH)
 	
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_RIGHT_TOOLTIP.control:ClearAnchors()
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_RIGHT_TOOLTIP.control:SetAnchor(TOPRIGHT, GuiRoot, TOPRIGHT, -10, 53) 
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_RIGHT_TOOLTIP.control:SetAnchor(BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, -10, -125) 		
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_RIGHT_TOOLTIP.control:SetWidth(KelaPadUI.TooltipSize.WIDTH)		
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_RIGHT_TOOLTIP.control:ClearAnchors()
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_RIGHT_TOOLTIP.control:SetAnchor(TOPRIGHT, GuiRoot, TOPRIGHT, -10, 53) 
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_RIGHT_TOOLTIP.control:SetAnchor(BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, -10, -125) 		
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_RIGHT_TOOLTIP.control:SetWidth(KelaPadUI.TooltipSize.WIDTH)		
 	
 	LOOT_WINDOW_GAMEPAD.control:ClearAnchors()
 	LOOT_WINDOW_GAMEPAD.control:SetAnchor(TOPRIGHT, GAMEPAD_TOOLTIPS.tooltips.GAMEPAD_RIGHT_TOOLTIP.control, TOPLEFT, -5, 0) 
@@ -115,8 +115,8 @@ function KelaSetupTooltips()
 	
 
 
-	kelaReplaceTooltips (tooltipLeft)
-	kelaReplaceTooltips (tooltipRight)
+	KelaPadUI.ReplaceTooltips (tooltipLeft)
+	KelaPadUI.ReplaceTooltips (tooltipRight)
 
 
 	-- Core builds this table before add-ons change ZO_TOOLTIP_STYLES, so rebuild it

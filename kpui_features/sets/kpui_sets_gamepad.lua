@@ -196,12 +196,12 @@ function Kela_Sets_List:Initialize(control)
     self:SetupSort(KELA_LIST_ENTRY_SORT_KEYS, "setName", ZO_SORT_ORDER_UP)
 	self:InitializeSetDialog()
 
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:ClearAnchors()
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:SetAnchor(TOPLEFT, KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP.control, TOPRIGHT, 0, 0) 
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:SetAnchor(BOTTOMLEFT, KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP.control, BOTTOMRIGHT, 0, 0) 
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:ClearAnchors()
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:SetAnchor(TOPLEFT, KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control, TOPRIGHT, 0, 0) 
-	KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:SetAnchor(BOTTOMLEFT, KPUI_GAMEPAD_TOOLTIPS.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control, BOTTOMRIGHT, 0, 0) 
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:ClearAnchors()
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:SetAnchor(TOPLEFT, KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP.control, TOPRIGHT, 0, 0) 
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:SetAnchor(BOTTOMLEFT, KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP.control, BOTTOMRIGHT, 0, 0) 
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:ClearAnchors()
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:SetAnchor(TOPLEFT, KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control, TOPRIGHT, 0, 0) 
+	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:SetAnchor(BOTTOMLEFT, KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control, BOTTOMRIGHT, 0, 0) 
 
 
 	
@@ -232,7 +232,7 @@ function Kela_Sets_List:InitializeKeybinds()
                 end,
             callback = function()
 					KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keybindStripDescriptor)
-					KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP)
+					KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.RIGHT)
 		            ZO_Dialogs_ShowPlatformDialog("KELA_SETS_LIST_DIALOG")
                 end,
         },
@@ -248,7 +248,7 @@ function Kela_Sets_List:InitializeKeybinds()
             callback = function()
 					local data = ZO_ScrollList_GetSelectedData(self.list)
 					KELA_SETS_LIST.comparedSetData = data
-					KPUI_GAMEPAD_TOOLTIPS:LayoutSetTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP, data)	
+					KelaPadUI.GamepadTooltips:LayoutSetTooltip(KelaPadUI.TooltipType.RIGHT, data)	
 					KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybindStripDescriptor)
                 end,
         },
@@ -262,7 +262,7 @@ function Kela_Sets_List:InitializeKeybinds()
             callback = function()
 					local data = ZO_ScrollList_GetSelectedData(self.list)
 					KELA_SETS_LIST.comparedSetData = false
-					KPUI_GAMEPAD_TOOLTIPS:LayoutSetTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP, data)	
+					KelaPadUI.GamepadTooltips:LayoutSetTooltip(KelaPadUI.TooltipType.RIGHT, data)	
 					KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybindStripDescriptor)		
                 end,
         },
@@ -307,7 +307,7 @@ function Kela_Sets_List:InitializeKeybinds()
 						if not data then data = KELA_LAST_SELECTED_DATA end
 						self:OnSelectionChanged(nil, data)
 					else
-						KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP)
+						KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.RIGHT)
 					end
 					KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybindStripDescriptor)		
 				end,
@@ -338,7 +338,7 @@ end
 function Kela_Sets_List:GetBackKeybindCallback()
     return function()
 		self:Deactivate()
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP)
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.RIGHT)
         KELA_SETS:ActivateCategories()
     end
 end
@@ -778,7 +778,7 @@ function Kela_Sets_List:BuildSetsObtainableItemsData(dialog)
 					noChoiceOrToMap = false			
 					KEYBIND_STRIP:AddKeybindButtonGroup(KELA_SETS_LIST.keybindStripDescriptor)
 					local data = ZO_ScrollList_GetSelectedData(self.list)
-					if data then KPUI_GAMEPAD_TOOLTIPS:LayoutSetTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP, data) end
+					if data then KelaPadUI.GamepadTooltips:LayoutSetTooltip(KelaPadUI.TooltipType.RIGHT, data) end
 				end
             end,
 		},
@@ -790,30 +790,30 @@ function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelecti
 
 
 	local function refreshDialogSetInfoTooltip (itemData)
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP)
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP)
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP2)	
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.LEFT_DIALOG)
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE)
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE2)	
 		local itemLink = LibSets.buildItemLink(itemData.setItemId, self.currentQualityDropdownIndex + 366)
 		local equipSlot = itemData.equipSlot
-		KPUI_GAMEPAD_TOOLTIPS:LayoutItem(KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP, itemLink, NOT_EQUIPPED, NO_CREATOR_NAME, FORCE_FULL_DURABILITY)
+		KelaPadUI.GamepadTooltips:LayoutItem(KelaPadUI.TooltipType.LEFT_DIALOG, itemLink, NOT_EQUIPPED, NO_CREATOR_NAME, FORCE_FULL_DURABILITY)
 		if self.compareView then 
-			KPUI_GAMEPAD_TOOLTIPS:LayoutItemStatComparisonItemLink(KPUI_GAMEPAD_COMPARE_TOOLTIP, itemLink, equipSlot)
+			KelaPadUI.GamepadTooltips:LayoutItemStatComparisonItemLink(KelaPadUI.TooltipType.COMPARE, itemLink, equipSlot)
 			local itemLinkCompared =  GetItemLink(BAG_WORN, equipSlot)
 			if itemLinkCompared and itemLinkCompared ~= "" then 
-				KPUI_GAMEPAD_TOOLTIPS:LayoutBagItem(KPUI_GAMEPAD_COMPARE_TOOLTIP2, BAG_WORN, equipSlot)
+				KelaPadUI.GamepadTooltips:LayoutBagItem(KelaPadUI.TooltipType.COMPARE2, BAG_WORN, equipSlot)
 			else
-				KPUI_GAMEPAD_TOOLTIPS:LayoutDescriptionTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP2, GetString("SI_EQUIPSLOT", equipSlot), GetString(KELA_SETS_DIALOG_COMPARE_WRONGEQUIPSLOT))
+				KelaPadUI.GamepadTooltips:LayoutDescriptionTooltip(KelaPadUI.TooltipType.COMPARE2, GetString("SI_EQUIPSLOT", equipSlot), GetString(KELA_SETS_DIALOG_COMPARE_WRONGEQUIPSLOT))
 			end
 		else
-			KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP)
-			KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP2)
+			KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE)
+			KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE2)
 		end
 	end
 	
 	local function hideAllTooltip ()
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP)
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP)
-		KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_COMPARE_TOOLTIP2)
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.LEFT_DIALOG)
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE)
+		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE2)
 	end
 
     return
@@ -1044,7 +1044,7 @@ function Kela_Sets_List:InitializeSetDialog()
 					noChoiceOrToMap = false			
 					KEYBIND_STRIP:AddKeybindButtonGroup(KELA_SETS_LIST.keybindStripDescriptor)
 					local data = ZO_ScrollList_GetSelectedData(self.list)
-					if data then KPUI_GAMEPAD_TOOLTIPS:LayoutSetTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP, data) end
+					if data then KelaPadUI.GamepadTooltips:LayoutSetTooltip(KelaPadUI.TooltipType.RIGHT, data) end
                 end,
             },
             resetFilterButton,
@@ -1706,11 +1706,11 @@ function Kela_Sets_List:OnSelectionChanged(oldData, newData)
 	if self.showInfoTooltip then
 		if newData then
 			KELA_LAST_SELECTED_DATA = ZO_ScrollList_GetSelectedData(self.list)
-			KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP)
-			KPUI_GAMEPAD_TOOLTIPS:LayoutSetTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP, newData)		
+			KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.RIGHT)
+			KelaPadUI.GamepadTooltips:LayoutSetTooltip(KelaPadUI.TooltipType.RIGHT, newData)		
 			KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybindStripDescriptor)
 		else
-			KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_RIGHT_TOOLTIP)
+			KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.RIGHT)
 		end
 	end
 end
@@ -1828,7 +1828,7 @@ end
 ---------------------------------------------------
 
 function Kela_Sets:ActivateSetsList()
-	KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP)	
+	KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.LEFT_DIALOG)	
     KELA_SETS:DeactivateCurrentList()
 	KEYBIND_STRIP:RemoveKeybindButtonGroup(self.keybindStripDescriptor)
 	Kela_TrySelectLastData(KELA_SETS_LIST.list)
@@ -2201,7 +2201,7 @@ end
 
 function Kela_Sets:OnHiding()
 
-	KPUI_GAMEPAD_TOOLTIPS:ClearTooltip(KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP)	
+	KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.LEFT_DIALOG)	
 
 	-- close drop-down lists
     if self.currentDropdownSource and self.currentDropdownSource:IsActive() then

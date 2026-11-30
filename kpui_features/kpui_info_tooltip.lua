@@ -2,7 +2,7 @@ local colors = KelaPadUI.Const.Colors
 
 ------------------------------------------------------------------------------
 	-- replace tooltips
-function kelaReplaceTooltips (tooltip)	
+function KelaPadUI.ReplaceTooltips (tooltip)	
 
 	-- replace type, style and unique info
 	tooltip.AddTypeSlotUniqueLine = function(control, itemLink, itemType, section, text1, text2, ...)	

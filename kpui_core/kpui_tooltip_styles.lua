@@ -18,7 +18,7 @@ local function KelaOverrideTooltipStyle(styleName, overrides, removedKeys)
 end
 
 -- redefine styles
-function kelaTotalRedefineStyles ()
+function KelaPadUI.RedefineTooltipStyles ()
     --General 
 
     KelaOverrideTooltipStyle("title", {
