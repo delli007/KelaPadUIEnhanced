@@ -209,6 +209,8 @@ do
 	Add(KELA_SETTINGSYSTEMPANEL7400, "特徴", 0)
 	Add(KELA_SETTINGS_FEATURES_COMPANION, "コンパニオン情報", 0)
 	Add(KELA_SETTINGS_FEATURES_COMPANION_TOOLTIP, "コレクションのツールチップとコンパニオン メニューにコンパニオン レベル、信頼関係、特典、装備が表示されます。", 0)
+	Add(KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT, "関係の変化をチャットに表示", 0)
+	Add(KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT_TOOLTIP, "コンパニオンとの関係が変化するたびに、最高段階に達するまでチャットウィンドウに1行追加します。表示されるのはあなただけです。", 0)
 
 	-- Companion Collections tooltip
 	Add(KELA_COMPANION_TOOLTIP_ACTIVE, "アクティブな仲間", 0)

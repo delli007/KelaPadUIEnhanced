@@ -9,6 +9,10 @@
 
 ## At a glance
 
+New in 3.0.2: follows ESOUI's add-on rules (one global table, its own saved
+variables, filtered events, full credits), your gear on the Fight Stats
+Summary page, and an option to turn off companion rapport lines in chat.
+
 New in 3.0.1: Fight Stats death recaps, healing received and synergies used,
 damage taken by every group member, its own settings category with a separate
 switch for overland fights, and an optional full fight log.
@@ -102,7 +106,8 @@ Minion and ESOUI installations use the same folder layout.
 ### Upgrading from the original KelaPadUI
 
 Settings and trading history are preserved: the original's `kpuiSavedVariables`
-move to this add-on's own `KelaPadUIEnhanced_SV` on the first load. The add-on deliberately does not declare the removed
+move to this add-on's own `KelaPadUIEnhanced_SV` on the first load. The add-on
+deliberately does not declare the removed
 `kpuiSavedVariablesBuyingData` and `kpuiSavedVariablesListingData` files, so
 buying and listing history recorded by the old companion add-ons is not
 imported. Export anything you need from them before deleting those folders.
@@ -176,6 +181,8 @@ imported. Export anything you need from them before deleting those folders.
   inspected.
 - Slotted skills and the ultimate are recorded with the build but are not
   displayed for now.
+- Rapport changes can show as a line in your chat window that only you see;
+  turn it off with Rapport changes in chat.
 - Companion builds are recorded while the companion is summoned and shared by
   all characters; rapport is recorded per character. Missing data is never
   invented, and cached rows are labeled as recorded while summoned.
@@ -320,7 +327,8 @@ for any character on the server you are playing.
     damage type, and magicka or stamina that ran low; then the group's damage,
     your share and the top DPS (in a group) or your top targets (solo), how
     many essential buffs and debuffs were up with the ones missing most named,
-    and your mundus stone, food and potions (red when missing).
+    your mundus stone, food and potions (red when missing), and your gear in
+    brief: armor weights, the weapons on each bar, and your sets.
   - Stats: your own fight, for every target or one (X). Your share of the
     group's damage on it, front and back bar time, damage, casts and weave;
     offense, rotation, resources, healing and mitigation, ordered by your role;
@@ -340,9 +348,9 @@ for any character on the server you are playing.
     death recaps, the buffs that were on them, their class skill lines and the
     gear sets their buffs point to (marked as inferred).
   - Loadout: your character sheet, with race, class, role, attributes, skill
-    lines, skill bars with scribed scripts, mundus, food and potions, armor
-    weights, weapons and sets, every piece with its trait and enchant, and the
-    champion stars you had slotted. Y picks a group member instead, for the
+    lines, skill bars with scribed scripts, mundus, food and potions, every
+    piece of gear with its trait and enchant, and the champion stars you had
+    slotted. Y picks a group member instead, for the
     skill lines they share and the sets their buffs point to.
   Fights are remembered between reloads and logins. The right stick deletes
   the selected fight or all of them, after asking.

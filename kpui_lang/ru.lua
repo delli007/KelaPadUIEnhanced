@@ -209,6 +209,8 @@ do
 	Add(KELA_SETTINGSYSTEMPANEL7400, "Особенности", 0)
 	Add(KELA_SETTINGS_FEATURES_COMPANION, "Информация о спутнике", 0)
 	Add(KELA_SETTINGS_FEATURES_COMPANION_TOOLTIP, "Показывает уровень компаньона, взаимопонимание, перк и снаряжение во всплывающей подсказке «Коллекции» и в меню компаньона.", 0)
+	Add(KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT, "Изменения уровня отношений в чате", 0)
+	Add(KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT_TOOLTIP, "Добавляет строку в окно чата при каждом изменении уровня отношений со спутником, пока он не достигнет высшей ступени. Её видите только вы.", 0)
 
 	-- Companion Collections tooltip
 	Add(KELA_COMPANION_TOOLTIP_ACTIVE, "Активный компаньон", 0)

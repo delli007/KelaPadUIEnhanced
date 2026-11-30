@@ -209,6 +209,8 @@ do
 	Add(KELA_SETTINGSYSTEMPANEL7400, "Traits", 0)
 	Add(KELA_SETTINGS_FEATURES_COMPANION, "Informations sur le compagnon", 0)
 	Add(KELA_SETTINGS_FEATURES_COMPANION_TOOLTIP, "Affiche le niveau du compagnon, le rapport, les avantages et l'équipement dans l'info-bulle des collections et le menu du compagnon.", 0)
+	Add(KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT, "Changements de relation dans le chat", 0)
+	Add(KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT_TOOLTIP, "Ajoute une ligne dans votre fenêtre de discussion à chaque changement de relation avec votre compagnon, jusqu'au palier le plus élevé. Vous seul la voyez.", 0)
 
 	-- Companion Collections tooltip
 	Add(KELA_COMPANION_TOOLTIP_ACTIVE, "Compagnon actif", 0)

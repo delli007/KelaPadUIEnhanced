@@ -453,6 +453,18 @@ OVERRIDES = {
     "Healing received by skill": {"de": "Erhaltene Heilung nach Fertigkeit", "fr": "Soins reçus par compétence", "ru": "Полученное исцеление по навыкам", "jp": "受けた回復（スキル別）", "es": "Curación recibida por habilidad", "zh": "受到的治疗（按技能）"},
     # Synergy: the game's own term (SI_BINDING_NAME_GAMEPAD_USE_SYNERGY).
     "Synergies used": {"de": "Genutzte Synergien", "fr": "Synergies utilisées", "ru": "Использованные синергии", "jp": "使用したシナジー", "es": "Sinergias utilizadas", "zh": "使用的协同技"},
+    # Companion rapport (3.0.2): the game's own words, SI_COMPANION_OVERVIEW_RAPPORT
+    # and SI_COLLECTIBLECATEGORYTYPE27; machine translation made the companion an
+    # "interlocutor" in Russian.
+    "Rapport changes in chat": {"de": "Beziehungsänderungen im Chat", "fr": "Changements de relation dans le chat", "ru": "Изменения уровня отношений в чате", "jp": "関係の変化をチャットに表示", "es": "Cambios de relación en el chat", "zh": "在聊天中显示默契变化"},
+    "Adds a line to your chat window each time your companion's rapport changes, until it reaches the highest tier. Only you see it.": {
+        "de": "Fügt deinem Chatfenster jedes Mal eine Zeile hinzu, wenn sich die Beziehung zu deinem Gefährten ändert, bis sie die höchste Stufe erreicht. Nur du siehst sie.",
+        "fr": "Ajoute une ligne dans votre fenêtre de discussion à chaque changement de relation avec votre compagnon, jusqu'au palier le plus élevé. Vous seul la voyez.",
+        "ru": "Добавляет строку в окно чата при каждом изменении уровня отношений со спутником, пока он не достигнет высшей ступени. Её видите только вы.",
+        "jp": "コンパニオンとの関係が変化するたびに、最高段階に達するまでチャットウィンドウに1行追加します。表示されるのはあなただけです。",
+        "es": "Añade una línea a tu ventana de chat cada vez que cambia la relación con tu compañero, hasta que alcanza el nivel más alto. Solo tú la ves.",
+        "zh": "每当你与伙伴的默契发生变化时，在聊天窗口中添加一行，直到达到最高等级。只有你能看到。",
+    },
 }
 
 
@@ -927,8 +939,12 @@ def validate_locale(path: Path, source_entries, target):
                 )
         if "[[KPUI_BRAND_" in translated or "[[KPUI_T" in translated:
             errors.append("{}: leftover placeholder in {}".format(path.name, entry_id))
-    if newline != "\r\n":
-        errors.append("{}: expected CRLF line endings".format(path.name))
+    # Match en.lua: git stores these files with LF (core.autocrlf=input), so a
+    # fresh checkout is LF while an older working copy may still be CRLF. ESO
+    # reads either; a locale that differs from its source is the real mistake.
+    _, source_newline = read_lines(EN_PATH)
+    if newline != source_newline:
+        errors.append("{}: line endings differ from en.lua".format(path.name))
     return errors
 
 

@@ -209,6 +209,8 @@ do
 	Add(KELA_SETTINGSYSTEMPANEL7400, "Erscheinungsbild", 0)
 	Add(KELA_SETTINGS_FEATURES_COMPANION, "Begleitinformationen", 0)
 	Add(KELA_SETTINGS_FEATURES_COMPANION_TOOLTIP, "Zeigt die Gefährtenstufe, das Verhältnis, den Vorteil und die Ausrüstung im Sammlungs-Tooltip und im Gefährtenmenü an.", 0)
+	Add(KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT, "Beziehungsänderungen im Chat", 0)
+	Add(KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT_TOOLTIP, "Fügt deinem Chatfenster jedes Mal eine Zeile hinzu, wenn sich die Beziehung zu deinem Gefährten ändert, bis sie die höchste Stufe erreicht. Nur du siehst sie.", 0)
 
 	-- Companion Collections tooltip
 	Add(KELA_COMPANION_TOOLTIP_ACTIVE, "Aktiver Begleiter", 0)

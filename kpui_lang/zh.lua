@@ -209,6 +209,8 @@ do
 	Add(KELA_SETTINGSYSTEMPANEL7400, "特征", 0)
 	Add(KELA_SETTINGS_FEATURES_COMPANION, "同伴信息", 0)
 	Add(KELA_SETTINGS_FEATURES_COMPANION_TOOLTIP, "在收藏工具提示和同伴菜单中显示同伴等级、融洽关系、特权和装备。", 0)
+	Add(KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT, "在聊天中显示默契变化", 0)
+	Add(KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT_TOOLTIP, "每当你与伙伴的默契发生变化时，在聊天窗口中添加一行，直到达到最高等级。只有你能看到。", 0)
 
 	-- Companion Collections tooltip
 	Add(KELA_COMPANION_TOOLTIP_ACTIVE, "主动伴侣", 0)

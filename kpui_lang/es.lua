@@ -209,6 +209,8 @@ do
 	Add(KELA_SETTINGSYSTEMPANEL7400, "Características", 0)
 	Add(KELA_SETTINGS_FEATURES_COMPANION, "Información complementaria", 0)
 	Add(KELA_SETTINGS_FEATURES_COMPANION_TOOLTIP, "Muestra el nivel del compañero, la relación, las ventajas y el equipo en la información sobre herramientas de Colecciones y en el menú complementario.", 0)
+	Add(KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT, "Cambios de relación en el chat", 0)
+	Add(KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT_TOOLTIP, "Añade una línea a tu ventana de chat cada vez que cambia la relación con tu compañero, hasta que alcanza el nivel más alto. Solo tú la ves.", 0)
 
 	-- Companion Collections tooltip
 	Add(KELA_COMPANION_TOOLTIP_ACTIVE, "Compañero activo", 0)
