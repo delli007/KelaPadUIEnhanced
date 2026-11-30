@@ -205,6 +205,8 @@ do
 	Add("KELA_SETTINGSYSTEMPANEL7400",				"Features")
 	Add("KELA_SETTINGS_FEATURES_COMPANION",			"Companion information")
 	Add("KELA_SETTINGS_FEATURES_COMPANION_TOOLTIP",	"Shows companion level, rapport, perk, and gear in the Collections tooltip and companion menu.")
+	Add("KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT",	"Rapport changes in chat")
+	Add("KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT_TOOLTIP",	"Adds a line to your chat window each time your companion's rapport changes, until it reaches the highest tier. Only you see it.")
 
 	-- Companion Collections tooltip
 	Add("KELA_COMPANION_TOOLTIP_ACTIVE",				"Active companion")

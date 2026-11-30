@@ -45,7 +45,8 @@ each one exists because the shortcut it forbids shipped a defect.
   global table, `KelaPadUI` (an ESOUI moderator asked for this): anything
   another file needs is a field of it (`KelaPadUI.SetupTooltips`,
   `KelaPadUI.Setting.PANEL_*`, `KelaPadUI.Const`), named without the prefix in
-  PascalCase. The only other globals are `kpuiSavedVariables`, `SafeAddString`,
+  PascalCase. The only other globals are `KelaPadUIEnhanced_SV` (and its old name
+  `kpuiSavedVariables`, see below), `SafeAddString`,
   the `ZO_CRAFTING_TOOLTIP_STYLES` copy, `getStyleHeaderLine`, the handlers
   the frozen XML calls by name, and the `KELA_*` string IDs; `lua_names.py`
   fails on any other, and the audit fails when a name that moved into the
@@ -88,11 +89,13 @@ each one exists because the shortcut it forbids shipped a defect.
   manifest filename. Changing either one makes the add-on look new to them, so
   every rename needs a changelog note telling users to delete the old folder.
 - Never rename it back to `KelaPadUI`. That folder is the abandoned original;
-  both add-ons define the `KelaPadUI` global and write `kpuiSavedVariables`, so
+  both add-ons define the `KelaPadUI` global (and wrote `kpuiSavedVariables`), so
   loading both corrupts settings. `KelaPadUI.lua` refuses to initialize while
   the original is loaded and shows a gamepad dialog instead.
-- `kpuiSavedVariables` must not be renamed: it is what preserves settings and
-  trading history across upgrades. Do not declare the retired
+- The saved variables are `KelaPadUIEnhanced_SV`. Until 3.0.2 they were
+  `kpuiSavedVariables`, the original add-on's name; the manifest still declares
+  it and `MigrateSavedVariables` in `KelaPadUI.lua` moves the table on the first
+  load, so keep both declared and the migration in place. Do not declare the retired
   `kpuiSavedVariablesBuyingData` / `kpuiSavedVariablesListingData` again.
 
 ## Verification
@@ -184,7 +187,7 @@ each one exists because the shortcut it forbids shipped a defect.
   Never reuse a number that has shipped; add it to that table instead.
 - Read/write settings through `KelaPadUI.GetSettingBool` /
   `KelaPadUI.GetSettingNumber` / `KelaPadUI.SetSetting`; do not
-  write `kpuiSavedVariables` directly.
+  write `KelaPadUIEnhanced_SV` directly.
 - User-facing text must use `KELA_*` IDs in `kpui_lang/en.lua`. That file is the
   English source and must stay UTF-8 without BOM; localized files
   (`kpui_lang/de.lua`, `fr.lua`, `ru.lua`, `jp.lua`, `es.lua`, `zh.lua`, loaded

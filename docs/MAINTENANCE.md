@@ -484,7 +484,7 @@ Manual in-game checks are still required for:
   battleground and confirming exactly one Battleground entry appears after the
   match (even if you leave straight away), with none while it runs; after
   `/reloadui` the same fights are still listed (saved account-wide under
-  `fightStatsHistory` in `kpuiSavedVariables`, trimmed to "Fights kept"); fighting in Cyrodiil and confirming nothing is recorded and Combat
+  `fightStatsHistory` in `KelaPadUIEnhanced_SV`, trimmed to "Fights kept"); fighting in Cyrodiil and confirming nothing is recorded and Combat
   Metrics' own settings are untouched; moving "Fights kept" and checking the
   list is trimmed, the help text memory estimate changes, and Combat Metrics'
   fight history setting does not;

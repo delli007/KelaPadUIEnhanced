@@ -275,7 +275,9 @@ function KelaPadUI.SetupRecipeFilters()
         retryRegistered = false
     end
     RegisterDialog(screen)
-    SecurePostHook(PROVISIONER_MANAGER, "GetRecipeListData", function(manager, craftingType)
+    -- On the class rather than the PROVISIONER_MANAGER object, so other add-ons'
+    -- class hooks on GetRecipeListData still run.
+    SecurePostHook(ZO_ProvisionerManager, "GetRecipeListData", function(manager, craftingType)
         PrepareRecipeQueues(screen, manager, craftingType)
     end)
     -- This is a pure data predicate.  Returning true from the pre-hook rejects

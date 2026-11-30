@@ -121,8 +121,8 @@ styles through `ZO_ColorDef:Colorize`.
   account-wide, but the game only exposes them for the summoned companion.
   Rapport is per character and is also active-only.
 - Store builds in
-  `kpuiSavedVariables.companionSnapshots.builds[companionId]` and rapport in
-  `kpuiSavedVariables.companionSnapshots.rapport[characterId][companionId]`.
+  `KelaPadUIEnhanced_SV.companionSnapshots.builds[companionId]` and rapport in
+  `KelaPadUIEnhanced_SV.companionSnapshots.rapport[characterId][companionId]`.
 - Merge only sections that are ready. Never write an empty skills or gear table
   over a good snapshot, and never fabricate missing values. Rows read from a
   cache are labeled as recorded while summoned.
@@ -380,7 +380,7 @@ readers.
 
 ### Do not assume saved variables persist immediately
 
-ESO writes `kpuiSavedVariables` on `/reloadui` and logout. Code cannot force a
+ESO writes `KelaPadUIEnhanced_SV` on `/reloadui` and logout. Code cannot force a
 save, and a client crash loses everything since the last write.
 
 - The profile-less account bucket (`nil` profile in `ZO_SavedVars:NewAccountWide`)

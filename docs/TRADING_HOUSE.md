@@ -128,7 +128,7 @@ currently inactive until that decoration is restored from a dialog-owned
 
 ### `kpui_features/tradinghouse/kpui_trading_history.lua`
 
-- Owns `kpuiSavedVariables.buyingData` and `kpuiSavedVariables.listingData`.
+- Owns `KelaPadUIEnhanced_SV.buyingData` and `KelaPadUIEnhanced_SV.listingData`.
 - Tracks purchased items and player listings.
 - Reconstructs sales from ATT when available and records sold/recalled results.
 - Builds `KELA_ATT_GUILD_STAT`, the guild/category statistics used by the tooltip when ATT is available.
@@ -192,13 +192,13 @@ price-effect selection.
 
 ## History storage and retention
 
-Trading history lives in the existing `kpuiSavedVariables` file:
+Trading history lives in the existing `KelaPadUIEnhanced_SV` file:
 
 | Table | Contents |
 | --- | --- |
-| `kpuiSavedVariables.buyingData.buyingTable` | Purchases keyed by item unique ID. |
-| `kpuiSavedVariables.listingData.listingTable` | Listings keyed by listing timestamp. |
-| `kpuiSavedVariables.listingData.guildsTable` | Known guild names and listing state. |
+| `KelaPadUIEnhanced_SV.buyingData.buyingTable` | Purchases keyed by item unique ID. |
+| `KelaPadUIEnhanced_SV.listingData.listingTable` | Listings keyed by listing timestamp. |
+| `KelaPadUIEnhanced_SV.listingData.guildsTable` | Known guild names and listing state. |
 
 - Buying history is retained for 30 days.
 - Listing history is retained for 30 days.
@@ -207,7 +207,7 @@ Trading history lives in the existing `kpuiSavedVariables` file:
   statistics.
 
 Do not store history in new top-level saved variables. Keeping it under
-`kpuiSavedVariables` preserves the manifest's single saved-variable declaration.
+`KelaPadUIEnhanced_SV` keeps everything in the add-on's one saved-variables table.
 
 ## Guild statistics
 

@@ -398,8 +398,10 @@ def check_identity():
 
 def check_library_dependencies():
     metadata = manifest_metadata(MANIFEST)
+    # A dependency may carry a minimum version ("LibSets>=9040"); compare names only.
     declared = set(
-        (metadata.get("DependsOn", "") + " " + metadata.get("OptionalDependsOn", "")).split()
+        name.split(">=")[0]
+        for name in (metadata.get("DependsOn", "") + " " + metadata.get("OptionalDependsOn", "")).split()
     )
     errors = []
     for path in iter_files({".lua"}):

@@ -1,6 +1,6 @@
 -- KelaPadUI trading history.
 -- Centralizes the former standalone KelaPadUIBuyingData and KelaPadUIListingData add-ons.
--- Data is stored in the existing kpuiSavedVariables file so no additional SavedVariables are needed.
+-- Data is stored in the existing KelaPadUIEnhanced_SV file so no additional SavedVariables are needed.
 
 -- The saved buying and listing tables are kept on the shared trading-house table
 -- (KelaPadUI.TradingHouse.buyingData and .listingData). This file loads before the
@@ -567,19 +567,19 @@ function KelaPadUI.InitializeTradingHistory()
 		return true
 	end
 
-	if type(kpuiSavedVariables) ~= "table" then
-		kpuiSavedVariables = {}
+	if type(KelaPadUIEnhanced_SV) ~= "table" then
+		KelaPadUIEnhanced_SV = {}
 	end
 
-	if type(kpuiSavedVariables.buyingData) ~= "table" then
-		kpuiSavedVariables.buyingData = type(kpuiSavedVariablesBuyingData) == "table" and kpuiSavedVariablesBuyingData or {}
+	if type(KelaPadUIEnhanced_SV.buyingData) ~= "table" then
+		KelaPadUIEnhanced_SV.buyingData = type(kpuiSavedVariablesBuyingData) == "table" and kpuiSavedVariablesBuyingData or {}
 	end
-	if type(kpuiSavedVariables.listingData) ~= "table" then
-		kpuiSavedVariables.listingData = type(kpuiSavedVariablesListingData) == "table" and kpuiSavedVariablesListingData or {}
+	if type(KelaPadUIEnhanced_SV.listingData) ~= "table" then
+		KelaPadUIEnhanced_SV.listingData = type(kpuiSavedVariablesListingData) == "table" and kpuiSavedVariablesListingData or {}
 	end
 
-	KelaPadUI.TradingHouse.buyingData = kpuiSavedVariables.buyingData
-	KelaPadUI.TradingHouse.listingData = kpuiSavedVariables.listingData
+	KelaPadUI.TradingHouse.buyingData = KelaPadUIEnhanced_SV.buyingData
+	KelaPadUI.TradingHouse.listingData = KelaPadUIEnhanced_SV.listingData
 
 	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.buyingData, "buyingTable", {})
 	KelaPadUI.SetValueIfNil(KelaPadUI.TradingHouse.listingData, "listingTable", {})
@@ -591,8 +591,16 @@ function KelaPadUI.InitializeTradingHistory()
 	KelaUpdateGuildList()
 
 	if not KelaPadUI.KelaTradingHistoryEventsRegistered then
-		EVENT_MANAGER:RegisterForEvent("KelaPadUI_TradingHistoryInventory", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, KelaOnTradingHistoryInventoryChanged)
-		EVENT_MANAGER:AddFilterForEvent("KelaPadUI_TradingHistoryInventory", EVENT_INVENTORY_SINGLE_SLOT_UPDATE, REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+		-- Guild store purchases arrive in the backpack, or in the craft bag for
+		-- materials with ESO Plus. One registration per bag; each keeps its
+		-- filters in one call, as a second call replaces the first.
+		for _, bagId in ipairs({ BAG_BACKPACK, BAG_VIRTUAL }) do
+			local namespace = "KelaPadUI_TradingHistoryInventory" .. bagId
+			EVENT_MANAGER:RegisterForEvent(namespace, EVENT_INVENTORY_SINGLE_SLOT_UPDATE, KelaOnTradingHistoryInventoryChanged)
+			EVENT_MANAGER:AddFilterForEvent(namespace, EVENT_INVENTORY_SINGLE_SLOT_UPDATE,
+				REGISTER_FILTER_BAG_ID, bagId,
+				REGISTER_FILTER_INVENTORY_UPDATE_REASON, INVENTORY_UPDATE_REASON_DEFAULT)
+		end
 		KelaPadUI.KelaTradingHistoryEventsRegistered = true
 	end
 

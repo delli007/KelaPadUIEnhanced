@@ -5,7 +5,7 @@ store, the current setting IDs, and the steps for adding or retiring a setting.
 
 ## Storage model
 
-Settings are stored in the `kpuiSavedVariables` saved variable. The add-on uses
+Settings are stored in the `KelaPadUIEnhanced_SV` saved variable. The add-on uses
 the account-wide table under `settingsAccountWide` and keeps three views in
 memory:
 
@@ -44,7 +44,7 @@ KelaSetSetting(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_ATT_PERIOD, "20", tru
 ## Setting ID allocation
 
 `SETTING_TYPE_KELA = 7000` is the add-on's private system id. Every setting ID
-lives inside it and is stored in `kpuiSavedVariables.settingsAccountWide`; the
+lives inside it and is stored in `KelaPadUIEnhanced_SV.settingsAccountWide`; the
 numbers are never passed to the ZOS `GetSetting`/`SetSetting` API. They only need
 to be unique within this add-on and stable across releases.
 
@@ -133,6 +133,7 @@ assigning it.
 | --- | --- | --- |
 | `7400` | `KELA_SETTING_PANEL_FEATURES` (panel) | - |
 | `7401` | `KELA_SETTING_PANEL_FEATURES_COMPANION` | `true` |
+| `7424` | `KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT` | `true` |
 | `7402` | `KELA_SETTING_PANEL_FEATURES_DUNGEON_FINDER` | `true` |
 | `7403` | `KELA_SETTING_PANEL_FEATURES_CHAT_TOOLS` | `true` |
 | `7404` | `KELA_SETTING_PANEL_FEATURES_MAP_RALLY` | `true` |
@@ -146,7 +147,12 @@ assigning it.
 `7407` and `7414` are in the Features block but show in the Journals and
 Browsers panel.
 
-All Features toggles except the PS5 button map are reload-gated. The PS5 button
+`7424` (rapport changes in chat) follows the Companion information toggle and
+applies at once: the rapport handler reads it each time it would print. The line
+is a local system message (`CHAT_ROUTER:AddSystemMessage`) that only the player
+sees.
+
+All other Features toggles except the PS5 button map are reload-gated. The PS5 button
 map applies immediately: its checkbox events call `kpuiPS5ButtonMap:SetEnabled`,
 and the bootstrap also applies the saved value during `KelaPadUI_OnLoaded()`.
 Leaving the KelaPadUI Enhanced options after changing a reload-gated toggle shows a
@@ -231,7 +237,7 @@ Each toggle shares one base-game Options category across every character on
 the account (last change wins):
 
 - Turning it on copies the current character's values into
-  `kpuiSavedVariables.accountGameSettings.categories[<key>].values`.
+  `KelaPadUIEnhanced_SV.accountGameSettings.categories[<key>].values`.
 - At the first `EVENT_PLAYER_ACTIVATED` of a session, values that differ are
   written with `SetSetting`, then `SendAllCachedSettingMessages()` is called.
 - The shared copy is re-read when the gamepad Options scenes hide, on
@@ -256,9 +262,9 @@ that are per character on purpose (Gameplay appearance options).
 The Companion information toggle (`7401`) also gates the extra details in the
 gamepad Collections > Allies > Companions tooltip
 (`kpui_features/companion/kpui_companion_collections.lua`). That module stores build
-snapshots account-wide in `kpuiSavedVariables.companionSnapshots.builds` and
+snapshots account-wide in `KelaPadUIEnhanced_SV.companionSnapshots.builds` and
 rapport snapshots per character in
-`kpuiSavedVariables.companionSnapshots.rapport[characterId]`; it adds no
+`KelaPadUIEnhanced_SV.companionSnapshots.rapport[characterId]`; it adds no
 separate setting.
 
 ### Trading Interface

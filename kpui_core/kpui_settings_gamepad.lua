@@ -11,7 +11,7 @@ local KELA_SETTINGS_DIRTY_DEFAULT = 2
 
 -- Setting codes.
 -- Every KelaPadUI setting ID is private to KelaPadUI.Setting.SYSTEM and stored in
--- kpuiSavedVariables.settingsAccountWide; the ZOS GetSetting/SetSetting API is
+-- KelaPadUIEnhanced_SV.settingsAccountWide; the ZOS GetSetting/SetSetting API is
 -- never called with these numbers. Block allocation (see docs/SETTINGS.md):
 --   7000       KelaPadUI.Setting.SYSTEM (system id, not a setting)
 --   7001-7299  reserved buffer; do not allocate
@@ -58,6 +58,7 @@ KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS = 7420
 KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT = 7421
 KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG = 7422
 KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND = 7423
+KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT = 7424
 -- FIXES AND PATCHES
 KelaPadUI.Setting.PANEL_FIXES 						= 7600
 KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU 			= 7601
@@ -126,6 +127,11 @@ local KELA_ADDONS =
 	ADR = { name = "Action Duration Reminder", isLoaded = function() return ActionDurationReminder ~= nil end },
 }
 
+-- Rapport changes in chat follow the Companion information toggle.
+local function KelaCompanionSettingsEnabled()
+	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_COMPANION)
+end
+
 -- The Fight Stats options follow its master toggle.
 local function KelaFightStatsSettingsEnabled()
 	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_FIGHT_STATS)
@@ -174,6 +180,11 @@ local KELA_SETTINGS_DATA =
             panel = KelaPadUI.Setting.PANEL_FEATURES,
             system = KelaPadUI.Setting.SYSTEM,
             settingId = KelaPadUI.Setting.PANEL_FEATURES_COMPANION,
+        },
+        {
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT,
         },
         {
             panel = KelaPadUI.Setting.PANEL_FEATURES,
@@ -540,6 +551,17 @@ local kela_SettingsData =
 				text = KELA_SETTINGS_FEATURES_COMPANION,
 				tooltipText = KELA_SETTINGS_FEATURES_COMPANION_TOOLTIP,
 				requiresReload = true,
+			},
+			[KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT] =
+			{
+				controlType = OPTIONS_CHECKBOX,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT,
+				text = KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT,
+				tooltipText = KELA_SETTINGS_FEATURES_COMPANION_RAPPORT_CHAT_TOOLTIP,
+				-- Read each time rapport changes, so it applies at once.
+				enabled = KelaCompanionSettingsEnabled,
 			},
 			[KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER] =
 			{
@@ -996,6 +1018,7 @@ local KELA_SETTINGS_DEFAULTS =
 		[KelaPadUI.Setting.PANEL_TRAIT_RESEARCH_ENABLED] 	= "true",
 		-- FEATURES
 		[KelaPadUI.Setting.PANEL_FEATURES_COMPANION] 		= "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT] = "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER] 	= "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS] 		= "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY] 		= "true",
@@ -1091,21 +1114,21 @@ end
 
 -- initialize setting variables
 function KelaPadUI.InitializeSettings()
-	local sv = ZO_SavedVars:NewAccountWide('kpuiSavedVariables', 0.52, nil, KELA_SETTINGS_DEFAULTS)
-	if not kpuiSavedVariables["settingsAccountWide"] or next(kpuiSavedVariables["settingsAccountWide"]) == nil or kpuiSavedVariables["settingsAccountWide"]["version"] ~= kpuiSavedVariables["Default"][GetDisplayName()]["$AccountWide"]["version"] then
-        kpuiSavedVariables["settingsAccountWide"] = nil
-        kpuiSavedVariables["settingsAccountWide"] = kpuiSavedVariables["Default"][GetDisplayName()]["$AccountWide"]
+	local sv = ZO_SavedVars:NewAccountWide('KelaPadUIEnhanced_SV', 0.52, nil, KELA_SETTINGS_DEFAULTS)
+	if not KelaPadUIEnhanced_SV["settingsAccountWide"] or next(KelaPadUIEnhanced_SV["settingsAccountWide"]) == nil or KelaPadUIEnhanced_SV["settingsAccountWide"]["version"] ~= KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]["version"] then
+        KelaPadUIEnhanced_SV["settingsAccountWide"] = nil
+        KelaPadUIEnhanced_SV["settingsAccountWide"] = KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]
     end
 	
-	kpuiSVSettingsDefault 	= kpuiSavedVariables["Default"][GetDisplayName()]["$AccountWide"]
-	kpuiSVSettingsSaved 	= kpuiSavedVariables["settingsAccountWide"]
-	kpuiSVSettingsCurrent 	= KelaPadUI.GetTableCopy(kpuiSavedVariables["settingsAccountWide"])
+	kpuiSVSettingsDefault 	= KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]
+	kpuiSVSettingsSaved 	= KelaPadUIEnhanced_SV["settingsAccountWide"]
+	kpuiSVSettingsCurrent 	= KelaPadUI.GetTableCopy(KelaPadUIEnhanced_SV["settingsAccountWide"])
 
-	if not kpuiSavedVariables.settingsLegacyPurge then
+	if not KelaPadUIEnhanced_SV.settingsLegacyPurge then
 		PurgeLegacySettingIds(kpuiSVSettingsDefault)
 		PurgeLegacySettingIds(kpuiSVSettingsSaved)
 		PurgeLegacySettingIds(kpuiSVSettingsCurrent)
-		kpuiSavedVariables.settingsLegacyPurge = 1
+		KelaPadUIEnhanced_SV.settingsLegacyPurge = 1
 	end
 
 	-- Add newly introduced settings for existing characters without resetting user choices.
@@ -1134,13 +1157,13 @@ local function SaveSettings (whatDo)
 	end
 	if IsSettingsDirty(KELA_SETTINGS_DIRTY) or IsSettingsDirty(KELA_SETTINGS_DIRTY_DEFAULT) then 
 		if whatDo == KELA_SAVE_CURRENT then
-			kpuiSavedVariables["settingsAccountWide"] = kpuiSVSettingsCurrent
+			KelaPadUIEnhanced_SV["settingsAccountWide"] = kpuiSVSettingsCurrent
 		end
 		if whatDo == KELA_RESTORE_SAVED then
-			kpuiSavedVariables["settingsAccountWide"] = kpuiSVSettingsSaved
+			KelaPadUIEnhanced_SV["settingsAccountWide"] = kpuiSVSettingsSaved
 		end
-		kpuiSVSettingsSaved = kpuiSavedVariables["settingsAccountWide"]
-		kpuiSVSettingsCurrent = KelaPadUI.GetTableCopy(kpuiSavedVariables["settingsAccountWide"])
+		kpuiSVSettingsSaved = KelaPadUIEnhanced_SV["settingsAccountWide"]
+		kpuiSVSettingsCurrent = KelaPadUI.GetTableCopy(KelaPadUIEnhanced_SV["settingsAccountWide"])
 	end
 end
 

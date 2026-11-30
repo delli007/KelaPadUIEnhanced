@@ -479,7 +479,7 @@ local function BuildFightRecord(fight, detail)
 end
 
 local function SaveRecords()
-	if type(kpuiSavedVariables) ~= "table" then
+	if type(KelaPadUIEnhanced_SV) ~= "table" then
 		return
 	end
 	local saved = {}
@@ -492,7 +492,7 @@ local function SaveRecords()
 		end
 		saved[index] = copy
 	end
-	kpuiSavedVariables[SAVED_KEY] = { version = SAVED_VERSION, records = saved }
+	KelaPadUIEnhanced_SV[SAVED_KEY] = { version = SAVED_VERSION, records = saved }
 	if KelaPadUI.log then
 		KelaPadUI.log:Debug("Fight Stats: saved %d fights", #saved)
 	end
@@ -528,11 +528,11 @@ local function TrimRecords()
 end
 
 local function LoadRecords()
-	if recordsLoaded or type(kpuiSavedVariables) ~= "table" then
+	if recordsLoaded or type(KelaPadUIEnhanced_SV) ~= "table" then
 		return
 	end
 	recordsLoaded = true
-	local saved = kpuiSavedVariables[SAVED_KEY]
+	local saved = KelaPadUIEnhanced_SV[SAVED_KEY]
 	if type(saved) ~= "table" or saved.version ~= SAVED_VERSION or type(saved.records) ~= "table" then
 		if KelaPadUI.log then
 			KelaPadUI.log:Info("Fight Stats: no saved fights found (%s)", type(saved))

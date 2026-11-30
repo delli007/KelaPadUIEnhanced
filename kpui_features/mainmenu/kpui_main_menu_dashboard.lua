@@ -173,10 +173,10 @@ local function SnapResetBoundary(seconds)
 end
 
 local function GetLearnedResetOffset()
-    if type(kpuiSavedVariables) ~= "table" then
+    if type(KelaPadUIEnhanced_SV) ~= "table" then
         return nil
     end
-    local offset = kpuiSavedVariables[DAILY_RESET_OFFSET_SAVED_KEY]
+    local offset = KelaPadUIEnhanced_SV[DAILY_RESET_OFFSET_SAVED_KEY]
     if type(offset) == "number" and offset >= 0 and offset < 86400 then
         return offset
     end
@@ -186,15 +186,15 @@ end
 -- Learn the reset time-of-day from the first valid positive reading so the
 -- boundary stays correct on realms where the fallback hour is wrong.
 local function RememberResetOffset(boundary)
-    if type(kpuiSavedVariables) ~= "table" then
+    if type(KelaPadUIEnhanced_SV) ~= "table" then
         return
     end
     local offset = SnapResetBoundary(boundary % 86400)
     if offset == 86400 then
         offset = 0
     end
-    if offset ~= kpuiSavedVariables[DAILY_RESET_OFFSET_SAVED_KEY] then
-        kpuiSavedVariables[DAILY_RESET_OFFSET_SAVED_KEY] = offset
+    if offset ~= KelaPadUIEnhanced_SV[DAILY_RESET_OFFSET_SAVED_KEY] then
+        KelaPadUIEnhanced_SV[DAILY_RESET_OFFSET_SAVED_KEY] = offset
     end
 end
 
@@ -288,7 +288,7 @@ local function GetCharacterKey()
 end
 
 local function GetDailyState(savedKey, now, freshBoundary)
-    if type(kpuiSavedVariables) ~= "table" then
+    if type(KelaPadUIEnhanced_SV) ~= "table" then
         return nil
     end
 
@@ -307,10 +307,10 @@ local function GetDailyState(savedKey, now, freshBoundary)
         freshBoundary = ComputeResetBoundary(now)
     end
 
-    local allCharacters = kpuiSavedVariables[savedKey]
+    local allCharacters = KelaPadUIEnhanced_SV[savedKey]
     if type(allCharacters) ~= "table" then
         allCharacters = {}
-        kpuiSavedVariables[savedKey] = allCharacters
+        KelaPadUIEnhanced_SV[savedKey] = allCharacters
     end
 
     local state = allCharacters[characterId]

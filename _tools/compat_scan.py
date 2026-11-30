@@ -47,7 +47,7 @@ MANIFEST = lua_names.MANIFEST
 BASELINE = ROOT / ".claude" / "factory" / "compat-baseline.json"
 OWN_NAME = ROOT.name
 # Add-ons that must never be loaded beside this one (AGENTS.md "Add-on identity").
-KNOWN_CLASHES = {"KelaPadUI": "the abandoned original; both write kpuiSavedVariables"}
+KNOWN_CLASHES = {"KelaPadUI": "the abandoned original; both define the KelaPadUI global (and before 3.0.2 both wrote kpuiSavedVariables)"}
 HOOK_CALL = re.compile(r"\b(SecurePostHook|ZO_PreHook|ZO_PostHook|ZO_PreHookHandler|ZO_PostHookHandler)\s*\(\s*([A-Za-z_][A-Za-z0-9_.:]*)\s*,\s*\"([A-Za-z_][A-Za-z0-9_]*)\"")
 TEMPLATE_CALL = re.compile(r"CreateControlFromVirtual\([^,]+,[^,]+,\s*\"([A-Za-z_][A-Za-z0-9_]*)\"")
 

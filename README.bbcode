@@ -2,6 +2,8 @@
 
 [quote][b]AI disclosure:[/b] The code in this add-on is written and refactored with the help of AI (Claude, by Anthropic), under strict project guidance and with human edits. I test it in game.[/quote]
 
+[b]Requires:[/b] [font=Courier New][color=#4682B4]LibSets[/color][/font]. Everything else is optional (see Requirements).
+
 [size=3][b][color=#D4A843]At a glance[/color][/b][/size]
 
 New in 3.0.1: Fight Stats death recaps, healing received and synergies used, damage taken by every group member, its own settings category with a separate switch for overland fights, and an optional full fight log.
@@ -79,7 +81,7 @@ Minion and ESOUI installations use the same folder layout.
 
 [size=2][b][color=#C49A45]Upgrading from the original KelaPadUI[/color][/b][/size]
 
-Settings and trading history are preserved: the saved-variables file is still [font=Courier New][color=#4682B4]kpuiSavedVariables[/color][/font]. The add-on deliberately does not declare the removed [font=Courier New][color=#4682B4]kpuiSavedVariablesBuyingData[/color][/font] and [font=Courier New][color=#4682B4]kpuiSavedVariablesListingData[/color][/font] files, so buying and listing history recorded by the old companion add-ons is not imported. Export anything you need from them before deleting those folders.
+Settings and trading history are preserved: the original's [font=Courier New][color=#4682B4]kpuiSavedVariables[/color][/font] move to this add-on's own [font=Courier New][color=#4682B4]KelaPadUIEnhanced_SV[/color][/font] on the first load. The add-on deliberately does not declare the removed [font=Courier New][color=#4682B4]kpuiSavedVariablesBuyingData[/color][/font] and [font=Courier New][color=#4682B4]kpuiSavedVariablesListingData[/color][/font] files, so buying and listing history recorded by the old companion add-ons is not imported. Export anything you need from them before deleting those folders.
 
 [size=3][b][color=#D4A843]Features[/color][/b][/size]
 
@@ -284,7 +286,7 @@ Shows every crafting research trait against every research line, on one page, fo
 
 [size=3][b][color=#D4A843]Settings[/color][/b][/size]
 
-All settings live in the KelaPadUI section of the gamepad settings menu. They are stored account-wide in [font=Courier New][color=#4682B4]kpuiSavedVariables[/color][/font].
+All settings live in the KelaPadUI section of the gamepad settings menu. They are stored account-wide in [font=Courier New][color=#4682B4]KelaPadUIEnhanced_SV[/color][/font].
 
 [list]
   [*] Feature toggles for companion info, dungeon finder, chat tools, map rally, additional gamepad filters, antiquity lead details, main-menu quick access, the dashboard, PersonalAssistant junk and banking rules, and the PS5 button map.
@@ -336,8 +338,13 @@ Include the add-on version from the listing or [font=Courier New][color=#4682B4]
 [size=3][b][color=#D4A843]Credits[/color][/b][/size]
 
 [list]
-  [*] Original add-on: @rkirgizov.
+  [*] Original add-on: KelaPadUI by @rkirgizov, which this add-on continues.
   [*] Current maintenance: Only me for now.
-  [*] [font=Courier New][color=#4682B4]LibSets[/color][/font] and the optional libraries listed above are maintained by their respective authors.
+  [*] [font=Courier New][color=#4682B4]LibSets[/color][/font] (Baertram) and the optional libraries and add-ons listed above are maintained by their respective authors.
+  [*] Fight Stats reads its fight data from LibCombat and calculates figures the way Combat Metrics does (both by Solinur). Buff and debuff ability ids were taken from Combat Metrics and HodorReflexes (@andy.s, @m00nyONE).
+  [*] Synergy cooldown ids come from BSC's Advanced Synergy (BloodStainChild666).
+  [*] The group dungeon test ([font=Courier New][color=#4682B4]GetCurrentZoneDungeonDifficulty[/color][/font]) follows Code's Combat Alerts (@code65536) and CrutchAlerts (Kyzeragon); the arena zone ids match CrutchAlerts and Raidificator.
+  [*] Antiquity lead locations are derived from the UESP Wiki ([url=https://en.uesp.net/wiki/Online:Antiquities_by_Zone]Antiquities by Zone[/url]), used under [url=https://en.uesp.net/wiki/UESPWiki:Copyright]CC BY-SA 2.5[/url].
+  [*] Where AI-assisted research drew on another add-on's code or data, that source is credited here and in a comment next to the code that uses it.
   [*] The Elder Scrolls Online is a trademark of ZeniMax Media Inc. This add-on is not created by, affiliated with, or sponsored by ZeniMax Media Inc.
 [/list]

@@ -751,9 +751,10 @@ function KelaPadUI.SetupTradingHouse()
 					control.unitPriceLabel:SetColor(colorPrice:UnpackRGB())
 				end
 			end)
-			-- TRADING_HOUSE_CREATE_LISTING_GAMEPAD
-			-- create-listing window
-			SecurePostHook(TRADING_HOUSE_CREATE_LISTING_GAMEPAD, "Showing", function(control, ...)
+			-- create-listing window: hooked on its class (global in the base game), not
+			-- the TRADING_HOUSE_CREATE_LISTING_GAMEPAD object, so other add-ons' class
+			-- hooks on the same methods still run.
+			SecurePostHook(ZO_GamepadTradingHouse_CreateListing, "Showing", function(control, ...)
 				if IsKPUITradingHouseSettingEnabled() then
 					local itemLink = GetItemLink(control.itemBag, control.itemIndex)
 					local selectedData = control.selectedData
@@ -773,12 +774,12 @@ function KelaPadUI.SetupTradingHouse()
 					end
 				end
 			end)
-			SecurePostHook(TRADING_HOUSE_CREATE_LISTING_GAMEPAD, "Hiding", function(control, ...)
+			SecurePostHook(ZO_GamepadTradingHouse_CreateListing, "Hiding", function(control, ...)
 				if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
 					KelaPadUI.GamepadTooltips:HideTooltip(KelaPadUI.TooltipType.TRADING)
 				end
 			end)
-			SecurePostHook(TRADING_HOUSE_CREATE_LISTING_GAMEPAD, "SetListingPrice", function(selfControl, price, isPreview, ...)
+			SecurePostHook(ZO_GamepadTradingHouse_CreateListing, "SetListingPrice", function(selfControl, price, isPreview, ...)
 				if IsKPUITradingHouseSettingEnabled() then
 					local listingFee, _, profit = GetTradingHousePostPriceInfo(price)
 					selfControl.validPrice = (GetCurrencyAmount(CURT_MONEY, CURRENCY_LOCATION_CHARACTER) >= listingFee) and (price > 0) and (price <= MAX_PLAYER_CURRENCY)

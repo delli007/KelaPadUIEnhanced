@@ -4,7 +4,8 @@
 --   2. what our own calculations say about how it was played: offense against
 --      the caps, rotation, and resources that ran low;
 --   3. the group (or your targets), the essential effects that were missing
---      most of the fight, and your mundus stone and food.
+--      most of the fight, your mundus stone and food, and your gear in brief
+--      (armor weights, weapons, sets).
 --
 -- Every block is a few rows with a fixed limit, so the page fits without
 -- scrolling; the other pages have the detail.
@@ -312,6 +313,11 @@ local function BuildSummaryPage(_, sheet, record)
 	end
 	AddEssentials(sheet, record, detail)
 	AddPreparation(sheet, detail)
+	-- The gear in brief, beside mundus and food (from the Loadout page, which
+	-- loads after this file but before any page is built).
+	if record.loadout and KelaPadUI.FightStats.Loadout and KelaPadUI.FightStats.Loadout.Gear then
+		KelaPadUI.FightStats.Loadout.Gear(sheet, record.loadout)
+	end
 end
 
 KelaPadUI.FightStats.Pages = KelaPadUI.FightStats.Pages or {}

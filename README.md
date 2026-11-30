@@ -4,6 +4,9 @@
 > help of AI (Claude, by Anthropic), under strict project guidance and with human
 > edits. I test it in game.
 
+**Requires:** `LibSets`. Everything else is optional (see
+[Requirements](#requirements)).
+
 ## At a glance
 
 New in 3.0.1: Fight Stats death recaps, healing received and synergies used,
@@ -98,8 +101,8 @@ Minion and ESOUI installations use the same folder layout.
 
 ### Upgrading from the original KelaPadUI
 
-Settings and trading history are preserved: the saved-variables file is still
-`kpuiSavedVariables`. The add-on deliberately does not declare the removed
+Settings and trading history are preserved: the original's `kpuiSavedVariables`
+move to this add-on's own `KelaPadUIEnhanced_SV` on the first load. The add-on deliberately does not declare the removed
 `kpuiSavedVariablesBuyingData` and `kpuiSavedVariablesListingData` files, so
 buying and listing history recorded by the old companion add-ons is not
 imported. Export anything you need from them before deleting those folders.
@@ -440,7 +443,7 @@ for any character on the server you are playing.
 ## Settings
 
 All settings live in the KelaPadUI section of the gamepad settings menu. They are
-stored account-wide in `kpuiSavedVariables`.
+stored account-wide in `KelaPadUIEnhanced_SV`.
 
 - Feature toggles for companion info, dungeon finder, chat tools, map rally,
   additional gamepad filters, antiquity lead details, main-menu quick access, the
@@ -524,9 +527,21 @@ Include the add-on version from the listing or `changelog.txt`, your platform
 
 ## Credits
 
-- Original add-on: @rkirgizov.
+- Original add-on: KelaPadUI by @rkirgizov, which this add-on continues.
 - Current maintenance: Only me for now.
-- `LibSets` and the optional libraries listed above are maintained by their
-  respective authors.
+- `LibSets` (Baertram) and the optional libraries and add-ons listed above are
+  maintained by their respective authors.
+- Fight Stats reads its fight data from LibCombat and calculates figures the way
+  Combat Metrics does (both by Solinur). Buff and debuff ability ids were taken
+  from Combat Metrics and HodorReflexes (@andy.s, @m00nyONE).
+- Synergy cooldown ids come from BSC's Advanced Synergy (BloodStainChild666).
+- The group dungeon test (`GetCurrentZoneDungeonDifficulty`) follows Code's
+  Combat Alerts (@code65536) and CrutchAlerts (Kyzeragon); the arena zone ids
+  match CrutchAlerts and Raidificator.
+- Antiquity lead locations are derived from the UESP Wiki
+  ([Antiquities by Zone](https://en.uesp.net/wiki/Online:Antiquities_by_Zone)),
+  used under [CC BY-SA 2.5](https://en.uesp.net/wiki/UESPWiki:Copyright).
+- Where AI-assisted research drew on another add-on's code or data, that source
+  is credited here and in a comment next to the code that uses it.
 - The Elder Scrolls Online is a trademark of ZeniMax Media Inc. This add-on is
   not created by, affiliated with, or sponsored by ZeniMax Media Inc.

@@ -8,6 +8,10 @@ local function Set_Companion_Notifications()
 	local stopNotifyRapportLevel = 4000 -- Stop notifying once both rapport values reach the Companion tier.
 	
 	EVENT_MANAGER:RegisterForEvent(COMPANION_RAPPORT_EVENT_NAMESPACE, EVENT_COMPANION_RAPPORT_UPDATE, function(_, companionId, previousRapport, currentRapport)
+		-- A local system message in your own chat window; never sent to anyone.
+		if not KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT) then
+			return
+		end
 		if currentRapport < stopNotifyRapportLevel or previousRapport < stopNotifyRapportLevel then
 			CHAT_ROUTER:AddSystemMessage(zo_strformat(
 				"<<1>> <<2>>: <<3>> <<4>>",

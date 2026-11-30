@@ -16,7 +16,7 @@ These areas shipped real bugs before; the reviewers look harder at them.
 | --- | --- |
 | `dialog` | Anything opening or registering a gamepad dialog (`KelaPadUI.RegisterGamepadDialog`, queueing) |
 | `hook` | `SecurePostHook`, `ZO_PreHook`, keybind or scene callbacks |
-| `savedvars` | Anything written to `kpuiSavedVariables` or the settings tables |
+| `savedvars` | Anything written to `KelaPadUIEnhanced_SV` or the settings tables |
 | `libcombat` | LibCombat callbacks, the fight object, the Fight Stats tally |
 | `sheet` | `kpui_core/kpui_gamepad_sheet.lua` and its text measuring |
 | `strings` | New or changed `en.lua` text |

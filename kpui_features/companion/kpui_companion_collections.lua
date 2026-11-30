@@ -11,18 +11,18 @@ local COMPANION_SNAPSHOT_VERSION = 1
 local COMPANION_TOOLTIP_STYLE = "companionCollectionsSection"
 
 local function GetCompanionSnapshotStore()
-    if type(kpuiSavedVariables) ~= "table" then
-        kpuiSavedVariables = {}
+    if type(KelaPadUIEnhanced_SV) ~= "table" then
+        KelaPadUIEnhanced_SV = {}
     end
 
-    local snapshots = kpuiSavedVariables.companionSnapshots
+    local snapshots = KelaPadUIEnhanced_SV.companionSnapshots
     if type(snapshots) ~= "table" then
         snapshots = {
             version = COMPANION_SNAPSHOT_VERSION,
             builds = {},
             rapport = {},
         }
-        kpuiSavedVariables.companionSnapshots = snapshots
+        KelaPadUIEnhanced_SV.companionSnapshots = snapshots
     end
 
     if type(snapshots.builds) ~= "table" then

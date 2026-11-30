@@ -1,6 +1,6 @@
 -- Account-wide game settings.
 -- ESO stores many Options on the server per character. This module keeps a
--- shared copy of chosen option categories in kpuiSavedVariables (account-wide)
+-- shared copy of chosen option categories in KelaPadUIEnhanced_SV (account-wide)
 -- and writes it to each character at login. The last change made on any
 -- character becomes the shared copy.
 
@@ -295,10 +295,10 @@ local function IsCategoryEnabled(categoryKey)
 end
 
 local function GetSavedRoot()
-	local root = kpuiSavedVariables.accountGameSettings
+	local root = KelaPadUIEnhanced_SV.accountGameSettings
 	if type(root) ~= "table" or root.version ~= SAVED_DATA_VERSION then
 		root = { version = SAVED_DATA_VERSION, categories = {} }
-		kpuiSavedVariables.accountGameSettings = root
+		KelaPadUIEnhanced_SV.accountGameSettings = root
 	end
 	if type(root.categories) ~= "table" then
 		root.categories = {}

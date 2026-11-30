@@ -11,9 +11,9 @@
 ## Version: 3.0.1
 ## AddOnVersion: 30001
 ## Author: @slice_o'life
-## Description: This addon improves the gamepad's UI by adding additional information and features. Maintained successor to KelaPadUI by @rkirgizov; delete the original KelaPadUI folder before installing.
-## SavedVariables: kpuiSavedVariables
-## DependsOn: LibSets
+## Description: Requires LibSets. This addon improves the gamepad's UI by adding additional information and features. Maintained successor to KelaPadUI by @rkirgizov; delete the original KelaPadUI folder before installing.
+## SavedVariables: KelaPadUIEnhanced_SV kpuiSavedVariables
+## DependsOn: LibSets>=9040
 ## OptionalDependsOn: TamrielTradeCentre ArkadiusTradeTools MasterMerchant LibCustomMenu LibItemLink USPF LibDebugLogger LibCharacterKnowledge PersonalAssistant LootLog CollectiblesTracker Raidificator LibCombat LibGroupCombatStats LibFoodDrinkBuff
 
 kpui_lang/en.lua

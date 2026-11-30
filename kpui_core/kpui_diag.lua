@@ -54,7 +54,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 		end
 		local remaining = GetTimeUntilNextDailyLoginRewardClaimS and GetTimeUntilNextDailyLoginRewardClaimS() or nil
 
-		local learned = type(kpuiSavedVariables) == "table" and kpuiSavedVariables.dailyResetOffset or nil
+		local learned = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyResetOffset or nil
 		local learnedText = type(learned) == "number"
 			and string.format("yes(%02d:%02d UTC)", math.floor(learned / 3600), math.floor((learned % 3600) / 60))
 			or "no"
@@ -160,7 +160,8 @@ SLASH_COMMANDS["/keladiag"] = function()
 		log("promotionalEventManager=%s | tamrielTomesManager=%s | eventAnnouncementsApi=%s",
 			tostring(PROMOTIONAL_EVENT_MANAGER ~= nil),
 			tostring(TAMRIEL_TOMES_MANAGER ~= nil),
-			tostring(type(GetNumEventAnnouncements) == "function"))
+			-- A probe: only the game's internal UI defines it, so read it by name.
+			tostring(type(_G["GetNumEventAnnouncements"]) == "function"))
 	end)
 
 	section("dashboard rows", function()
@@ -292,7 +293,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 	end)
 
 	section("daily writ tracking", function()
-		local all = type(kpuiSavedVariables) == "table" and kpuiSavedVariables.dailyWrits or nil
+		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyWrits or nil
 		local characterId = (GetCurrentCharacterId and GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
@@ -326,7 +327,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 	end)
 
 	section("daily archive tracking", function()
-		local all = type(kpuiSavedVariables) == "table" and kpuiSavedVariables.dailyArchive or nil
+		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyArchive or nil
 		local characterId = (GetCurrentCharacterId and GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
@@ -357,7 +358,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 	end)
 
 	section("daily pledge tracking", function()
-		local all = type(kpuiSavedVariables) == "table" and kpuiSavedVariables.dailyPledges or nil
+		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyPledges or nil
 		local characterId = (GetCurrentCharacterId and GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 

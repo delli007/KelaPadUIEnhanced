@@ -6,8 +6,9 @@
 KelaPadUI.log = LibDebugLogger and LibDebugLogger:Create(KelaPadUI.name)
 
 -- The abandoned original add-on installs as the folder "KelaPadUI" and shares
--- both the KelaPadUI global and the kpuiSavedVariables file. Running the two
--- together corrupts settings, so this build stays inert while it is present.
+-- the KelaPadUI global (and, before 3.0.2, the kpuiSavedVariables saved
+-- variables). Running the two together corrupts settings, so this build stays
+-- inert while it is present.
 local KELA_LEGACY_ADDON_NAME = "KelaPadUI"
 -- The original also assigns the KelaPadUI global. When it loads after this
 -- add-on it replaces the table, so the conflict notice below keeps its own
@@ -139,6 +140,23 @@ end
 
 
 
+-- Saved variables moved in 3.0.2 from kpuiSavedVariables, the original
+-- add-on's name, to KelaPadUIEnhanced_SV, a name only this add-on uses (ESOUI's
+-- rules ask for one). The manifest still declares the old name so an upgrade
+-- loads it. The table itself moves, so nothing is copied or lost, and clearing
+-- the old name means the next save writes the data once, under the new name.
+-- A new table that already holds data wins (an upgrade, a downgrade and an
+-- upgrade again).
+local function MigrateSavedVariables()
+	if type(kpuiSavedVariables) ~= "table" then
+		return
+	end
+	if type(KelaPadUIEnhanced_SV) ~= "table" or next(KelaPadUIEnhanced_SV) == nil then
+		KelaPadUIEnhanced_SV = kpuiSavedVariables
+	end
+	kpuiSavedVariables = nil
+end
+
 local function KelaPadUI_OnLoaded(eventType, addonName)
 	if addonName ~= ownName then return end
 	EVENT_MANAGER:UnregisterForEvent(ownName, EVENT_ADD_ON_LOADED)
@@ -148,6 +166,7 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 		return
 	end
 
+	MigrateSavedVariables()
 	KelaPadUI.InitializeSettings()
 
 	KelaPadUI.SetupMainMenuHeader()
