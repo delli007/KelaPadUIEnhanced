@@ -58,7 +58,7 @@ local CATEGORIES =
 {
 	combat =
 	{
-		settingId = KELA_SETTING_PANEL_ACCOUNT_SYNC_COMBAT,
+		settingId = KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_COMBAT,
 		settings =
 		{
 			-- Heads-Up Display
@@ -113,7 +113,7 @@ local CATEGORIES =
 	-- this PC already shares them; only the server-side options are listed.
 	camera =
 	{
-		settingId = KELA_SETTING_PANEL_ACCOUNT_SYNC_CAMERA,
+		settingId = KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_CAMERA,
 		settings =
 		{
 			Float("SETTING_TYPE_CAMERA", "CAMERA_SETTING_FIRST_PERSON_FIELD_OF_VIEW"),
@@ -127,7 +127,7 @@ local CATEGORIES =
 	-- The text language is a client setting that needs a UI reload; it is left out.
 	interface =
 	{
-		settingId = KELA_SETTING_PANEL_ACCOUNT_SYNC_INTERFACE,
+		settingId = KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_INTERFACE,
 		settings =
 		{
 			-- Heads-Up Display
@@ -165,7 +165,7 @@ local CATEGORIES =
 	-- Filled below: most nameplate options come in shown/dimmed pairs.
 	nameplates =
 	{
-		settingId = KELA_SETTING_PANEL_ACCOUNT_SYNC_NAMEPLATES,
+		settingId = KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_NAMEPLATES,
 		settings = {},
 	},
 	-- The keyboard chat text size and minimum opacity are stored per chat window
@@ -173,7 +173,7 @@ local CATEGORIES =
 	-- they are left out.
 	social =
 	{
-		settingId = KELA_SETTING_PANEL_ACCOUNT_SYNC_SOCIAL,
+		settingId = KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_SOCIAL,
 		settings =
 		{
 			-- Chat
@@ -291,7 +291,7 @@ local function Log(level, message)
 end
 
 local function IsCategoryEnabled(categoryKey)
-	return KelaGetSetting_Bool(SETTING_TYPE_KELA, CATEGORIES[categoryKey].settingId)
+	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, CATEGORIES[categoryKey].settingId)
 end
 
 local function GetSavedRoot()

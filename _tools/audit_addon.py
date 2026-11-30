@@ -124,7 +124,7 @@ DYNAMIC_STRING_PREFIXES = (
 )
 SETTINGS_FILE = ROOT / "kpui_core" / "kpui_settings_gamepad.lua"
 SETTING_DEF = re.compile(
-    r"(?m)^[ \t]*(KELA_SETTING_PANEL_[A-Z0-9_]+|SETTING_TYPE_KELA)[ \t]*=[ \t]*(\d+)\b"
+    r"(?m)^[ \t]*KelaPadUI\.Setting\.(PANEL_[A-Z0-9_]+|SYSTEM)[ \t]*=[ \t]*(\d+)\b"
 )
 SETTING_BLOCKS = (
     (7300, 7399, "core"),
@@ -678,9 +678,9 @@ def check_setting_ids():
     defined = {}
     for name, value in SETTING_DEF.findall(text):
         number = int(value)
-        if name == "SETTING_TYPE_KELA":
+        if name == "SYSTEM":
             if number != 7000:
-                errors.append("SETTING_TYPE_KELA must be 7000, found {}".format(number))
+                errors.append("KelaPadUI.Setting.SYSTEM must be 7000, found {}".format(number))
             continue
         if number in defined.values():
             other = next(key for key, assigned in defined.items() if assigned == number)
@@ -723,16 +723,14 @@ def check_setting_ids():
     defaults_text = extract_lua_table(text, "KELA_SETTINGS_DEFAULTS") or ""
     category_text = extract_lua_table(text, "KELA_SETTINGS_CATEGORY_ORDER") or ""
 
-    panels = set(re.findall(r"\b(KELA_SETTING_PANEL_[A-Z0-9_]+)\b", category_text))
-    data_panels = set(
-        re.findall(r"\[\s*(KELA_SETTING_PANEL_[A-Z0-9_]+)\s*\]", data_text)
-    )
-    data_settings = set(
-        re.findall(r"\bsettingId\s*=\s*(KELA_SETTING_PANEL_[A-Z0-9_]+)", data_text)
-    )
-    default_settings = set(
-        re.findall(r"\[\s*(KELA_SETTING_PANEL_[A-Z0-9_]+)\s*\]", defaults_text)
-    )
+    setting = r"KelaPadUI\.Setting\.(PANEL_[A-Z0-9_]+)"
+    panels = set(re.findall(r"\b" + setting + r"\b", category_text))
+    data_panels = set(re.findall(r"\[\s*" + setting + r"\s*\]", data_text))
+    data_settings = set(re.findall(r"\bsettingId\s*=\s*" + setting, data_text))
+    default_settings = set(re.findall(r"\[\s*" + setting + r"\s*\]", defaults_text))
+    if not defined or not panels or not data_settings or not default_settings:
+        errors.append("setting IDs, panels, data or defaults not found in {}".format(
+            SETTINGS_FILE.name))
 
     for name in sorted(panels - data_panels):
         errors.append("panel {} is not a key in KELA_SETTINGS_DATA".format(name))

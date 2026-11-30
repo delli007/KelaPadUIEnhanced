@@ -66,7 +66,7 @@ function KelaSetupCraftingStation()
 					local solventType = GetItemType(solventBagId, solventSlotIndex)
 					local itemTypeString = GetString(solventType == ITEMTYPE_POTION_BASE and SI_ITEM_FORMAT_STR_POTION or SI_ITEM_FORMAT_STR_POISON)
 					control.tooltip.tip:LayoutAlchemyPreview(itemLink, itemTypeString, prospectiveAlchemyResult)
-					if ctlAlchemyTooltip and IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then 
+					if ctlAlchemyTooltip and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then 
 						if itemLink and prospectiveAlchemyResult > 1 then
 							control.tooltip:ClearAnchors()
 							control.tooltip:SetAnchor(BOTTOM, ingredientsBar, TOP, -254, -25)
@@ -104,7 +104,7 @@ function KelaSetupCraftingStation()
 				if selectedData and selectedData.bagId and selectedData.slotIndex then
 					local SHOW_COMBINED_COUNT = true
 					GAMEPAD_TOOLTIPS:LayoutBagItem(GAMEPAD_LEFT_TOOLTIP, selectedData.bagId, selectedData.slotIndex, SHOW_COMBINED_COUNT)
-					if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then
+					if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then
 						local itemLink = GetItemLink(selectedData.bagId, selectedData.slotIndex)
 						local itemUniqueId = GetItemUniqueId(selectedData.bagId, selectedData.slotIndex)
 						local parentControl = GAMEPAD_TOOLTIPS:GetTooltipInfo(GAMEPAD_LEFT_TOOLTIP).bgControl
@@ -146,7 +146,7 @@ function KelaSetupCraftingStation()
 				end)	
 				hookEnchantingTooltipAlready = true
 			end	
-			if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then
+			if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then
 				control.resultTooltip:ClearAnchors()
 				control.resultTooltip:SetAnchor(BOTTOM, ingredientsBar, TOP, -254, -25)
 				if ctlEnchantingTooltip then
@@ -158,7 +158,7 @@ function KelaSetupCraftingStation()
 				control.resultTooltip:SetAnchor(BOTTOM, ingredientsBar, TOP, 0, -25)
 				if ctlEnchantingTooltip then ctlEnchantingTooltip:SetHidden(true) end
 			end
-			if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then
+			if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then
 				control.extractionSlotContainer:ClearAnchors()
 				control.extractionSlotContainer:SetAnchor(CENTER, GuiRoot, CENTER, 740, 300)
 			else
@@ -169,7 +169,7 @@ function KelaSetupCraftingStation()
 				control.resultTooltip:SetHidden(false)
 				control.resultTooltip.tip:ClearLines()
 				control.resultTooltip.tip:LayoutEnchantingPreview(control:GetAllCraftingBagAndSlots())
-				if ctlEnchantingTooltip and IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then 
+				if ctlEnchantingTooltip and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then 
 					local itemLink = GetEnchantingResultingItemLink(control:GetAllCraftingBagAndSlots())				
 					local maxIterations = GetMaxIterationsPossibleForEnchantingItem(control:GetAllCraftingBagAndSlots())				
 					KelaLayoutEnchantingTradingTooltip(ctlEnchantingTooltip, itemLink, maxIterations)
@@ -178,7 +178,7 @@ function KelaSetupCraftingStation()
 			elseif control:IsExtractable() and control.extractionSlot:HasOneItem() then
 			else
 				control.resultTooltip:SetHidden(true)
-				if ctlEnchantingTooltip and IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then 
+				if ctlEnchantingTooltip and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then 
 					ctlEnchantingTooltip.tip:ClearLines()
 					ctlEnchantingTooltip:SetHidden(true) 
 				end
@@ -216,7 +216,7 @@ function KelaSetupCraftingStation()
 			ingredientsBar:ClearAnchors()
 			control.resultTooltip:ClearAnchors()
 			ingredientsBar:SetAnchor(BOTTOM, GuiRoot, BOTTOMLEFT, ZO_GAMEPAD_PROVISIONER_INGREDIENTS_BAR_OFFSET_X, ZO_GAMEPAD_CRAFTING_UTILS_FLOATING_BOTTOM_OFFSET + 80)
-			if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then
+			if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then
 				control.resultTooltip:SetAnchor(BOTTOM, ingredientsBar, TOP, -248, -75)
 			else
 				control.resultTooltip:SetAnchor(BOTTOM, ingredientsBar, TOP, 0, -75)
@@ -227,7 +227,7 @@ function KelaSetupCraftingStation()
 				ResetProvisionerTradingTooltip()
 				return
 			end
-			if not IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then
+			if not IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then
 				ResetProvisionerTradingTooltip()
 				return
 			end
@@ -256,7 +256,7 @@ function KelaSetupCraftingStation()
 				end)
 				hookCreationTooltipAlready = true
 			end	
-			if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then
+			if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then
 				control.resultTooltip:ClearAnchors()
 				control.resultTooltip:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)				
 				TRADING_CONTROLS.ctlCreationTooltip:SetHidden(false)
@@ -266,7 +266,7 @@ function KelaSetupCraftingStation()
 				ResetCreationTradingTooltip()
 			end
 			control.resultTooltip.tip:LayoutPendingSmithingItem(selectedPatternIndex, selectedMaterialIndex, selectedMaterialQuantity, selectedStyleId, selectedTraitIndex)
-			if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then
+			if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then
 				local itemLink = GetSmithingPatternResultLink(selectedPatternIndex, selectedMaterialIndex, selectedMaterialQuantity, selectedStyleId, selectedTraitIndex)
 				if itemLink and itemLink ~= "" then 
 					ZO_Tooltip:LayoutSmithingCreationTooltip(TRADING_CONTROLS.ctlCreationTooltip, itemLink) 
@@ -280,7 +280,7 @@ function KelaSetupCraftingStation()
 		-- Smithing Deconstruction
 		SecurePostHook(ZO_GamepadSmithingExtraction, "UpdateSelection", function(control, ...)
 			control.slotContainer:ClearAnchors()
-				if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then
+				if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then
 					control.slotContainer:SetAnchor(CENTER, GuiRoot, CENTER, 740, 300)
 				else
 					control.slotContainer:SetAnchor(BOTTOM, GuiRoot, BOTTOMLEFT, ZO_GAMEPAD_PANEL_FLOATING_CENTER_QUADRANT_1_2_SHOWN, ZO_GAMEPAD_CRAFTING_UTILS_FLOATING_BOTTOM_OFFSET)				
@@ -297,7 +297,7 @@ function KelaSetupCraftingStation()
 					if selectedData and selectedData.bagId and selectedData.slotIndex then
 						local SHOW_COMBINED_COUNT = true
 						GAMEPAD_TOOLTIPS:LayoutBagItem(GAMEPAD_LEFT_TOOLTIP, selectedData.bagId, selectedData.slotIndex, SHOW_COMBINED_COUNT)
-						if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then
+						if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then
 							local itemLink = GetItemLink(selectedData.bagId, selectedData.slotIndex)
 							local itemUniqueId = GetItemUniqueId(selectedData.bagId, selectedData.slotIndex)
 							local parentControl = GAMEPAD_TOOLTIPS:GetTooltipInfo(GAMEPAD_LEFT_TOOLTIP).bgControl
@@ -397,7 +397,7 @@ function KelaSetupCraftingStation()
 					}			
 				GAMEPAD_SMITHING_IMPROVEMENT_SCENE:RegisterCallback("StateChange", function(oldState, newState) 
 					-- states: hiding, showing, shown, hidden
-					if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then
+					if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then
 						if(newState == "showing") then
 							KEYBIND_STRIP:AddKeybindButtonGroup(KelaPadUI.kelaCraftingKeybindStripDescriptor)
 						elseif(newState == "hiding") then
@@ -454,13 +454,13 @@ function KelaSetupTradingHouse()
 		if not hookTradingHouseAlready then
 			-- hide when switching pages
 			SecurePostHook(ZO_GamepadTradingHouse, "SetCurrentListObject", function(control, listObject, ...)
-				if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
+				if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
 					KPUI_GAMEPAD_TOOLTIPS:HideTooltip(KPUI_GAMEPAD_TRADING_TOOLTIP)
 				end
 			end)
 			-- sell window
 			SecurePostHook(GAMEPAD_TRADING_HOUSE_SELL, "UpdateItemSelectedTooltip", function(control, selectedData, ...)
-				if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
+				if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
 					if selectedData then
 						local bag, index = ZO_Inventory_GetBagAndIndex(selectedData)
 						
@@ -476,13 +476,13 @@ function KelaSetupTradingHouse()
 			end)
 			-- hide when leaving the page
 			SecurePostHook(GAMEPAD_TRADING_HOUSE_SELL, "OnHiding", function(control, ...)
-				if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
+				if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
 					KPUI_GAMEPAD_TOOLTIPS:HideTooltip(KPUI_GAMEPAD_TRADING_TOOLTIP)
 				end
 			end)
 			-- active listing window
 			SecurePostHook(GAMEPAD_TRADING_HOUSE_LISTINGS, "UpdateItemSelectedTooltip", function(control, selectedData, ...)
-				if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
+				if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
 					if selectedData then
 						local itemLink = selectedData.itemLink
 						local parentControl = GAMEPAD_TOOLTIPS:GetTooltipInfo(GAMEPAD_LEFT_TOOLTIP).bgControl	
@@ -576,7 +576,7 @@ function KelaSetupTradingHouse()
 			end)
 			-- add the trade message
 			SecurePostHook(GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS, "UpdateItemSelectedTooltip", function(control, selectedData, ...)
-				if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
+				if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
 					if selectedData then
 						local itemLink
 						if selectedData.isGuildSpecificItem then
@@ -757,7 +757,7 @@ function KelaSetupTradingHouse()
 				if IsKPUITradingHouseSettingEnabled() then
 					local itemLink = GetItemLink(control.itemBag, control.itemIndex)
 					local selectedData = control.selectedData
-					if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
+					if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
 						local itemUniqueId = GetItemUniqueId(control.itemBag, control.itemIndex)
 						if itemLink then
 							local parentControl = GAMEPAD_TOOLTIPS:GetTooltipInfo(GAMEPAD_LEFT_TOOLTIP).bgControl	
@@ -774,7 +774,7 @@ function KelaSetupTradingHouse()
 				end
 			end)
 			SecurePostHook(TRADING_HOUSE_CREATE_LISTING_GAMEPAD, "Hiding", function(control, ...)
-				if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
+				if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE) then
 					KPUI_GAMEPAD_TOOLTIPS:HideTooltip(KPUI_GAMEPAD_TRADING_TOOLTIP)
 				end
 			end)
@@ -1006,7 +1006,7 @@ function KelaSetupTradingHouse()
 	-- Bank and guild bank share ZO_BankingCommon_Gamepad, so one set of hooks
 	-- serves both; whichever opens first installs them.
 	local function LayoutBankTradingTooltip(inventoryData)
-		if not IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_BANK) then
+		if not IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_BANK) then
 			return
 		end
 		if inventoryData and inventoryData.bagId then
@@ -1051,7 +1051,7 @@ function KelaSetupTradingHouse()
 		if not hookStoregAlready then
 			if newState == SCENE_SHOWING then
 				SecurePostHook(ZO_GamepadStoreBuy, "OnSelectedItemChanged", function(control, buyData, ...)
-					if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_STORE) then
+					if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_STORE) then
 						if buyData then
 							local itemLink = buyData.itemLink
 							if itemLink then
@@ -1063,7 +1063,7 @@ function KelaSetupTradingHouse()
 					end
 				end)
 				SecurePostHook(ZO_GamepadStoreSell, "OnSelectedItemChanged", function(control, inventoryData, ...)
-					if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_STORE) then
+					if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_STORE) then
 						if inventoryData and inventoryData.bagId then
 							local itemLink = GetItemLink(inventoryData.bagId, inventoryData.slotIndex)
 							local itemUniqueId = GetItemUniqueId(inventoryData.bagId, inventoryData.slotIndex)
@@ -1078,7 +1078,7 @@ function KelaSetupTradingHouse()
 					end
 				end)
 				SecurePostHook(ZO_GamepadStoreBuyback, "OnSelectedItemChanged", function(control, buyBackData, ...)
-					if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_STORE) then
+					if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_STORE) then
 						if buyBackData then
 							local itemLink = GetBuybackItemLink(buyBackData.slotIndex)						
 							if itemLink then
@@ -1092,7 +1092,7 @@ function KelaSetupTradingHouse()
 					end
 				end)
 				SecurePostHook(ZO_GamepadStoreManager, "HideActiveComponent", function(control, ...)
-					if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_STORE) then
+					if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_STORE) then
 						KPUI_GAMEPAD_TOOLTIPS:HideTooltip(KPUI_GAMEPAD_TRADING_TOOLTIP)	
 					end
 				end)
@@ -1167,11 +1167,11 @@ function KelaSetupTradingHouse()
 				end
 				KelaPadUI.selector.control:SetHidden(false)
 				if not KelaPadUI.selectorActive then
-					KelaPadUI.selector:SetValue(KelaGetATTAnalysisPeriod())
+					KelaPadUI.selector:SetValue(KelaPadUI.GetATTAnalysisPeriod())
 				end
 			end
 			local function callbackRow(dialog)
-				KelaPadUI.selector:SetValue(KelaGetATTAnalysisPeriod())
+				KelaPadUI.selector:SetValue(KelaPadUI.GetATTAnalysisPeriod())
 				KelaPadUI.selectorContainer:SetHidden(false)
 				KelaPadUI.selector.control:SetHidden(false)
 				local targetControl = dialog.entryList:GetTargetControl()
@@ -1202,7 +1202,7 @@ function KelaSetupTradingHouse()
 	end
 	function KelaDeactivateSelector()
 		if not KelaPadUI.selector then return end
-		KelaPadUI.selector:SetValue(KelaGetATTAnalysisPeriod())
+		KelaPadUI.selector:SetValue(KelaPadUI.GetATTAnalysisPeriod())
 		KelaPadUI.selector:Deactivate()
 		KelaPadUI.selectorActive = false
 	end
@@ -1250,7 +1250,7 @@ function KelaSetupTradingHouse()
 							if KelaPadUI.selectorActive then
 								local amount = KelaPadUI.selector:GetValue()
 								if amount == 0 then amount = 1 end
-								KelaSetSetting(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_ATT_PERIOD, amount, true)
+								KelaPadUI.SetSetting(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD, amount, true)
 								KelaDeactivateSelector()						
 							elseif data and data.callback then
 								data.callback(dialog)

@@ -169,11 +169,13 @@ each one exists because the shortcut it forbids shipped a defect.
   `kpui_lang/en.lua`, settings metadata/order, and a gated `KelaSetup*()` call in
   `KelaPadUI.lua`. See `docs/SETTINGS.md`.
 - Most feature toggles are reload-gated; the PS5 button map is the exception.
-- Setting IDs are private to `SETTING_TYPE_KELA` (`7000`). Allocate from the
+- Setting IDs are private to `KelaPadUI.Setting.SYSTEM` (`7000`) and named
+  `KelaPadUI.Setting.PANEL_*`. Allocate from the
   blocks in `docs/SETTINGS.md`; the audit rejects IDs outside the Kela block,
   duplicates, orphaned IDs, and any ID listed in `KELA_RETIRED_SETTING_IDS`.
   Never reuse a number that has shipped; add it to that table instead.
-- Read/write settings through `KelaGetSetting_*` / `KelaSetSetting`; do not
+- Read/write settings through `KelaPadUI.GetSettingBool` /
+  `KelaPadUI.GetSettingNumber` / `KelaPadUI.SetSetting`; do not
   write `kpuiSavedVariables` directly.
 - User-facing text must use `KELA_*` IDs in `kpui_lang/en.lua`. That file is the
   English source and must stay UTF-8 without BOM; localized files

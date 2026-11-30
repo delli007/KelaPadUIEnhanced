@@ -99,20 +99,20 @@ SLASH_COMMANDS["/keladiag"] = function()
 
 	section("feature settings", function()
 		local features = {
-			{ "dashboard", KELA_SETTING_PANEL_FEATURES_MAIN_MENU_DASHBOARD },
-			{ "shortcuts", KELA_SETTING_PANEL_FEATURES_MAIN_MENU_SHORTCUTS },
-			{ "dungeonFinder", KELA_SETTING_PANEL_FEATURES_DUNGEON_FINDER },
-			{ "companion", KELA_SETTING_PANEL_FEATURES_COMPANION },
-			{ "chatTools", KELA_SETTING_PANEL_FEATURES_CHAT_TOOLS },
-			{ "mapRally", KELA_SETTING_PANEL_FEATURES_MAP_RALLY },
-			{ "gamepadFilters", KELA_SETTING_PANEL_FEATURES_GAMEPAD_FILTERS },
-			{ "antiquityLeads", KELA_SETTING_PANEL_FEATURES_ANTIQUITY_LEADS },
-			{ "paJunk", KELA_SETTING_PANEL_FEATURES_PA_JUNK },
+			{ "dashboard", KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD },
+			{ "shortcuts", KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS },
+			{ "dungeonFinder", KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER },
+			{ "companion", KelaPadUI.Setting.PANEL_FEATURES_COMPANION },
+			{ "chatTools", KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS },
+			{ "mapRally", KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY },
+			{ "gamepadFilters", KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS },
+			{ "antiquityLeads", KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS },
+			{ "paJunk", KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK },
 		}
 		local parts = {}
 		for _, feature in ipairs(features) do
 			local name, settingId = feature[1], feature[2]
-			local ok, enabled = pcall(KelaGetSetting_Bool, SETTING_TYPE_KELA, settingId)
+			local ok, enabled = pcall(KelaPadUI.GetSettingBool, KelaPadUI.Setting.SYSTEM, settingId)
 			parts[#parts + 1] = string.format("%s=%s", name, ok and tostring(enabled) or "ERROR")
 		end
 		table.sort(parts)

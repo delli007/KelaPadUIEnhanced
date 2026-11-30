@@ -26,7 +26,7 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_SETS),
             icon = "esoui/art/treeicons/gamepad/gp_collectionicon_weapona+armor.dds",
             isVisibleCallback = function()
-                return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_SETS_ENABLED)
+                return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_SETS_ENABLED)
             end,
         },
         [KELAPADUI_ENTRIES.TRAIT_RESEARCH] =
@@ -35,7 +35,7 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_TRAIT_RESEARCH),
             icon = "EsoUI/Art/Crafting/Gamepad/gp_crafting_menuIcon_create.dds",
             isVisibleCallback = function()
-                return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRAIT_RESEARCH_ENABLED)
+                return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRAIT_RESEARCH_ENABLED)
             end,
         },
         -- kpui_character_knowledge.lua loads later; looked up when used.

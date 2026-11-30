@@ -281,9 +281,9 @@ end
 --check the setting and the trading module
 local function IsKPUITradingHouseSettingEnabled(setting)
 	if setting then 
-		return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_ENABLED)	and KelaGetSetting_Bool(SETTING_TYPE_KELA, setting)		
+		return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ENABLED)	and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, setting)		
 	else
-		return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_ENABLED)
+		return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ENABLED)
 	end
 end
 

@@ -45,7 +45,7 @@ function KelaIsLootLogAvailable()
 		and type(LootLog.Unpack) == "function"
 		and type(LootLog.flags) == "table"
 		and type(LootLog.self) == "table"
-		and KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FEATURES_LOOT_LOG)
+		and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_LOOT_LOG)
 end
 
 -- ---------------------------------------------------------------------------

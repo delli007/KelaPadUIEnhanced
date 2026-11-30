@@ -35,7 +35,7 @@ function KelaIsCharacterKnowledgeAvailable()
 	return LCK ~= nil
 		and type(LCK.GetItemIdsForCategory) == "function"
 		and type(LCK.GetItemKnowledgeForCharacter) == "function"
-		and KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FEATURES_CHARACTER_KNOWLEDGE)
+		and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_CHARACTER_KNOWLEDGE)
 end
 
 -- ---------------------------------------------------------------------------

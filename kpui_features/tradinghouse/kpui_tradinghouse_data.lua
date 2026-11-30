@@ -145,7 +145,7 @@ function KelaGetATTPriceStats(itemLink)
 	
 	local ArkadiusTradeToolsSales = ArkadiusTradeTools.Modules.Sales
     local seconds_in_day = ZO_ONE_DAY_IN_SECONDS
-    local days = KelaGetATTAnalysisPeriod()
+    local days = KelaPadUI.GetATTAnalysisPeriod()
 	local itemSales = ArkadiusTradeToolsSales:GetItemSalesInformation(itemLink, GetTimeStamp() - days * seconds_in_day) --	30 * 86400)
 
 	local stats = {
@@ -201,7 +201,7 @@ function KelaGetATTPriceInfo(itemLink)
 	local ArkadiusTradeToolsSales = ArkadiusTradeTools.Modules.Sales
 
     local seconds_in_day = ZO_ONE_DAY_IN_SECONDS
-    local days = KelaGetATTAnalysisPeriod()
+    local days = KelaPadUI.GetATTAnalysisPeriod()
 
     itemLink = ArkadiusTradeToolsSales:NormalizeItemLink(itemLink)
     if itemLink == nil then return end
@@ -324,7 +324,7 @@ function KelaGetCurrentATTCraftingInfo(itemLink)
 
 	local ArkadiusTradeToolsSales = ArkadiusTradeTools.Modules.Sales
     local seconds_in_day = ZO_ONE_DAY_IN_SECONDS
-    local days = KelaGetATTAnalysisPeriod()
+    local days = KelaPadUI.GetATTAnalysisPeriod()
     local itemType = GetItemLinkItemType(itemLink)
 
 	local fromTimeStamp = GetTimeStamp() - days * seconds_in_day
@@ -377,7 +377,7 @@ function KelaUpdateATTGraph(itemLink, graphControl, priceInfoATTSuggestedPrice, 
 	local L = ArkadiusTradeToolsSales.Localization
 	local attRound = math.attRound
     local seconds_in_day = ZO_ONE_DAY_IN_SECONDS
-    local days = KelaGetATTAnalysisPeriod()
+    local days = KelaPadUI.GetATTAnalysisPeriod()
     itemLink = ArkadiusTradeToolsSales:NormalizeItemLink(itemLink)
     if itemLink == nil then return end
 

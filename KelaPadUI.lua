@@ -78,14 +78,14 @@ GAMEPAD_TOOLTIPS:AddTooltipInstantScene(GAMEPAD_RIGHT_TOOLTIP, kelaSetsScene)
 -----------------------
 --Options Root Scene
 -----------------------
-KELA_OPTIONS_ROOT_SCENE:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW)
-KELA_OPTIONS_ROOT_SCENE:AddFragmentGroup(FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_OPTIONS)
-KELA_OPTIONS_ROOT_SCENE:AddFragment(FRAME_EMOTE_FRAGMENT_SYSTEM)
-KELA_OPTIONS_ROOT_SCENE:AddFragment(GAMEPAD_NAV_QUADRANT_1_BACKGROUND_FRAGMENT)
-KELA_OPTIONS_ROOT_SCENE:AddFragment(MINIMIZE_CHAT_FRAGMENT)
-KELA_OPTIONS_ROOT_SCENE:AddFragment(GAMEPAD_MENU_SOUND_FRAGMENT)
-KELA_OPTIONS_ROOT_SCENE:AddFragment(KELA_OPTIONS_FRAGMENT)
-KELA_OPTIONS_ROOT_SCENE:AddFragment(KELA_OPTIONS:GetHeaderFragment())
+KelaPadUI.OptionsRootScene:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW)
+KelaPadUI.OptionsRootScene:AddFragmentGroup(FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_OPTIONS)
+KelaPadUI.OptionsRootScene:AddFragment(FRAME_EMOTE_FRAGMENT_SYSTEM)
+KelaPadUI.OptionsRootScene:AddFragment(GAMEPAD_NAV_QUADRANT_1_BACKGROUND_FRAGMENT)
+KelaPadUI.OptionsRootScene:AddFragment(MINIMIZE_CHAT_FRAGMENT)
+KelaPadUI.OptionsRootScene:AddFragment(GAMEPAD_MENU_SOUND_FRAGMENT)
+KelaPadUI.OptionsRootScene:AddFragment(KelaPadUI.OptionsFragment)
+KelaPadUI.OptionsRootScene:AddFragment(KelaPadUI.Options:GetHeaderFragment())
 
 function KelaSetupTooltips()
 	local tooltipLeft = GAMEPAD_TOOLTIPS:GetTooltip(GAMEPAD_LEFT_TOOLTIP)
@@ -143,37 +143,37 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 		return
 	end
 
-	KelaInitializeSettings()
+	KelaPadUI.InitializeSettings()
 
 	KelaSetupMainMenuHeader()
 
 	local function IsFeatureEnabled(settingId)
-		return KelaGetSetting_Bool(SETTING_TYPE_KELA, settingId)
+		return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, settingId)
 	end
 
-	if IsFeatureEnabled(KELA_SETTING_PANEL_FEATURES_ANTIQUITY_LEADS) then
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS) then
 		KelaSetupAntiquityLeadInfo()
 	end
-	if IsFeatureEnabled(KELA_SETTING_PANEL_TRAIT_RESEARCH_ENABLED) then
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_TRAIT_RESEARCH_ENABLED) then
 		KelaSetupTraitResearch()
 	end
-	if IsFeatureEnabled(KELA_SETTING_PANEL_FEATURES_GAMEPAD_FILTERS) then
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS) then
 		KelaSetupAntiquityFilters()
 		KelaSetupMenuFilters()
 		KelaSetupRecipeFilters()
 		KelaSetupAchievementFilters()
 	end
-	if IsFeatureEnabled(KELA_SETTING_PANEL_FIXES_BG_U51) then
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FIXES_BG_U51) then
 		KelaSetupBaseGameFixes()
 	end
-	if IsFeatureEnabled(KELA_SETTING_PANEL_FIXES_GROUP_MENU) then
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU) then
 		KelaSetupGroupMenuFix()
 	end
 
 	KELA_SETS_LIST:SetMasterSetsList()
 
 	local hasTradingProvider = TamrielTradeCentre ~= nil or ArkadiusTradeTools ~= nil or MasterMerchant ~= nil
-	if hasTradingProvider and IsFeatureEnabled(KELA_SETTING_PANEL_TRADE_ENABLED) then
+	if hasTradingProvider and IsFeatureEnabled(KelaPadUI.Setting.PANEL_TRADE_ENABLED) then
 		KelaInitializeTradingHistory()
 		KelaSetupTradingHouse()
 		KelaSetupCraftingStation()
@@ -182,23 +182,23 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	-- Extra functions added
 	KelaSetupTooltips()
 	KelaSetupPS5ButtonMap()
-	if IsFeatureEnabled(KELA_SETTING_PANEL_FEATURES_COMPANION) then
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_COMPANION) then
 		KelaSetupCompanionInfo()
 		KelaSetupCompanionCollections()
 	end
-	if IsFeatureEnabled(KELA_SETTING_PANEL_FEATURES_DUNGEON_FINDER) then
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER) then
 		KelaSetupDungeonFinder()
 	end
-	if IsFeatureEnabled(KELA_SETTING_PANEL_FEATURES_CHAT_TOOLS) then
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS) then
 		KelaSetupChatTools()
 	end
-	if IsFeatureEnabled(KELA_SETTING_PANEL_FEATURES_MAP_RALLY) then
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY) then
 		KelaSetupMapRally()
 	end
-	if IsFeatureEnabled(KELA_SETTING_PANEL_FEATURES_MAIN_MENU_SHORTCUTS) then
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS) then
 		KelaSetupMainMenuShortcuts()
 	end
-	if IsFeatureEnabled(KELA_SETTING_PANEL_FEATURES_MAIN_MENU_DASHBOARD) then
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD) then
 		KelaSetupMainMenuDashboard()
 	end
 	-- Always set up: each menu entry checks its setting whenever the menu is built.
@@ -208,13 +208,13 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	KelaSetupFightStats()
 	-- Always set up: each category checks its setting, so the toggle needs no reload.
 	KelaSetupAccountSettings()
-	if IsFeatureEnabled(KELA_SETTING_PANEL_ACTIONBAR_ENABLED) then
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_ACTIONBAR_ENABLED) then
 		KelaSetupActionBar()
 	end
 	-- Always set up: it does nothing while the shift is 0.
 	KelaSetupResourceBars()
 	KelaSetupHudPreview()
-	if IsFeatureEnabled(KELA_SETTING_PANEL_FEATURES_PA_JUNK) then
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK) then
 		KelaSetupPAJunk()
 	end
 end

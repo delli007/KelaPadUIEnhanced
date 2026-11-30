@@ -138,7 +138,7 @@ function KPUI_FIGHT_LOG.Wrap(code, handler)
 end
 
 function KPUI_FIGHT_LOG.IsWanted()
-	return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FIGHT_STATS_LOG) == true
+	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG) == true
 end
 
 function KPUI_FIGHT_LOG.IsRecording()

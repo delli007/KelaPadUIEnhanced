@@ -2,7 +2,7 @@
 -- The tertiary (Options/triangle) keybind on the menu root opens a Quick Access
 -- submenu built from the gamepad main menu's own sublist. No main-menu row is added.
 
-local QUICK_ACCESS_SETTING = KELA_SETTING_PANEL_FEATURES_MAIN_MENU_SHORTCUTS
+local QUICK_ACCESS_SETTING = KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS
 local QUICK_ACCESS_HEADER_PADDING = GAMEPAD_HEADER_DEFAULT_PADDING or 80
 
 local keybindAdded = false
@@ -16,7 +16,7 @@ local applyingQuickAccess = false
 local IsQuickAccessSubmenuShowing
 
 local function IsQuickAccessEnabled()
-    return KelaGetSetting_Bool(SETTING_TYPE_KELA, QUICK_ACCESS_SETTING)
+    return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, QUICK_ACCESS_SETTING)
 end
 
 local function ShowGroupFinder()

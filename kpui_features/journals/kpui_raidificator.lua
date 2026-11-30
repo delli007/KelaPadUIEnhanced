@@ -44,7 +44,7 @@ function KelaIsRaidificatorAvailable()
 		and type(Raidificator.GetCharacterData) == "function"
 		and type(Raidificator.GetAchievementData) == "function"
 		and type(Raidificator.ACHIEVEMENT_FLAGS) == "table"
-		and KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FEATURES_RAIDIFICATOR)
+		and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_RAIDIFICATOR)
 end
 
 local function GetLabel(options, value)

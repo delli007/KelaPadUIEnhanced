@@ -9,7 +9,7 @@ local DASHBOARD_COLOR_SECTION = colors.COLOR_GOLD -- colors.COLOR_OFF_WHITE
 local DASHBOARD_COLOR_LABEL = colors.GENERAL_COLOR_NORMAL
 local DASHBOARD_COLOR_VALUE = colors.COLOR_WHITE
 
-local DASHBOARD_SETTING = KELA_SETTING_PANEL_FEATURES_MAIN_MENU_DASHBOARD
+local DASHBOARD_SETTING = KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD
 local DASHBOARD_UPDATE_NAME = "KelaPadUI_MainMenuDashboard"
 -- A light poll watches the panel's visibility: the dashboard is filled every
 -- time the gamepad main menu is pulled up, so nothing is fetched while it is
@@ -1535,7 +1535,7 @@ function KelaSetupMainMenuDashboard()
         return
     end
 
-    if not KelaGetSetting_Bool(SETTING_TYPE_KELA, DASHBOARD_SETTING) then
+    if not KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, DASHBOARD_SETTING) then
         return
     end
 

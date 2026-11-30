@@ -93,11 +93,11 @@ end
 
 function KelaIsFightStatsAvailable()
 	return IsLibCombatLoaded()
-		and KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FEATURES_FIGHT_STATS)
+		and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_FIGHT_STATS)
 end
 
 local function GetKept()
-	local value = KelaGetSetting_Number(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FIGHT_STATS_KEPT) or KEPT_DEFAULT
+	local value = KelaPadUI.GetSettingNumber(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT) or KEPT_DEFAULT
 	return zo_clamp(zo_round(value), KEPT_MIN, KEPT_MAX)
 end
 
@@ -188,9 +188,9 @@ end
 -- dungeons have their own setting (overland); every other instance (group
 -- dungeons, trials, arenas, the Infinite Archive, houses) follows the PvE one.
 local function IsPveRecorded()
-	local settingId = GetContentType() == CONTENT_OVERLAND and KELA_SETTING_PANEL_FIGHT_STATS_OVERLAND
-		or KELA_SETTING_PANEL_FIGHT_STATS_PVE
-	return KelaGetSetting_Bool(SETTING_TYPE_KELA, settingId)
+	local settingId = GetContentType() == CONTENT_OVERLAND and KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND
+		or KelaPadUI.Setting.PANEL_FIGHT_STATS_PVE
+	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, settingId)
 end
 
 local function CopyBars(bars)
@@ -693,7 +693,7 @@ local function OnFightSummary(_, fight)
 	local inMatch = context == CONTEXT_BATTLEGROUND
 		or (session ~= nil and fight.zoneId ~= nil and fight.zoneId == session.zoneId)
 	if inMatch then
-		if KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS) then
+		if KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS) then
 			AddToSession(fight, detail, log)
 			if session.record then
 				PublishSession()
@@ -722,7 +722,7 @@ local function ShouldRecord()
 	if not KelaIsFightStatsAvailable() then
 		return false
 	end
-	local battlegrounds = KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS)
+	local battlegrounds = KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS)
 	local context = GetContext()
 	if context == CONTEXT_BATTLEGROUND then
 		return battlegrounds

@@ -12,13 +12,13 @@
 -- Everything in this file is optional: without PersonalAssistant installed,
 -- or with PA's custom junk or banking rules disabled, no action is added.
 
-local KELA_PA_JUNK_SETTING = KELA_SETTING_PANEL_FEATURES_PA_JUNK
+local KELA_PA_JUNK_SETTING = KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK
 
 local installed = false
 local actionDialogHookInstalled = false
 
 local function IsPAJunkSettingEnabled()
-    return KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_PA_JUNK_SETTING)
+    return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KELA_PA_JUNK_SETTING)
 end
 
 -- Returns PA's junk table and its exported permanent-junk API, or nil when

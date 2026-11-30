@@ -30,7 +30,7 @@ function KelaIsCollectiblesTrackerAvailable()
 	return type(CollectiblesTracker) == "table"
 		and type(CollectiblesTracker.data) == "table"
 		and type(CollectiblesTracker.vars) == "table"
-		and KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FEATURES_COLLECTIBLES_TRACKER)
+		and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_COLLECTIBLES_TRACKER)
 end
 
 -- ---------------------------------------------------------------------------

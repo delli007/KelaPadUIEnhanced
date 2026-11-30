@@ -486,7 +486,7 @@ local function AddSaleToGuildStat(sale, statCutoff)
 end
 
 local function GetGuildStatCutoff()
-	return GetTimeStamp() - KelaGetATTAnalysisPeriod() * ZO_ONE_DAY_IN_SECONDS
+	return GetTimeStamp() - KelaPadUI.GetATTAnalysisPeriod() * ZO_ONE_DAY_IN_SECONDS
 end
 
 function KelaUpdateGuildATTStat()
