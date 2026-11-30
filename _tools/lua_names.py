@@ -4,14 +4,13 @@
 A Lua name that is neither local nor defined anywhere (the game API, the
 base-game UI source, Lua's own library, this add-on, or an optional add-on)
 is nil at run time and fails silently: a typo, a helper that moved to another
-file, a constant that does not exist. A global assigned outside the add-on's
-own prefixes (Kela, KPUI_, KELA_) leaks into every other add-on.
+file, a constant that does not exist.
 
-A global assignment is flagged unless it is a named exception (ALLOWED_GLOBALS)
-or a prefixed name that some add-on file declares at file scope. A prefixed
-name first assigned inside a function or block is a leak: declare it local, or
-declare it at file scope if other files need it. Names that must stay global
-but do not fit the rule are listed in the baseline.
+Everything the add-on shares lives in one global table, KelaPadUI. Any other
+global assignment, at file scope or inside a function, is flagged unless the
+name is in ALLOWED_GLOBALS or XML_HANDLERS: make it local, or a KelaPadUI field
+if other files need it. (The KELA_* string IDs are created by ZO_CreateStringId,
+not by assignment, so they are not affected.)
 
 A read of KelaPadUI.X (or KelaPadUI.X.Y when every assignment to KelaPadUI.X is
 a table literal) must have a matching definition somewhere in the add-on: a
@@ -46,15 +45,21 @@ NODE_DIR = TOOLS / ".node"
 ESO_SOURCE = ROOT.parents[2] / "esoui-sourcecode"
 MANIFEST = ROOT / "KelaPadUIEnhanced.txt"
 
-# A global with one of these prefixes is deliberate only when the add-on also
-# declares it at file scope (a top-level assignment or function) in some file.
-# A prefixed name first assigned inside a function or block is a leak.
-ALLOWED_GLOBAL_PREFIXES = ("Kela", "KPUI_", "KELA_")
-# Named globals that are deliberate on their own. SafeAddString and the
-# ZO_CRAFTING_TOOLTIP_STYLES copy are the documented exceptions in AGENTS.md
-# ("Do not own globals the game defines"); kpuiSavedVariables is the saved-variables
-# table that ESO creates from the manifest.
-ALLOWED_GLOBALS = {"SafeAddString", "ZO_CRAFTING_TOOLTIP_STYLES", "kpuiSavedVariables"}
+# The only globals the add-on may assign. KelaPadUI is the one table everything
+# else lives in. kpuiSavedVariables is the saved-variables table that ESO creates
+# from the manifest. SafeAddString and the ZO_CRAFTING_TOOLTIP_STYLES copy are the
+# documented exceptions in AGENTS.md ("Do not own globals the game defines"), and
+# getStyleHeaderLine is kept with them.
+ALLOWED_GLOBALS = {
+    "KelaPadUI", "kpuiSavedVariables", "SafeAddString", "ZO_CRAFTING_TOOLTIP_STYLES", "getStyleHeaderLine",
+}
+# Functions the frozen XML files call by name from <OnInitialized>.
+XML_HANDLERS = {
+    "Kela_GamepadOptions_OnInitialize", "Kela_Sets_OnInitialize", "Kela_Sets_List_OnInitialize",
+    "KPUI_GamepadTooltip_OnInitialized", "KPUI_CraftingInfo_OnInitialize", "KPUI_Graph_OnInitialize",
+    "KPUI_ItemTypeGuildStat_OnInitialize", "KPUI_MainInfo_OnInitialize", "KPUI_OtherQualityInfo_OnInitialize",
+    "KPUI_PreviousListings_OnInitialize", "KPUI_ProductMaterialInfo_OnInitialize",
+}
 # Lua 5.1 compiler limits per function (LUAI_MAXUPVALUES, LUAI_MAXVARS). Going over
 # either one is a load error in game that the Lua 5.3 syntax check does not catch.
 MAX_UPVALUES = 60
@@ -308,11 +313,9 @@ def addon_globals() -> set[str]:
     return names
 
 
-def is_deliberate(name: str, declared: set[str]) -> bool:
-    """True when a global assignment is a deliberate add-on global (see ALLOWED_GLOBALS)."""
-    if name in ALLOWED_GLOBALS:
-        return True
-    return name.startswith(ALLOWED_GLOBAL_PREFIXES) and name in declared
+def is_deliberate(name: str) -> bool:
+    """True when a global assignment is allowed (see ALLOWED_GLOBALS and XML_HANDLERS)."""
+    return name in ALLOWED_GLOBALS or name in XML_HANDLERS
 
 
 def name_report(parsed: dict, declared: set[str]) -> dict:
@@ -328,7 +331,7 @@ def name_report(parsed: dict, declared: set[str]) -> dict:
             if name in names and rel not in names[name]["defined"]:
                 names[name]["used"].append(rel)
     for name, entry in names.items():
-        if name in ALLOWED_GLOBALS:
+        if is_deliberate(name):
             entry["class"] = "kept"
         elif entry["used"]:
             entry["class"] = "shared"
@@ -423,7 +426,7 @@ def main() -> int:
             if checked and path not in member_defs:
                 undefined["KelaPadUI." + path] = lines[0]
         bad_globals = {n: line for n, line in data["globals"].items()
-                       if not is_deliberate(n, declared)}
+                       if not is_deliberate(n)}
         for fn in data["limits"]:
             if fn["upvalues"] > MAX_UPVALUES or fn["locals"] > MAX_LOCALS:
                 limit_findings.append(f"{rel}:{fn['line']} {fn['name']}: {fn['upvalues']} upvalues, "

@@ -41,9 +41,17 @@ each one exists because the shortcut it forbids shipped a defect.
   "Imperial City" in half.
 - **Every variable is `local`.** An implicit global leaked a stack count from
   the trading house into the smithing tooltip. After editing, scan for globals
-  assigned without `local` (luaparse with `scope: true`, or read carefully);
-  only `Kela`/`KPUI_`/`KELA_` names may be global, and only when another file
-  needs them.
+  assigned without `local` (`python _tools/lua_names.py`). The add-on has one
+  global table, `KelaPadUI` (an ESOUI moderator asked for this): anything
+  another file needs is a field of it (`KelaPadUI.SetupTooltips`,
+  `KelaPadUI.Setting.PANEL_*`, `KelaPadUI.Const`), named without the prefix in
+  PascalCase. The only other globals are `kpuiSavedVariables`, `SafeAddString`,
+  the `ZO_CRAFTING_TOOLTIP_STYLES` copy, `getStyleHeaderLine`, the handlers
+  the frozen XML calls by name, and the `KELA_*` string IDs; `lua_names.py`
+  fails on any other, and the audit fails when a name that moved into the
+  table is used bare again. A field read of a missing member is caught by
+  `lua_names.py` too, as is a function over Lua 5.1's 60-upvalue or
+  200-local limit.
 - **Store codes in saved variables, not presentation.** Listing results were
   stored as icon markup with a folder path, so a folder rename broke every
   saved entry. Save a code and map it to text or an icon when drawing.

@@ -1,51 +1,9 @@
 {
- "kpui_core/kpui_constants.lua": {
-  "undefined": [],
-  "globals": [
-   "kpuiConst"
-  ]
- },
- "kpui_core/kpui_settings_gamepad.lua": {
-  "undefined": [],
-  "globals": [
-   "KELA_OPTIONS",
-   "KELA_OPTIONS_FRAGMENT",
-   "KELA_OPTIONS_ROOT_SCENE",
-   "SETTING_TYPE_KELA",
-   "kela_SettingsData"
-  ]
- },
- "kpui_core/kpui_tooltip_gamepad.lua": {
-  "undefined": [],
-  "globals": [
-   "KPUI_GAMEPAD_TOOLTIPS"
-  ]
- },
- "kpui_core/kpui_tooltip_styles.lua": {
-  "undefined": [],
-  "globals": [
-   "kelaTotalRedefineStyles"
-  ]
- },
- "kpui_core/kpui_utils.lua": {
-  "undefined": [],
-  "globals": [
-   "getStyleHeaderLine",
-   "kelaGetAlliance",
-   "spairs"
-  ]
- },
  "kpui_features/fixes/kpui_basegame_fixes.lua": {
   "undefined": [
    "ZO_BATTLEGROUND_SCOREBOARD_PLAYER_SMALL_ROW_HEIGHT_GAMEPAD"
   ],
   "globals": []
- },
- "kpui_features/kpui_info_tooltip.lua": {
-  "undefined": [],
-  "globals": [
-   "kelaReplaceTooltips"
-  ]
  },
  "kpui_features/kpui_map_rally.lua": {
   "undefined": [
@@ -59,9 +17,7 @@
    "NO_CREATOR_NAME",
    "gotEntry"
   ],
-  "globals": [
-   "KELA_SETS_LIST"
-  ]
+  "globals": []
  },
  "kpui_features/tradinghouse/kpui_trading_history.lua": {
   "undefined": [

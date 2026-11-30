@@ -76,6 +76,80 @@ REMOVED_IDENTIFIERS = [
     "KELA_SETTING_PANEL_MAININFO_ACHIVTRACK",
     "KelaPadUI.donations",
 ]
+# Globals that moved into the KelaPadUI table (Baertram asked add-ons to keep
+# one global table). A bare use means the old global came back; use the
+# KelaPadUI field instead (for example KelaSetupTooltips -> KelaPadUI.SetupTooltips,
+# SETTING_TYPE_KELA -> KelaPadUI.Setting.SYSTEM, kpuiConst -> KelaPadUI.Const).
+MOVED_TO_KELAPADUI = """
+    KELA_ANTIQUITY_LEAD_SOURCES KELA_ANTIQUITY_LEAD_SOURCE_OVERRIDES KELA_ARENA_ZONE_IDS
+    KELA_ATT_GUILD_STAT KELA_COMPANION_DATA KELA_CURRENT_EFFECTDEAL_SELECTION_INDEX
+    KELA_GAMEPAD_SETS_LIST_DLC_WIDTH KELA_GAMEPAD_SETS_LIST_NAME_WIDTH
+    KELA_GAMEPAD_SETS_LIST_OBTAINABLEITEMS_WIDTH KELA_GAMEPAD_SETS_LIST_SETTYPE_WIDTH
+    KELA_GAMEPAD_SETS_LIST_SOURCE_WIDTH KELA_KNOWN_ITEM_FILTER KELA_OPTIONS
+    KELA_OPTIONS_FRAGMENT KELA_OPTIONS_ROOT_SCENE KELA_SETS_LIST KELA_SETTING_PANEL_ACCOUNT
+    KELA_SETTING_PANEL_ACCOUNT_SYNC_CAMERA KELA_SETTING_PANEL_ACCOUNT_SYNC_COMBAT
+    KELA_SETTING_PANEL_ACCOUNT_SYNC_INTERFACE KELA_SETTING_PANEL_ACCOUNT_SYNC_NAMEPLATES
+    KELA_SETTING_PANEL_ACCOUNT_SYNC_SOCIAL KELA_SETTING_PANEL_ACTIONBAR
+    KELA_SETTING_PANEL_ACTIONBAR_ALWAYS_SHOW KELA_SETTING_PANEL_ACTIONBAR_BAR
+    KELA_SETTING_PANEL_ACTIONBAR_ENABLED KELA_SETTING_PANEL_ACTIONBAR_EXPIRY_WARNING
+    KELA_SETTING_PANEL_ACTIONBAR_HEALTH_RAISE KELA_SETTING_PANEL_ACTIONBAR_RAISE
+    KELA_SETTING_PANEL_ACTIONBAR_RESOURCE_SHIFT KELA_SETTING_PANEL_ACTIONBAR_SECONDS
+    KELA_SETTING_PANEL_ACTIONBAR_STACKS KELA_SETTING_PANEL_FEATURES
+    KELA_SETTING_PANEL_FEATURES_ANTIQUITY_LEADS
+    KELA_SETTING_PANEL_FEATURES_CHARACTER_KNOWLEDGE KELA_SETTING_PANEL_FEATURES_CHAT_TOOLS
+    KELA_SETTING_PANEL_FEATURES_COLLECTIBLES_TRACKER KELA_SETTING_PANEL_FEATURES_COMPANION
+    KELA_SETTING_PANEL_FEATURES_DUNGEON_FINDER KELA_SETTING_PANEL_FEATURES_FIGHT_STATS
+    KELA_SETTING_PANEL_FEATURES_GAMEPAD_FILTERS KELA_SETTING_PANEL_FEATURES_LOOT_LOG
+    KELA_SETTING_PANEL_FEATURES_MAIN_MENU_DASHBOARD
+    KELA_SETTING_PANEL_FEATURES_MAIN_MENU_SHORTCUTS KELA_SETTING_PANEL_FEATURES_MAP_RALLY
+    KELA_SETTING_PANEL_FEATURES_PA_JUNK KELA_SETTING_PANEL_FEATURES_PS5_BUTTONS
+    KELA_SETTING_PANEL_FEATURES_RAIDIFICATOR KELA_SETTING_PANEL_FIGHT_STATS
+    KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS KELA_SETTING_PANEL_FIGHT_STATS_KEPT
+    KELA_SETTING_PANEL_FIGHT_STATS_LOG KELA_SETTING_PANEL_FIGHT_STATS_OVERLAND
+    KELA_SETTING_PANEL_FIGHT_STATS_PVE KELA_SETTING_PANEL_FIXES
+    KELA_SETTING_PANEL_FIXES_BG_U51 KELA_SETTING_PANEL_FIXES_GROUP_MENU
+    KELA_SETTING_PANEL_JOURNALS KELA_SETTING_PANEL_SETS_ENABLED KELA_SETTING_PANEL_TRADE
+    KELA_SETTING_PANEL_TRADE_ATT_PERIOD KELA_SETTING_PANEL_TRADE_ENABLED
+    KELA_SETTING_PANEL_TRADE_TOOLTIP_ATTINFO KELA_SETTING_PANEL_TRADE_TOOLTIP_BANK
+    KELA_SETTING_PANEL_TRADE_TOOLTIP_COMPONENTS KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING
+    KELA_SETTING_PANEL_TRADE_TOOLTIP_GUILDSTAT KELA_SETTING_PANEL_TRADE_TOOLTIP_LISTINGS
+    KELA_SETTING_PANEL_TRADE_TOOLTIP_PRODUCTION KELA_SETTING_PANEL_TRADE_TOOLTIP_QUALITY
+    KELA_SETTING_PANEL_TRADE_TOOLTIP_STORE KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE
+    KELA_SETTING_PANEL_TRAIT_RESEARCH_ENABLED KELA_SMITHING_IMPROVED_TOOLTIP_TYPE
+    KELA_TOOLTIPS_CONTENT_WIDTH KELA_TOOLTIPS_CONTENT_WIDTH_PERCENT KELA_TOOLTIPS_FONT_BIG
+    KELA_TOOLTIPS_FONT_MEDIUM KELA_TOOLTIPS_FONT_SMALL KELA_TOOLTIPS_WIDTH
+    KELA_TRADINGHOUSE_CURRENT_SELECTEDDATA KELA_TRIALS_DATA KPUI_FIGHT_EFFECTS
+    KPUI_FIGHT_LOG KPUI_FIGHT_STATS KPUI_FIGHT_TALLY KPUI_GAMEPAD_TOOLTIPS
+    KPUI_GAMEPAD_TOOLTIP_DARK_BG KPUI_GAMEPAD_TOOLTIP_NORMAL_BG KPUI_LISTING_RESULT_ICONS
+    KPUI_TRADINGHOUSE KelaAddToBuyingUniqueTable KelaAddToListingTable
+    KelaApplyEntryTextStyle KelaApplyTextStyle KelaClearSearchPriceCache KelaCompareLink
+    KelaCreateMainMenuEntry KelaDeepCompare KelaGamepadBrowser KelaGamepadSheetScreen
+    KelaGetATTAnalysisPeriod KelaGetCurrentATTCraftingInfo KelaGetDailyResetBoundary
+    KelaGetDealRatingText KelaGetEffectOfDeal KelaGetFightStatsKeptTooltip
+    KelaGetFightStatsLogTooltip KelaGetItemLinkListingTable KelaGetItemTradeCategory
+    KelaGetPledgeDungeon KelaGetPledgeReport KelaGetPriceInfoTTCATT KelaGetPriceSummary
+    KelaGetSearchItemDeal KelaGetSetting_Bool KelaGetSetting_Number KelaGetTableCopy
+    KelaInitializeSettings KelaInitializeTradingHistory KelaIsCharacterKnowledgeAvailable
+    KelaIsCollectiblesTrackerAvailable KelaIsFightStatsAvailable KelaIsLootLogAvailable
+    KelaIsRaidificatorAvailable KelaIsSceneTradingHouse KelaLayoutAlchemyTradingTooltip
+    KelaLayoutEnchantingTradingTooltip KelaLayoutProvisionerTradingTooltip
+    KelaLocalizedFormatNumber KelaParametricSelectBackButtons
+    KelaRefreshGamepadDialogKeybinds KelaRegisterGamepadDialog KelaRemoveFromListingTable
+    KelaRemoveValueByKey KelaRequestGuildATTStatUpdate KelaRoundNumber KelaSetSetting
+    KelaSetValueIfNil KelaSetupAccountSettings KelaSetupAchievementFilters
+    KelaSetupActionBar KelaSetupAntiquityFilters KelaSetupAntiquityLeadInfo
+    KelaSetupBaseGameFixes KelaSetupCharacterKnowledge KelaSetupChatTools
+    KelaSetupCollectiblesTracker KelaSetupCompanionCollections KelaSetupCompanionInfo
+    KelaSetupCraftingStation KelaSetupDungeonFinder KelaSetupFightStats
+    KelaSetupGroupMenuFix KelaSetupHudPreview KelaSetupMainMenuDashboard
+    KelaSetupMainMenuHeader KelaSetupMainMenuShortcuts KelaSetupMapRally
+    KelaSetupMenuFilters KelaSetupPAJunk KelaSetupPS5ButtonMap KelaSetupRaidificator
+    KelaSetupRecipeFilters KelaSetupResourceBars KelaSetupTooltips KelaSetupTradingHouse
+    KelaSetupTraitResearch KelaSheet KelaShowCharacterKnowledge KelaShowChoiceDialog
+    KelaShowCollectiblesTracker KelaShowConfirmDialog KelaShowFightStats KelaShowLootLog
+    KelaShowRaidificator KelaTimeStampToDateTimeString KelaUpdateATTGraph SETTING_TYPE_KELA
+    kelaGetAlliance kelaReplaceTooltips kelaTotalRedefineStyles kpuiConst spairs
+""".split()
 LIBRARY_GLOBAL_ADDONS = {
     "LIB_ITEM_LINK": "LibItemLink",
 }
@@ -511,6 +585,11 @@ def check_removed_references():
             pattern = r"(?<![A-Za-z0-9_])" + re.escape(identifier) + r"(?![A-Za-z0-9_])"
             if re.search(pattern, text):
                 errors.append("REMOVED REF: {}: {}".format(path.relative_to(ROOT), identifier))
+        for identifier in MOVED_TO_KELAPADUI:
+            pattern = r"(?<![A-Za-z0-9_.])" + re.escape(identifier) + r"(?![A-Za-z0-9_])"
+            if re.search(pattern, text):
+                errors.append("OLD GLOBAL: {}: {} now lives in the KelaPadUI table".format(
+                    path.relative_to(ROOT), identifier))
     return errors
 
 

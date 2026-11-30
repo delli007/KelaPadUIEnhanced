@@ -9,6 +9,12 @@ KelaPadUI.log = LibDebugLogger and LibDebugLogger:Create(KelaPadUI.name)
 -- both the KelaPadUI global and the kpuiSavedVariables file. Running the two
 -- together corrupts settings, so this build stays inert while it is present.
 local KELA_LEGACY_ADDON_NAME = "KelaPadUI"
+-- The original also assigns the KelaPadUI global. When it loads after this
+-- add-on it replaces the table, so the conflict notice below keeps its own
+-- references to this add-on's name, log and dialog helper.
+local ownName = KelaPadUI.name
+local ownLog = KelaPadUI.log
+local RegisterGamepadDialog = KelaPadUI.RegisterGamepadDialog
 
 local function KelaLegacyAddonLoaded()
 	local manager = GetAddOnManager()
@@ -22,7 +28,7 @@ local function KelaLegacyAddonLoaded()
 end
 
 local function KelaShowLegacyConflictDialog()
-	KelaPadUI.RegisterGamepadDialog("KELA_LEGACY_ADDON_CONFLICT",
+	RegisterGamepadDialog("KELA_LEGACY_ADDON_CONFLICT",
 	{
 		gamepadInfo =
 		{
@@ -48,17 +54,16 @@ local function KelaShowLegacyConflictDialog()
 end
 
 local function KelaWarnLegacyAddon()
-	KelaPadUI.legacyConflict = true
-	if KelaPadUI.log then
-		KelaPadUI.log:Error(
+	if ownLog then
+		ownLog:Error(
 			"The original KelaPadUI add-on is still installed, so KelaPadUI Enhanced did not start. "
 			.. "Delete the KelaPadUI, KelaPadUIBuyingData and KelaPadUIListingData folders, then reload the UI."
 		)
 	end
 	-- Dialogs are unreliable before the gamepad UI exists, so show the notice
 	-- once the player is in game.
-	EVENT_MANAGER:RegisterForEvent(KelaPadUI.name, EVENT_PLAYER_ACTIVATED, function()
-		EVENT_MANAGER:UnregisterForEvent(KelaPadUI.name, EVENT_PLAYER_ACTIVATED)
+	EVENT_MANAGER:RegisterForEvent(ownName, EVENT_PLAYER_ACTIVATED, function()
+		EVENT_MANAGER:UnregisterForEvent(ownName, EVENT_PLAYER_ACTIVATED)
 		zo_callLater(KelaShowLegacyConflictDialog, 2000)
 	end)
 end
