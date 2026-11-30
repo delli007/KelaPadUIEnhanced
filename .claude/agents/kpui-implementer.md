@@ -26,9 +26,13 @@ Rules (AGENTS.md has the full list):
 
 After editing, run the gates and fix what they report, up to five rounds:
   python _tools/factory_gates.py <run folder>
-It lists the changed files from git, writes `<run>/changes.txt`, and runs the audit
-and lua_names (which parses every changed Lua file). The workflow runs it again
-after you finish and trusts that result, not your answer.
+It lists the changed files from git, writes `<run>/changes.txt`, and runs the audit,
+lua_names (which parses every changed Lua file) and the ESOUI rules
+(`_tools/esoui_rules.py`). The workflow runs it again after you finish and trusts
+that result, not your answer. Follow AGENTS.md "ESOUI rules": no new globals,
+filters on high-frequency events, class hooks where the class is global, chat
+output only where the player asked for it, and a comment plus a README credit
+(and a `CREDITED_SOURCES` entry) for anything taken from another add-on or site.
 
 Never commit, push, tag, or post. Return what the schema asks for: an in-game test
 checklist for this change (steps the user can follow after /reloadui) and notes on

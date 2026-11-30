@@ -27,7 +27,7 @@ caused bugs before) or `nit` (style, naming, a comment). Unsure means `nit`.
 
 ## Conventions (AGENTS.md)
 
-- Every variable `local`; globals only with Kela/KPUI_/KELA_ and only when another file needs them.
+- Every variable `local`; anything another file needs is a field of `KelaPadUI`, never a new global.
 - User text and game names are plain text, never Lua patterns (`zo_plainstrfind`).
 - No hooks on dialogs or keybind dispatchers; dialogs through `KelaPadUI.RegisterGamepadDialog`.
 - UI in Lua, no new XML; sizes from content, not magic offsets.
@@ -37,6 +37,25 @@ caused bugs before) or `nit` (style, naming, a comment). Unsure means `nit`.
 - A removed `== nil` guard on a game name is important when the test server defines
   that name (`git -C ../../../esoui-sourcecode grep -n <name> origin/pts`): the guard
   turns a workaround off once the game ships the fix.
+
+## ESOUI rules (AGENTS.md "ESOUI rules")
+
+`python _tools/esoui_rules.py` checks most of these: quote its output as evidence.
+These count as `important`, because an ESOUI moderator reported this add-on for
+them:
+- **Globals:** a new global (`lua_names.py` flags it).
+- **Event filters:** a high-frequency event with no `AddFilterForEvent`, or two
+  filter calls for one namespace.
+- **Hooks:** a hook on a game object whose class is global.
+- **Chat:** chat output outside `CHAT_OUTPUT_ALLOWED`, or anything that sends
+  chat.
+- **Credits:** code, data or ids taken from another add-on or site with no
+  comment naming the source, or a source missing from the README Credits and
+  `CREDITED_SOURCES`.
+- **Dependencies:** a `DependsOn` without `>=`, or a new required dependency
+  missing from the README's `Requires:` line.
+- **Polling:** a new `RegisterForUpdate` or `OnUpdate` loop where an event or
+  callback exists. Say which event.
 
 ## Strings (`en.lua` changed)
 

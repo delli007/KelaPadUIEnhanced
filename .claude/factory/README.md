@@ -22,7 +22,8 @@ AGENTS.md requires ("The user tests in game; you do not ship").
 4. The implementer (Sonnet; Opus for L) edits and runs the gates until they pass
    (at most five rounds). Then a gates agent (Haiku) runs `_tools/factory_gates.py`,
    and the workflow trusts only that: the changed files come from `git status`, and
-   the audit and `lua_names.py` (which parses every changed Lua file) must pass. No
+   the audit, `lua_names.py` (which parses every changed Lua file) and the ESOUI
+   rules (`esoui_rules.py`) must pass. No
    change escalates; failing gates go back to the implementer as a finding.
 5. Blind review in parallel: correctness (the other model family from the
    implementer), conventions (Haiku), strings (Haiku, only when `en.lua` changed).
@@ -40,7 +41,7 @@ AGENTS.md requires ("The user tests in game; you do not ship").
 - `.claude/factory/compat-baseline.json`: the base-game commit, API version and dependency versions last accepted by `/kpui-compat`.
 - [review-rubric.md](review-rubric.md): what each reviewer checks and how a finding must be backed.
 - [routing.md](routing.md): difficulty, risk tags, and which model and effort each role uses.
-- Scripts the agents run instead of reasoning: `_tools/lua_names.py`, `l10n_review.py`,
+- Scripts the agents run instead of reasoning: `_tools/lua_names.py`, `esoui_rules.py`, `l10n_review.py`,
   `game_terms.py`, `compat_scan.py`, `sv_inspect.py`, `factory_gates.py`, plus `audit_addon.py` and `translate_kpui_lang.py`.
 
 Start from a clean working tree: the reviewers judge `git diff`, so unrelated

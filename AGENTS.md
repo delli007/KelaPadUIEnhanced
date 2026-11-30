@@ -110,7 +110,8 @@ each one exists because the shortcut it forbids shipped a defect.
   coverage, retired references, TODO markers, `SI_*` assignments, setting ID
   allocation, version consistency, encoding damage, broken quoted `GetString`
   calls, optional dependencies, virtual templates, LibSets API compatibility,
-  and forbidden dialog hooks. It prints `AUDIT PASSED` only when no hard errors
+  forbidden dialog hooks, and the ESOUI add-on rules (`_tools/esoui_rules.py`;
+  see "ESOUI rules" below). It prints `AUDIT PASSED` only when no hard errors
   remain; undefined or unused KELA IDs are reported separately.
 - The audit's Lua check looks for `LUA53` in the environment first, then
   `lua53.exe` from the sibling `ArkadiusTradeTools\ArkadiusTradeToolsExports`
@@ -341,6 +342,63 @@ each one exists because the shortcut it forbids shipped a defect.
   `COMPATIBLE_VERSIONS` in `_tools/esoui_compat.py` on every game update; the
   release workflow fails when the pair is missing or not offered by ESOUI.
 
+## ESOUI rules
+
+ESOUI asks every upload to follow "rules & best practice"
+(<https://www.esoui.com/forums/showthread.php?t=10790>). A moderator (Baertram)
+reviewed this add-on against it and reported leaking globals and other problems.
+`docs/ESOUI_RULES.md` records that review: what is compliant, each gap, and each
+decision with its reason. Keep it current when a rule or a decision changes.
+`_tools/esoui_rules.py` checks the parts a script can check. Its errors fail the
+audit, so CI and the release workflow enforce them. Its warnings are best
+practices, shown in the factory gates for reviewers.
+
+- **One global table.** Everything shared is a field of `KelaPadUI`
+  (`lua_names.py`); see "Working method".
+- **Manifest.**
+  - Every `DependsOn` carries `>=<AddOnVersion>` of the version tested against.
+  - `## APIVersion` lists one or two values.
+  - Saved variables are named after the add-on (`KelaPadUIEnhanced_SV`). A legacy
+    name stays only in `LEGACY_SAVED_VARIABLES` with its reason.
+- **Description (`README.md`).**
+  - The AI disclosure comes first, then a `Requires:` line naming every
+    `DependsOn`.
+  - The Credits name every add-on, author and site that code, data, ids or a
+    method came from, with its licence when it has one (UESP is CC BY-SA 2.5).
+  - Add the source to `CREDITED_SOURCES` in `esoui_rules.py` in the same change
+    that starts using it, and say where it came from in a comment next to the
+    code.
+- **Chat.**
+  - No "loaded" message and no unprompted chat output: diagnostics go to
+    LibDebugLogger.
+  - Chat output is allowed only where the player asked for it (a slash command)
+    or a setting turns it on. Each such file is listed in `CHAT_OUTPUT_ALLOWED`
+    with its reason.
+  - Never send chat for the player. Pre-filling the chat box
+    (`CHAT_SYSTEM:StartTextEntry`) is fine; the player still presses Enter.
+- **Event filters.**
+  - Register high-frequency events (`EVENT_COMBAT_EVENT`, `EVENT_EFFECT_CHANGED`,
+    `EVENT_INVENTORY_SINGLE_SLOT_UPDATE`, `EVENT_POWER_UPDATE`) with
+    `AddFilterForEvent`, all filters in one call per namespace.
+  - A filter takes one value, so one registration per bag or result.
+- **Hooks.**
+  - Hook a class, not the object, when the class is global in the base game
+    (`ZO_GamepadTradingHouse_CreateListing`, not
+    `TRADING_HOUSE_CREATE_LISTING_GAMEPAD`). An object hook hides later class
+    hooks by other add-ons.
+  - Objects of file-local classes can only be hooked on the object.
+- **No LibStub, no bundled libraries.** Every library is its own add-on in
+  `DependsOn` or `OptionalDependsOn`.
+- **Polling.** No polling where an event or a callback will do. The dashboard's
+  one-second check is the documented exception: a callback in the main menu's
+  hide path tainted Tamriel Tomes.
+- **Before a release,** run `python _tools/esoui_rules.py --report` and read the
+  warnings. The report has the same shape as the moderator's: findings, then
+  the globals each file creates.
+- **An ESOUI moderator's or user's report** (globals, rules, credits) goes into
+  `docs/ESOUI_RULES.md` as a gap with a plan. Make it a check in
+  `esoui_rules.py` when a script can find it, so it cannot come back.
+
 ## Agent factory
 
 Routine work has repo skills that run multi-agent workflows: `/kpui-bugfix`,
@@ -356,8 +414,10 @@ checklist. Their checks are scripts any agent can run directly:
 - `python _tools/compat_scan.py all` - base-game, dependency and add-on conflict checks.
 - `python _tools/sv_inspect.py` - what Fight Stats saved, one line per fight
   (`--log <n>` writes that fight's full fight log as CSV).
+- `python _tools/esoui_rules.py` - ESOUI's add-on rules and best practices
+  (`--report` for a Markdown report like a moderator's).
 - `python _tools/factory_gates.py <run folder>` - a run's changed files from git, plus
-  the audit and lua_names, as JSON.
+  the audit, lua_names and the ESOUI rules, as JSON.
 
 ## Read next
 
@@ -367,5 +427,6 @@ checklist. Their checks are scripts any agent can run directly:
 - `docs/SETTINGS.md` - setting IDs and the add-a-setting procedure.
 - `docs/TRADING_HOUSE.md` - trading modules and test notes.
 - `docs/RELEASING.md` - packaging, GitHub Actions, and the ESOUI upload API.
+- `docs/ESOUI_RULES.md` - the ESOUI rules review, its gaps and decisions.
 - `docs/FEEDBACK.md` - the ESOUI comment to GitHub issue pipeline and its tags.
 - `TODO.md` - open work and rated candidates.

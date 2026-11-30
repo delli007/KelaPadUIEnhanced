@@ -7,7 +7,10 @@ Cyrillic text (except localized `kpui_lang` files), removed references,
 commented debug lines, TODO markers, direct SI constant assignments, setting ID
 allocation, version consistency, BOM/U+FFFD encoding damage, broken quoted
 `GetString` calls, optional library dependencies, unused virtual templates,
-LibSets API compatibility, and add-on hooks on protected dialog show functions.
+LibSets API compatibility, add-on hooks on protected dialog show functions,
+and the ESOUI add-on rules (_tools/esoui_rules.py: versioned dependencies,
+description and credits, chat output, bundled libraries, event filters, class
+hooks).
 This is a build/development helper only; ESO does not load it.
 """
 
@@ -879,6 +882,11 @@ def main():
         errors.append("UNUSED VIRTUAL: {}: {}".format(path, name))
     libsets_errors, libsets_info = check_libsets()
     errors.extend(libsets_errors)
+    # ESOUI's rules for every upload (https://www.esoui.com/forums/showthread.php?t=10790).
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import esoui_rules
+    esoui_errors = esoui_rules.audit_errors()
+    errors.extend(esoui_errors)
 
     print("Manifest entries:", len(entries))
     print("Add-on identity: {} ({})".format(ADDON_NAME, MANIFEST.name))
@@ -895,6 +903,7 @@ def main():
                 len(DIALOG_HOOK_TARGETS), len(INPUT_HOOK_TARGETS)
             )
         )
+    print("ESOUI rules: {}".format("{} violation(s)".format(len(esoui_errors)) if esoui_errors else "clean"))
     if libsets_info["available"]:
         print(
             "LibSets version: {} (API {})".format(

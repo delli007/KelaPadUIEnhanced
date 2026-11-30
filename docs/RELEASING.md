@@ -10,6 +10,23 @@ During development, each user-facing change gets one bullet in
 become the new `changelog.txt` entry and the list in `docs/UNRELEASED.md` is
 emptied.
 
+## ESOUI rules
+
+ESOUI asks every upload to follow its rules and best practices
+(<https://www.esoui.com/forums/showthread.php?t=10790>; see AGENTS.md "ESOUI
+rules" and `docs/ESOUI_RULES.md`). The audit fails on the rule errors
+`_tools/esoui_rules.py` finds, so CI and the release workflow block a release that
+breaks one. Before tagging, also read the best-practice warnings:
+
+```powershell
+python _tools\esoui_rules.py --report --out .factory\esoui-report.md
+```
+
+The report lists every finding, then the globals each Lua file creates (from
+`lua_names.py`, which needs Node.js). That is the same shape as the report
+an ESOUI moderator posted about this add-on. Fix or explain each warning before
+the release. Record a decision to keep something in `docs/ESOUI_RULES.md`.
+
 ## Version rules
 
 - `## Version` in `KelaPadUIEnhanced.txt` is `major.minor.patch`.

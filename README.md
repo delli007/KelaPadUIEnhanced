@@ -543,6 +543,8 @@ Include the add-on version from the listing or `changelog.txt`, your platform
   Combat Metrics does (both by Solinur). Buff and debuff ability ids were taken
   from Combat Metrics and HodorReflexes (@andy.s, @m00nyONE).
 - Synergy cooldown ids come from BSC's Advanced Synergy (BloodStainChild666).
+- Trial and arena achievement ids, used by the chat tools' achievement links,
+  come from Pithka's Achievement Tracker (@pithka).
 - The group dungeon test (`GetCurrentZoneDungeonDifficulty`) follows Code's
   Combat Alerts (@code65536) and CrutchAlerts (Kyzeragon); the arena zone ids
   match CrutchAlerts and Raidificator.

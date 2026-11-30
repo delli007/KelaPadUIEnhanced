@@ -82,6 +82,31 @@ Rules are marked **R** and best practices **BP**, as the thread does.
 - **Group damage taken listener:** it registers `EVENT_COMBAT_EVENT` for six damage results with no unit-type filter. Hits on other group members carry no unit type, so the filter can't be used. It is only registered while Fight Stats records (PvE and battlegrounds), and it does a single table lookup per hit. LibCombat registers the same events.
 - **Fresh table instead of `KelaPadUI = KelaPadUI or {}`:** the thread suggests the latter, but it would merge our table with the original add-on's. A fresh table plus the conflict guard is safer.
 
+## Enforcement
+
+This review is kept up to date by tools, not memory:
+
+- **`_tools/esoui_rules.py` checks every rule a script can check.** It covers:
+  - versioned `DependsOn`, `APIVersion` count and saved-variable names;
+  - the AI disclosure, the `Requires:` line and the credits (`CREDITED_SOURCES`);
+  - chat output (`CHAT_OUTPUT_ALLOWED`) and sending chat;
+  - LibStub and bundled libraries;
+  - filters on high-frequency events;
+  - object hooks on global classes.
+
+  Its errors fail the audit (and with it CI, the release workflow and the factory
+  gates). Its warnings, such as a comment naming an uncredited source, show in the
+  factory gates and in `--report`.
+- **`_tools/lua_names.py` keeps the one global table.**
+- **AGENTS.md "ESOUI rules"** and the factory review rubric tell implementers and
+  reviewers the rest: no polling where an event exists, credit what you take, and
+  record decisions here.
+- **Before each release,** `python _tools/esoui_rules.py --report` writes a report
+  in the shape of the moderator's (findings, then the globals per file).
+
+When the tool first ran, it found the trial and arena achievement data taken
+from Pithka's Achievement Tracker, which had no credit; the Credits now name it.
+
 ## Status (11/30/2026)
 
 | Step | Result |

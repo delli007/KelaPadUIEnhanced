@@ -2,8 +2,9 @@
 """Check a factory run's change from git, not from what the implementer said.
 
 Lists the changed files from `git status`, writes them to <run>/changes.txt for
-the reviewers, runs the audit and lua_names (which also parses every changed Lua
-file), and prints one JSON object:
+the reviewers, runs the audit, lua_names (which also parses every changed Lua
+file) and the ESOUI rules (esoui_rules.py, for its best-practice warnings), and
+prints one JSON object:
 
     {"files": [...], "gatesPass": bool, "gateOutput": "..."}
 
@@ -51,7 +52,10 @@ def main() -> int:
     run.mkdir(parents=True, exist_ok=True)
     files = changed_files()
     (run / "changes.txt").write_text("".join(f + "\n" for f in files), encoding="utf-8")
-    results = [gate("audit", ["_tools/audit_addon.py"]), gate("lua_names", ["_tools/lua_names.py"])]
+    results = [gate("audit", ["_tools/audit_addon.py"]), gate("lua_names", ["_tools/lua_names.py"]),
+               # The audit already fails on ESOUI rule errors; this gate adds the
+               # best-practice warnings (credits, keybinds) to what reviewers read.
+               gate("esoui_rules", ["_tools/esoui_rules.py"])]
     passed = all(ok for ok, _ in results) and bool(files)
     output = "\n\n".join(text for _, text in results)
     if not files:
