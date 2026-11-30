@@ -140,8 +140,8 @@ end
 
 
 local function KelaPadUI_OnLoaded(eventType, addonName)
-	if addonName ~= KelaPadUI.name then return end
-	EVENT_MANAGER:UnregisterForEvent(KelaPadUI.name, EVENT_ADD_ON_LOADED)
+	if addonName ~= ownName then return end
+	EVENT_MANAGER:UnregisterForEvent(ownName, EVENT_ADD_ON_LOADED)
 
 	if KelaLegacyAddonLoaded() then
 		KelaWarnLegacyAddon()
@@ -224,4 +224,4 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	end
 end
 
-EVENT_MANAGER:RegisterForEvent(KelaPadUI.name, EVENT_ADD_ON_LOADED, KelaPadUI_OnLoaded)
+EVENT_MANAGER:RegisterForEvent(ownName, EVENT_ADD_ON_LOADED, KelaPadUI_OnLoaded)
