@@ -44,10 +44,10 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_CHARACTER_KNOWLEDGE),
             icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_character.dds",
             isVisibleCallback = function()
-                return KelaIsCharacterKnowledgeAvailable ~= nil and KelaIsCharacterKnowledgeAvailable()
+                return KelaPadUI.IsCharacterKnowledgeAvailable ~= nil and KelaPadUI.IsCharacterKnowledgeAvailable()
             end,
             activatedCallback = function()
-                if KelaShowCharacterKnowledge then KelaShowCharacterKnowledge() end
+                if KelaPadUI.ShowCharacterKnowledge then KelaPadUI.ShowCharacterKnowledge() end
             end,
         },
         -- The add-on screens (kpui_features/journals/, loaded later, so the
@@ -58,10 +58,10 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_LOOT_LOG),
             icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_inventory.dds",
             isVisibleCallback = function()
-                return KelaIsLootLogAvailable ~= nil and KelaIsLootLogAvailable()
+                return KelaPadUI.IsLootLogAvailable ~= nil and KelaPadUI.IsLootLogAvailable()
             end,
             activatedCallback = function()
-                if KelaShowLootLog then KelaShowLootLog() end
+                if KelaPadUI.ShowLootLog then KelaPadUI.ShowLootLog() end
             end,
         },
         [KELAPADUI_ENTRIES.COLLECTIBLES_TRACKER] =
@@ -69,10 +69,10 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_COLLECTIBLES_TRACKER),
             icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_collections.dds",
             isVisibleCallback = function()
-                return KelaIsCollectiblesTrackerAvailable ~= nil and KelaIsCollectiblesTrackerAvailable()
+                return KelaPadUI.IsCollectiblesTrackerAvailable ~= nil and KelaPadUI.IsCollectiblesTrackerAvailable()
             end,
             activatedCallback = function()
-                if KelaShowCollectiblesTracker then KelaShowCollectiblesTracker() end
+                if KelaPadUI.ShowCollectiblesTracker then KelaPadUI.ShowCollectiblesTracker() end
             end,
         },
         [KELAPADUI_ENTRIES.RAIDIFICATOR] =
@@ -80,10 +80,10 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_RAIDIFICATOR),
             icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_journal.dds",
             isVisibleCallback = function()
-                return KelaIsRaidificatorAvailable ~= nil and KelaIsRaidificatorAvailable()
+                return KelaPadUI.IsRaidificatorAvailable ~= nil and KelaPadUI.IsRaidificatorAvailable()
             end,
             activatedCallback = function()
-                if KelaShowRaidificator then KelaShowRaidificator() end
+                if KelaPadUI.ShowRaidificator then KelaPadUI.ShowRaidificator() end
             end,
         },
         [KELAPADUI_ENTRIES.FIGHT_STATS] =

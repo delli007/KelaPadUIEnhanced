@@ -39,7 +39,7 @@ local QUALITIES =
 	ITEM_DISPLAY_QUALITY_LEGENDARY,
 }
 
-function KelaIsLootLogAvailable()
+function KelaPadUI.IsLootLogAvailable()
 	return type(LootLog) == "table"
 		and type(LootLog.history) == "table"
 		and type(LootLog.Unpack) == "function"
@@ -564,8 +564,8 @@ local function RegisterRefreshCallback()
 	end)
 end
 
-function KelaShowLootLog()
-	if not KelaIsLootLogAvailable() then
+function KelaPadUI.ShowLootLog()
+	if not KelaPadUI.IsLootLogAvailable() then
 		return
 	end
 	RegisterRefreshCallback()

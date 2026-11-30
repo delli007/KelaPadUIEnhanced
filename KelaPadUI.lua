@@ -202,9 +202,9 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 		KelaSetupMainMenuDashboard()
 	end
 	-- Always set up: each menu entry checks its setting whenever the menu is built.
-	KelaSetupCharacterKnowledge()
-	KelaSetupCollectiblesTracker()
-	KelaSetupRaidificator()
+	KelaPadUI.SetupCharacterKnowledge()
+	KelaPadUI.SetupCollectiblesTracker()
+	KelaPadUI.SetupRaidificator()
 	KelaPadUI.SetupFightStats()
 	-- Always set up: each category checks its setting, so the toggle needs no reload.
 	KelaSetupAccountSettings()

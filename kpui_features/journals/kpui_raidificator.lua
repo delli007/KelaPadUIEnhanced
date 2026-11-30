@@ -36,7 +36,7 @@ local MISSING_CLEAR = "C"
 local VITALITY_ICON = "/esoui/art/trials/vitalitydepletion.dds"
 local ARC_ICON = "/esoui/art/endlessdungeon/thick_outline_icon_progression_arc.dds"
 
-function KelaIsRaidificatorAvailable()
+function KelaPadUI.IsRaidificatorAvailable()
 	return type(Raidificator) == "table"
 		and type(Raidificator.history) == "table"
 		and type(Raidificator.history.clears) == "table"
@@ -696,8 +696,8 @@ local function HookNewClear()
 	end)
 end
 
-function KelaShowRaidificator()
-	if not KelaIsRaidificatorAvailable() then
+function KelaPadUI.ShowRaidificator()
+	if not KelaPadUI.IsRaidificatorAvailable() then
 		return
 	end
 	HookNewClear()
@@ -711,7 +711,7 @@ end
 local setupDone = false
 
 -- Refreshes the achievements page when one is earned.
-function KelaSetupRaidificator()
+function KelaPadUI.SetupRaidificator()
 	if setupDone then
 		return
 	end

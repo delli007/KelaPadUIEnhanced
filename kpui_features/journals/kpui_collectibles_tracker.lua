@@ -26,7 +26,7 @@ local STATUS_YES, STATUS_NO, STATUS_PARTIAL = "yes", "no", "partial"
 -- The first source is an empty "All" placeholder in the add-on's own filter.
 local FIRST_REAL_SOURCE = 2
 
-function KelaIsCollectiblesTrackerAvailable()
+function KelaPadUI.IsCollectiblesTrackerAvailable()
 	return type(CollectiblesTracker) == "table"
 		and type(CollectiblesTracker.data) == "table"
 		and type(CollectiblesTracker.vars) == "table"
@@ -356,8 +356,8 @@ local sources =
 
 local browser
 
-function KelaShowCollectiblesTracker()
-	if not KelaIsCollectiblesTrackerAvailable() then
+function KelaPadUI.ShowCollectiblesTracker()
+	if not KelaPadUI.IsCollectiblesTrackerAvailable() then
 		return
 	end
 	if not browser then
@@ -370,7 +370,7 @@ end
 local setupDone = false
 
 -- Refreshes the table when a collectible is unlocked.
-function KelaSetupCollectiblesTracker()
+function KelaPadUI.SetupCollectiblesTracker()
 	if setupDone then
 		return
 	end

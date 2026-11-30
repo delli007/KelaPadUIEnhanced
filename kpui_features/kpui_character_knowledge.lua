@@ -30,7 +30,7 @@ local function GetCategories()
 	return { LCK.ITEM_CATEGORY_RECIPE, LCK.ITEM_CATEGORY_PLAN, LCK.ITEM_CATEGORY_MOTIF, LCK.ITEM_CATEGORY_SCRIBING }
 end
 
-function KelaIsCharacterKnowledgeAvailable()
+function KelaPadUI.IsCharacterKnowledgeAvailable()
 	local LCK = LibCharacterKnowledge
 	return LCK ~= nil
 		and type(LCK.GetItemIdsForCategory) == "function"
@@ -463,8 +463,8 @@ end
 -- Screen
 -- ---------------------------------------------------------------------------
 
-function KelaShowCharacterKnowledge()
-	if not KelaIsCharacterKnowledgeAvailable() then
+function KelaPadUI.ShowCharacterKnowledge()
+	if not KelaPadUI.IsCharacterKnowledgeAvailable() then
 		return
 	end
 	if not browser then
@@ -478,7 +478,7 @@ local setupDone = false
 
 -- Refreshes the table when the library rescans a character (its data is
 -- ready after the first load screen).
-function KelaSetupCharacterKnowledge()
+function KelaPadUI.SetupCharacterKnowledge()
 	local LCK = LibCharacterKnowledge
 	if setupDone or not (LCK and type(LCK.RegisterForCallback) == "function") then
 		return
