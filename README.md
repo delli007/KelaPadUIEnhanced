@@ -6,6 +6,10 @@
 
 ## At a glance
 
+New in 3.0.1: Fight Stats death recaps, healing received and synergies used,
+damage taken by every group member, its own settings category with a separate
+switch for overland fights, and an optional full fight log.
+
 New in 3.0.0:
 
 - **Fight Stats (beta):** your recent fights on a gamepad character sheet, with a
@@ -318,17 +322,20 @@ for any character on the server you are playing.
     group's damage on it, front and back bar time, damage, casts and weave;
     offense, rotation, resources, healing and mitigation, ordered by your role;
     the essential buffs and debuffs with their uptimes (red when missing); how
-    your damage splits by type, direct or over time, single target or area; and
-    damage, healing (with who received it) and damage taken by skill.
+    your damage splits by type, direct or over time, single target or area;
+    damage, healing (with who received it) and damage taken by skill; the
+    healing you received, by healer and by skill; the synergies you used; and a
+    death recap for each of your deaths.
   - Group, when LibGroupCombatStats is installed: Y picks the whole group or one
     member, and X a target for the whole group. The whole group shows the
     group's damage and your share, each member's DPS, boss DPS or damage, and
     HPS as their own add-ons share them, how well the group kept each essential
-    buff up, deaths and revives, the fight over time, and what hurt the group.
-    A target shows the group's damage to it, your part, and its debuffs. A
-    member shows what they share, their damage taken and deaths, the buffs that
-    were on them, their class skill lines and the gear sets their buffs point
-    to (marked as inferred).
+    buff up, deaths and revives with a death recap of the hits and heals before
+    each death, the fight over time, what hurt the group, and each member's
+    damage taken. A target shows the group's damage to it, your part, and its
+    debuffs. A member shows what they share, their damage taken, deaths and
+    death recaps, the buffs that were on them, their class skill lines and the
+    gear sets their buffs point to (marked as inferred).
   - Loadout: your character sheet, with race, class, role, attributes, skill
     lines, skill bars with scribed scripts, mundus, food and potions, armor
     weights, weapons and sets, every piece with its trait and enchant, and the
@@ -341,9 +348,14 @@ for any character on the server you are playing.
   Major Sorcery, Major Savagery and Major Prophecy. Debuffs your group puts on
   an enemy count toward your penetration and critical damage like your own.
 - Buffs and debuffs are recognised in every game language.
-- PvE fights are recorded one by one. A battleground is recorded as one entry
-  when the match ends. Cyrodiil, Imperial City, Vengeance, and Jerall Pass are
-  never recorded, so the game stays smooth there.
+- PvE fights are recorded one by one: group dungeons, trials, arenas, the
+  Infinite Archive, and houses with Record PvE fights, and the open world,
+  delves, and public dungeons with Record overland fights (off by default). A
+  battleground is recorded as one entry when the match ends. Cyrodiil, Imperial
+  City, Vengeance, and Jerall Pass are never recorded, so the game stays smooth
+  there.
+- Record full fight log (off by default) saves every combat event of your three
+  newest fights with them, for anyone helping to check Fight Stats' numbers.
 - Fights kept sets how many Fight Stats remembers; Combat Metrics keeps its own
   history with its own setting. Its help text estimates the memory used. When
   the list is full, trash pulls make room before boss fights and battleground
@@ -440,8 +452,9 @@ stored account-wide in `kpuiSavedVariables`.
 - Ability bar enhancements (stack counts, expiry warning, back row height and
   timer style) and the attribute bar shift.
 - Journals and Browsers toggles for the sets browser, the trait research
-  matrix, Character Knowledge, Loot Log, Collectibles Tracker, Raidificator, and
-  Fight Stats (with PvE and battleground recording and the number of fights kept).
+  matrix, Character Knowledge, Loot Log, Collectibles Tracker, and Raidificator.
+- Fight Stats: the screen itself, PvE, overland and battleground recording, the
+  number of fights kept, and the full fight log.
 - Settings that work with other add-ons list them in their help text, each
   marked found or not found (or, for add-ons that turn a feature off, loaded or
   not loaded).

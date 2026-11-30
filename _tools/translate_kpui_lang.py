@@ -430,6 +430,29 @@ OVERRIDES = {
         "es": "Añade acciones de PersonalAssistant al menú de acciones del inventario con mando cuando PersonalAssistant está instalado: marcar o desmarcar como basura permanente, y añadir, editar o eliminar una regla bancaria personalizada. Cada acción solo aparece si ese tipo de regla está activado en PersonalAssistant.",
         "zh": "安装PersonalAssistant后，在手柄背包的操作菜单中添加PersonalAssistant操作：标记或取消永久废品，以及添加、编辑或删除自定义银行规则。仅当PersonalAssistant中启用了对应类型的规则时才会显示。",
     },
+    # Fight Stats (3.0.1). "Record" was read as a sports record and "overland" as
+    # "on land"; the PvE help turned the setting's name into an order.
+    "Record overland fights": {"de": "Kämpfe in der offenen Welt aufzeichnen", "fr": "Enregistrer les combats en monde ouvert", "ru": "Записывать бои в открытом мире", "jp": "オープンワールドの戦闘を記録", "es": "Registrar combates en el mundo abierto", "zh": "记录开放世界战斗"},
+    "Record full fight log": {"de": "Vollständiges Kampfprotokoll aufzeichnen", "fr": "Enregistrer le journal de combat complet", "ru": "Записывать полный журнал боя", "jp": "完全な戦闘ログを記録", "es": "Registrar el registro completo de combate", "zh": "记录完整战斗日志"},
+    "Records each fight you finish in group dungeons, trials, arenas, the Infinite Archive, and houses (target dummies). Fights in the open world, in delves, and in public dungeons have their own setting, Record overland fights.": {
+        "de": "Zeichnet jeden Kampf auf, den du in Gruppenverliesen, Prüfungen, Arenen, dem Endlosen Archiv und Häusern (Übungspuppen) beendest. Kämpfe in der offenen Welt, in Gewölben und in offenen Verliesen haben eine eigene Einstellung: Kämpfe in der offenen Welt aufzeichnen.",
+        "fr": "Enregistre chaque combat que vous terminez dans les donjons de groupe, les épreuves, les arènes, l'Archive infinie et les maisons (mannequins d'entraînement). Les combats en monde ouvert, dans les antres et dans les donjons publics ont leur propre option : Enregistrer les combats en monde ouvert.",
+        "ru": "Записывает каждый бой, который вы завершаете в групповых подземельях, испытаниях, на аренах, в Бесконечном архиве и в домах (тренировочные манекены). Для боёв в открытом мире, в логовах и в открытых подземельях есть отдельная настройка: «Записывать бои в открытом мире».",
+        "jp": "グループダンジョン、試練、アリーナ、果てしなき保管庫、ハウス（訓練用ダミー）で終えた戦闘をすべて記録します。オープンワールド、洞窟、パブリックダンジョンでの戦闘には別の設定「オープンワールドの戦闘を記録」があります。",
+        "es": "Registra cada combate que terminas en mazmorras de grupo, pruebas, arenas, el Archivo Infinito y casas (muñecos de entrenamiento). Los combates en el mundo abierto, en cuevas y en mazmorras públicas tienen su propia opción: Registrar combates en el mundo abierto.",
+        "zh": "记录你在组队地下城、试炼、竞技场、无尽档案塔和房屋（训练假人）中完成的每场战斗。开放世界、洞穴和公共地下城中的战斗有单独的设置：“记录开放世界战斗”。",
+    },
+    "Newest saved log: <<1>> for <<2>> of fighting.": {"de": "Neuestes gespeichertes Protokoll: <<1>> für <<2>> Kampfzeit.", "fr": "Dernier journal enregistré : <<1>> pour <<2>> de combat.", "ru": "Последний сохранённый журнал: <<1>> за <<2>> боя.", "jp": "最新の保存ログ：<<1>>（戦闘時間 <<2>>）", "es": "Último registro guardado: <<1>> para <<2>> de combate.", "zh": "最新保存的日志：<<1>>（战斗时长 <<2>>）"},
+    # Death recap: the game's own SI_DEATH_RECAP_TITLE.
+    "Death recap": {"de": "Todesrückblick", "fr": "Récap. mort", "ru": "Причины смерти", "jp": "死亡時の詳細情報", "es": "Resumen de la muerte", "zh": "死亡回顾"},
+    "<<1>> died at <<2>>": {"de": "<<1>> starb bei <<2>>", "fr": "<<1>> est mort à <<2>>", "ru": "<<1>> погиб на <<2>>", "jp": "<<1>>が<<2>>に死亡", "es": "<<1>> murió en <<2>>", "zh": "<<1>> 于 <<2>> 阵亡"},
+    # Health left at a hit: the game's attribute name (SI_ATTRIBUTES1).
+    "<<1>> health": {"de": "<<1>> Leben", "fr": "<<1>> de santé", "ru": "<<1>> здоровья", "jp": "体力 <<1>>", "es": "<<1>> de salud", "zh": "生命 <<1>>"},
+    # Healing you received, split by who healed you and by skill.
+    "Healing received by healer": {"de": "Erhaltene Heilung nach Heiler", "fr": "Soins reçus par soigneur", "ru": "Полученное исцеление по целителям", "jp": "受けた回復（ヒーラー別）", "es": "Curación recibida por sanador", "zh": "受到的治疗（按治疗者）"},
+    "Healing received by skill": {"de": "Erhaltene Heilung nach Fertigkeit", "fr": "Soins reçus par compétence", "ru": "Полученное исцеление по навыкам", "jp": "受けた回復（スキル別）", "es": "Curación recibida por habilidad", "zh": "受到的治疗（按技能）"},
+    # Synergy: the game's own term (SI_BINDING_NAME_GAMEPAD_USE_SYNERGY).
+    "Synergies used": {"de": "Genutzte Synergien", "fr": "Synergies utilisées", "ru": "Использованные синергии", "jp": "使用したシナジー", "es": "Sinergias utilizadas", "zh": "使用的协同技"},
 }
 
 

@@ -259,7 +259,7 @@ do
 	Add("KELA_SETTINGS_FIGHT_STATS_KEPT",	"Fights kept")
 	Add("KELA_SETTINGS_FIGHT_STATS_KEPT_TOOLTIP",	"How many fights Fight Stats remembers. When the list is full, other fights make room before boss fights and battleground matches do. Combat Metrics keeps its own fight history with its own setting. Estimated memory at this setting: about <<1>>. Long fights and large groups use more.")
 	Add("KELA_SETTINGS_FIGHT_STATS_LOG",	"Record full fight log")
-	Add("KELA_SETTINGS_FIGHT_STATS_LOG_TOOLTIP",	"Saves every combat event of each fight with it, so Fight Stats' numbers can be checked against what really happened. Leave it off unless you are helping test Fight Stats. A log takes about <<1>> per minute of fighting, from playing alone to a full trial group. Only the <<2>> newest fights keep their log, so all logs together take at most about <<3>>.")
+	Add("KELA_SETTINGS_FIGHT_STATS_LOG_TOOLTIP",	"Saves every combat event of each fight with it, so Fight Stats' numbers can be checked against what really happened. Turn it on only if you are helping test Fight Stats. A log uses about <<1>> of saved data per minute of fighting, from playing alone to a full trial group. Only the <<2>> newest fights keep their log, so all logs together use at most about <<3>>.")
 	Add("KELA_SETTINGS_FIGHT_STATS_LOG_NEWEST",	"Newest saved log: <<1>> for <<2>> of fighting.")
 	Add("KELA_SETTINGS_FEATURES_RAIDIFICATOR_TOOLTIP",	"Adds Raidificator to the KelaPadUI² menu when the Raidificator add-on is installed: your score history and your dungeon, trial, and arena achievements, with filters for content, character, time, and what you are still missing. L1 and R1 switch pages.")
 	Add("KELA_SETTINGS_FEATURES_CHARACTER_KNOWLEDGE",	"Character Knowledge")
