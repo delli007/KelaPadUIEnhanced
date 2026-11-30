@@ -63,8 +63,8 @@ local function Add_Enhanced_Companion_Information()
 
 		-- Add Companion Specific Sources of Rapport
 		rapportBodySection2:AddLine(zo_strformat(KELA_COMPANION_OVERVIEW_RAPPORT_SOURCES, activeCompanionName, activeCompanionID), self:GetStyle("statValuePairStat"))
-		if KELA_COMPANION_DATA[activeCompanionID] then
-			for idx, val in ipairs(KELA_COMPANION_DATA[activeCompanionID]) do
+		if KelaPadUI.CompanionData[activeCompanionID] then
+			for idx, val in ipairs(KelaPadUI.CompanionData[activeCompanionID]) do
 				if string.sub(val, 1, 1) == "-" then
 					rapportBodySection2:AddLine(zo_strformat("|cFF6666"..val.."|r"), self:GetStyle("statValuePairValue"))
 				else

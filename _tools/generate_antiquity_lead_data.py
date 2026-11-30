@@ -259,7 +259,7 @@ def update_target_file(lead_sources, overrides):
     generated_lines = [
         "-- Generated from UESP by _tools/generate_antiquity_lead_data.py.",
         "-- Generated: " + date.today().isoformat(),
-        "KELA_ANTIQUITY_LEAD_SOURCES =",
+        "KelaPadUI.AntiquityLeadSources =",
         "{",
     ]
     for antiquity_id in sorted(lead_sources):
@@ -274,7 +274,7 @@ def update_target_file(lead_sources, overrides):
         generated_lines.extend(
             [
                 "",
-                "KELA_ANTIQUITY_LEAD_SOURCE_OVERRIDES =",
+                "KelaPadUI.AntiquityLeadSourceOverrides =",
                 "{",
             ]
         )

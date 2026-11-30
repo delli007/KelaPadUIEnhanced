@@ -157,7 +157,7 @@ end
 
 -- Where the player is now, as a content code. A battleground and a house are
 -- reported by the game; the game counts arenas as raids like trials, so the few
--- arenas are known by zone (KELA_ARENA_ZONE_IDS). The game reports delves and
+-- arenas are known by zone (KelaPadUI.ArenaZoneIds). The game reports delves and
 -- public dungeons as dungeons too, but only a group dungeon has a difficulty
 -- (normal or veteran), the same test CombatAlerts' LibCodesCommonCode and
 -- CrutchAlerts use; a delve or public dungeon is overland.
@@ -172,7 +172,7 @@ local function GetContentType()
 		return CONTENT_ENDLESS
 	end
 	local zoneId = GetZoneId(GetUnitZoneIndex("player"))
-	if KELA_ARENA_ZONE_IDS and KELA_ARENA_ZONE_IDS[zoneId] then
+	if KelaPadUI.ArenaZoneIds and KelaPadUI.ArenaZoneIds[zoneId] then
 		return CONTENT_ARENA
 	end
 	if IsPlayerInRaid() then
