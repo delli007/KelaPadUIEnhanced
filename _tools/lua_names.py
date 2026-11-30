@@ -13,10 +13,17 @@ name first assigned inside a function or block is a leak: declare it local, or
 declare it at file scope if other files need it. Names that must stay global
 but do not fit the rule are listed in the baseline.
 
+A read of KelaPadUI.X (or KelaPadUI.X.Y when every assignment to KelaPadUI.X is
+a table literal) must have a matching definition somewhere in the add-on: a
+moved function is a field read, so a typo would otherwise be nil without any
+undefined name. Each function is also checked against Lua 5.1's limits of 60
+upvalues and 200 locals, which the Lua 5.3 syntax check does not catch.
+
 Usage:
     python _tools/lua_names.py                 # Lua files changed since HEAD
     python _tools/lua_names.py --all           # every Lua file in the manifest
     python _tools/lua_names.py file.lua ...    # these files
+    python _tools/lua_names.py --report        # every add-on global and the files that use it
 
 Prints one line per file and exits 1 when anything is undefined or a global
 is not allowed. Needs Node.js; the Lua parser (luaparse) is installed into
@@ -48,6 +55,10 @@ ALLOWED_GLOBAL_PREFIXES = ("Kela", "KPUI_", "KELA_")
 # ("Do not own globals the game defines"); kpuiSavedVariables is the saved-variables
 # table that ESO creates from the manifest.
 ALLOWED_GLOBALS = {"SafeAddString", "ZO_CRAFTING_TOOLTIP_STYLES", "kpuiSavedVariables"}
+# Lua 5.1 compiler limits per function (LUAI_MAXUPVALUES, LUAI_MAXVARS). Going over
+# either one is a load error in game that the Lua 5.3 syntax check does not catch.
+MAX_UPVALUES = 60
+MAX_LOCALS = 200
 # Findings in code written before this check, by file: only new ones fail.
 BASELINE = TOOLS / "lua_names_baseline.json"
 LUA_BUILTINS = {
@@ -72,6 +83,7 @@ ENGINE_GLOBALS = {
 SCOPE_JS = r"""
 const fs = require('fs');
 const lp = require('luaparse');
+const ROOT_TABLE = 'KelaPadUI';
 const out = {};
 for (const file of process.argv.slice(2)) {
   let ast;
@@ -91,16 +103,53 @@ for (const file of process.argv.slice(2)) {
     globals[name] = globals[name] || line;
     if (depth === 0) top[name] = top[name] || line;
   }
+  // KelaPadUI members: the path is "X" for KelaPadUI.X and "X.Y" for KelaPadUI.X.Y.
+  const memberReads = {};
+  const memberDefs = {};
+  const tables = {};
+  function memberPath(n) {
+    if (!n || n.type !== 'MemberExpression' || n.indexer !== '.') return null;
+    if (n.base.type === 'Identifier' && n.base.name === ROOT_TABLE && !n.base.isLocal) return n.identifier.name;
+    const p = memberPath(n.base);
+    return p && p.indexOf('.') < 0 ? p + '.' + n.identifier.name : null;
+  }
+  function tableKeys(prefix, value) {
+    for (const f of value.fields) if (f.type === 'TableKeyString') memberDefs[prefix + f.key.name] = 1;
+  }
+  function define(path, value) {
+    memberDefs[path] = 1;
+    const isTable = !!value && value.type === 'TableConstructorExpression';
+    if (path.indexOf('.') >= 0) return;
+    // A member assigned only table literals is closed: its own members are checked too.
+    tables[path] = tables[path] !== false && isTable;
+    if (isTable) tableKeys(path + '.', value);
+  }
   (function walk(n, depth) {
     if (!n || typeof n !== 'object') return;
     if (n.type === 'AssignmentStatement') {
-      for (const v of n.variables) {
+      n.variables.forEach((v, i) => {
         if (v.type === 'Identifier' && !v.isLocal) record(v.name, v.loc.start.line, depth);
-      }
+        const p = memberPath(v);
+        if (p) define(p, n.init[i]);
+        const value = n.init[i];
+        if (v.type === 'Identifier' && v.name === ROOT_TABLE && value && value.type === 'TableConstructorExpression') {
+          tableKeys('', value);
+        }
+      });
     }
     // The identifier's own flag: `function f()` assigns a local f when one is in scope.
     if (n.type === 'FunctionDeclaration' && n.identifier && n.identifier.type === 'Identifier' && !n.identifier.isLocal) {
       record(n.identifier.name, n.loc.start.line, depth);
+    }
+    if (n.type === 'FunctionDeclaration' && n.identifier && n.identifier.type === 'MemberExpression') {
+      const id = n.identifier;
+      const base = id.indexer === ':' ? memberPath(id.base) : null;
+      const p = id.indexer === '.' ? memberPath(id) : (base ? base + '.' + id.identifier.name : null);
+      if (p) define(p, null);
+    }
+    if (n.type === 'MemberExpression') {
+      const p = memberPath(n);
+      if (p) (memberReads[p] = memberReads[p] || []).push(n.loc.start.line);
     }
     if (n.type === 'Identifier' && n.isLocal === false) free[n.name] = free[n.name] || n.loc.start.line;
     const inner = BLOCKS.indexOf(n.type) >= 0 ? depth + 1 : depth;
@@ -111,7 +160,90 @@ for (const file of process.argv.slice(2)) {
       else if (c && typeof c === 'object' && c.type) walk(c, inner);
     }
   })(ast, 0);
-  out[file] = { free, globals, top };
+
+  // Lua 5.1 limits: 200 active locals and 60 upvalues per function. The Lua 5.3
+  // syntax check does not count upvalues, so resolve every name to the function
+  // that declares it. A for loop holds three hidden locals.
+  const funcs = [];
+  let varId = 0;
+  function newFn(name, line, parent) {
+    const f = { name, line, parent, upvals: new Set(), active: 0, maxLocals: 0 };
+    funcs.push(f);
+    return f;
+  }
+  let fn = newFn('main chunk', 1, null);
+  const scopes = [];
+  function pushScope() { scopes.push({ fn, vars: [] }); }
+  function popScope() { const s = scopes.pop(); s.fn.active -= s.vars.length; }
+  function declare(name) {
+    const s = scopes[scopes.length - 1];
+    s.vars.push({ name, id: ++varId });
+    s.fn.active++;
+    if (s.fn.active > s.fn.maxLocals) s.fn.maxLocals = s.fn.active;
+  }
+  function ref(name) {
+    for (let i = scopes.length - 1; i >= 0; i--) {
+      const vars = scopes[i].vars;
+      for (let j = vars.length - 1; j >= 0; j--) {
+        if (vars[j].name !== name) continue;
+        for (let f = fn; f && f !== scopes[i].fn; f = f.parent) f.upvals.add(vars[j].id);
+        return;
+      }
+    }
+  }
+  function nameOf(id) {
+    if (!id) return 'function';
+    if (id.type === 'Identifier') return id.name;
+    if (id.type === 'MemberExpression') return nameOf(id.base) + id.indexer + id.identifier.name;
+    return 'function';
+  }
+  function each(list) { for (const x of list || []) visit(x); }
+  function block(body) { pushScope(); each(body); popScope(); }
+  function visit(n) {
+    if (!n || typeof n !== 'object') return;
+    switch (n.type) {
+      case 'Identifier': ref(n.name); return;
+      case 'LocalStatement': each(n.init); for (const v of n.variables) declare(v.name); return;
+      case 'FunctionDeclaration': {
+        if (n.identifier && n.isLocal) declare(n.identifier.name);
+        else if (n.identifier) visit(n.identifier);
+        const saved = fn;
+        fn = newFn(nameOf(n.identifier), n.loc.start.line, saved);
+        pushScope();
+        for (const p of n.parameters) if (p.type === 'Identifier') declare(p.name);
+        each(n.body);
+        popScope();
+        fn = saved;
+        return;
+      }
+      case 'MemberExpression': visit(n.base); return;
+      case 'TableKeyString': visit(n.value); return;
+      case 'DoStatement': block(n.body); return;
+      case 'WhileStatement': visit(n.condition); block(n.body); return;
+      case 'RepeatStatement': pushScope(); each(n.body); visit(n.condition); popScope(); return;
+      case 'IfStatement': for (const c of n.clauses) { visit(c.condition); block(c.body); } return;
+      case 'ForNumericStatement':
+        visit(n.start); visit(n.end); visit(n.step);
+        pushScope(); declare(''); declare(''); declare(''); declare(n.variable.name);
+        each(n.body); popScope(); return;
+      case 'ForGenericStatement':
+        each(n.iterators);
+        pushScope(); declare(''); declare(''); declare('');
+        for (const v of n.variables) declare(v.name);
+        each(n.body); popScope(); return;
+      case 'Chunk': block(n.body); return;
+      default:
+        for (const k in n) {
+          if (k === 'loc' || k === 'range') continue;
+          const c = n[k];
+          if (Array.isArray(c)) c.forEach(visit);
+          else if (c && typeof c === 'object' && c.type) visit(c);
+        }
+    }
+  }
+  visit(ast);
+  const limits = funcs.map((f) => ({ name: f.name, line: f.line, upvalues: f.upvals.size, locals: f.maxLocals }));
+  out[file] = { free, globals, top, memberReads, memberDefs, tables, limits };
 }
 process.stdout.write(JSON.stringify(out));
 """
@@ -183,6 +315,29 @@ def is_deliberate(name: str, declared: set[str]) -> bool:
     return name.startswith(ALLOWED_GLOBAL_PREFIXES) and name in declared
 
 
+def name_report(parsed: dict, declared: set[str]) -> dict:
+    """Every global the add-on assigns: where it is set, which files read it, and its class."""
+    names: dict[str, dict] = {}
+    for file, data in parsed.items():
+        rel = os.path.relpath(file, ROOT).replace("\\", "/")
+        for name in data.get("globals", {}):
+            names.setdefault(name, {"defined": [], "used": []})["defined"].append(rel)
+    for file, data in parsed.items():
+        rel = os.path.relpath(file, ROOT).replace("\\", "/")
+        for name in data.get("free", {}):
+            if name in names and rel not in names[name]["defined"]:
+                names[name]["used"].append(rel)
+    for name, entry in names.items():
+        if name in ALLOWED_GLOBALS:
+            entry["class"] = "kept"
+        elif entry["used"]:
+            entry["class"] = "shared"
+        else:
+            entry["class"] = "one-file"
+        entry["fileScope"] = name in declared
+    return dict(sorted(names.items()))
+
+
 def manifest_lua() -> list[Path]:
     files = []
     for line in MANIFEST.read_text(encoding="utf-8").splitlines():
@@ -212,12 +367,15 @@ def main() -> int:
     parser.add_argument("files", nargs="*", type=Path)
     parser.add_argument("--all", action="store_true", help="check every Lua file in the manifest")
     parser.add_argument("--json", action="store_true", help="print machine-readable results")
+    parser.add_argument("--report", action="store_true",
+                        help="list every global the add-on assigns, with the files that use it (JSON)")
     parser.add_argument("--update-baseline", action="store_true",
                         help="record every current finding as known (run with --all after reviewing them)")
     args = parser.parse_args()
     baseline = json.loads(BASELINE.read_text(encoding="utf-8")) if BASELINE.exists() else {}
 
-    files = [p.resolve() for p in args.files] if args.files else (manifest_lua() if args.all else changed_lua())
+    every = args.all or args.report
+    files = [p.resolve() for p in args.files] if args.files else (manifest_lua() if every else changed_lua())
     if not files:
         print("No Lua files to check.")
         return 0
@@ -232,12 +390,22 @@ def main() -> int:
     parsed = json.loads(result.stdout)
     known = known_names() | LUA_BUILTINS | OPTIONAL_GLOBALS | ENGINE_GLOBALS
     declared = set()
+    member_defs: set[str] = set()
+    closed: dict[str, bool] = {}
     for data in parsed.values():
         declared.update(data.get("top", {}))
+        member_defs.update(data.get("memberDefs", {}))
+        for name, is_table in data.get("tables", {}).items():
+            closed[name] = closed.get(name, True) and is_table
     targets = {str(p) for p in files}
+
+    if args.report:
+        print(json.dumps(name_report(parsed, declared), indent=1))
+        return 0
 
     failed = False
     report = {}
+    limit_findings: list[str] = []
     for file, data in parsed.items():
         if file not in targets:
             continue
@@ -248,8 +416,18 @@ def main() -> int:
             continue
         undefined = {n: line for n, line in data["free"].items()
                      if n not in known and not n.startswith(("LIBCOMBAT_", "LIBSETS_"))}
+        # A KelaPadUI.X read is a field read, so a typo is nil without being an undefined name.
+        for path, lines in data["memberReads"].items():
+            head = path.split(".", 1)[0]
+            checked = "." not in path or closed.get(head, False)
+            if checked and path not in member_defs:
+                undefined["KelaPadUI." + path] = lines[0]
         bad_globals = {n: line for n, line in data["globals"].items()
                        if not is_deliberate(n, declared)}
+        for fn in data["limits"]:
+            if fn["upvalues"] > MAX_UPVALUES or fn["locals"] > MAX_LOCALS:
+                limit_findings.append(f"{rel}:{fn['line']} {fn['name']}: {fn['upvalues']} upvalues, "
+                                      f"{fn['locals']} locals (Lua 5.1 allows {MAX_UPVALUES} and {MAX_LOCALS})")
         if args.update_baseline:
             if undefined or bad_globals:
                 baseline[rel] = {"undefined": sorted(undefined), "globals": sorted(bad_globals)}
@@ -267,9 +445,13 @@ def main() -> int:
         print(f"Baseline written: {len(baseline)} files with known findings.")
         return 0
 
+    if limit_findings:
+        failed = True
     if args.json:
-        print(json.dumps(report, indent=1))
+        print(json.dumps({"files": report, "limits": limit_findings}, indent=1))
     else:
+        for finding in limit_findings:
+            print("LIMIT " + finding)
         for rel, data in report.items():
             if "error" in data:
                 print(f"{rel}: PARSE ERROR {data['error']}")
