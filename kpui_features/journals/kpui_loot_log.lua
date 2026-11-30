@@ -362,7 +362,7 @@ local function GetPlayerOptions()
 end
 
 function history:GetFilters()
-	local Filter = KelaGamepadBrowser
+	local Filter = KelaPadUI.GamepadBrowser
 	return
 	{
 		Filter.SearchFilter(self, "search"),
@@ -517,7 +517,7 @@ local function GetStockOptions()
 end
 
 function materials:GetFilters()
-	local Filter = KelaGamepadBrowser
+	local Filter = KelaPadUI.GamepadBrowser
 	return
 	{
 		Filter.SearchFilter(self, "search"),
@@ -555,7 +555,7 @@ local function RegisterRefreshCallback()
 		-- Runs inside Loot Log's own refresh loop: never raise into it.
 		local ok, err = pcall(function()
 			for _, source in ipairs(sources) do
-				KelaGamepadBrowser.Changed(source)
+				KelaPadUI.GamepadBrowser.Changed(source)
 			end
 		end)
 		if not ok and KelaPadUI.log then
@@ -570,7 +570,7 @@ function KelaShowLootLog()
 	end
 	RegisterRefreshCallback()
 	if not browser then
-		browser = KelaGamepadBrowser:New(SCENE_NAME)
+		browser = KelaPadUI.GamepadBrowser:New(SCENE_NAME)
 		browser:SetSources(sources, 1)
 	end
 	SCENE_MANAGER:Push(SCENE_NAME)

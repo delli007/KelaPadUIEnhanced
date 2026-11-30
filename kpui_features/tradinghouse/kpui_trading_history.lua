@@ -325,7 +325,7 @@ function KelaRemoveFromListingTable(listingIndex, stackCount, desiredPrice, time
 		local listingStackCount = tonumber(listingItem["stackCount"]) or listingItem["stackCount"]
 		local listingDesiredPrice = tonumber(listingItem["desiredPrice"]) or listingItem["desiredPrice"]
 		if sellerMatches
-			and KelaCompareLink(itemLink, listingItem["itemLink"])
+			and KelaPadUI.CompareLink(itemLink, listingItem["itemLink"])
 			and listingStackCount == stackCountValue
 			and listingDesiredPrice == desiredPriceValue
 			and listingItem["guildName"] == guildName then
@@ -348,7 +348,7 @@ function KelaRemoveFromListingTable(listingIndex, stackCount, desiredPrice, time
 	end
 
 	if not removed and match then
-		KelaSetValueIfNil(match, "period", removingTime - matchStartTime)
+		KelaPadUI.SetValueIfNil(match, "period", removingTime - matchStartTime)
 		match["result"] = result
 		match["saleTime"] = saleTime
 		removed = true
@@ -380,7 +380,7 @@ function KelaGetItemLinkListingTable(itemLink)
 	end
 
 	for listingTime, listingItem in pairs(listingTable) do
-		if type(listingItem) == "table" and KelaCompareLink(itemLink, listingItem["itemLink"]) then
+		if type(listingItem) == "table" and KelaPadUI.CompareLink(itemLink, listingItem["itemLink"]) then
 			listingItemsTable[listingTime] = listingItem
 		end
 	end
@@ -426,14 +426,14 @@ local function KelaUpdateGuildList()
 		return
 	end
 
-	KelaSetValueIfNil(KPUI_TRADINGHOUSE.listingData, "guildsTable", {})
+	KelaPadUI.SetValueIfNil(KPUI_TRADINGHOUSE.listingData, "guildsTable", {})
 	local guildsTable = KPUI_TRADINGHOUSE.listingData["guildsTable"]
 
 	for i = 1, GetNumGuilds() do
 		local guildId = GetGuildId(i)
 		local guildName = GetGuildName(guildId)
 		if guildName ~= "" then
-			KelaSetValueIfNil(guildsTable, guildName, {})
+			KelaPadUI.SetValueIfNil(guildsTable, guildName, {})
 			if type(guildsTable[guildName]) ~= "table" then
 				guildsTable[guildName] = {}
 			end
@@ -477,8 +477,8 @@ local function AddSaleToGuildStat(sale, statCutoff)
 	local itemLink = sale["itemLink"]
 	if eventTimeStamp and eventTimeStamp > statCutoff and guildName and guildName ~= "" and itemLink then
 		local category = KelaGetItemTradeCategory(itemLink)
-		KelaSetValueIfNil(KELA_ATT_GUILD_STAT, category, {})
-		KelaSetValueIfNil(KELA_ATT_GUILD_STAT[category], guildName, { ["price"] = 0, ["quantity"] = 0 })
+		KelaPadUI.SetValueIfNil(KELA_ATT_GUILD_STAT, category, {})
+		KelaPadUI.SetValueIfNil(KELA_ATT_GUILD_STAT[category], guildName, { ["price"] = 0, ["quantity"] = 0 })
 		local guildStat = KELA_ATT_GUILD_STAT[category][guildName]
 		guildStat["price"] = (tonumber(guildStat["price"]) or 0) + (tonumber(sale["price"]) or 0)
 		guildStat["quantity"] = (tonumber(guildStat["quantity"]) or 0) + (tonumber(sale["quantity"]) or 0)
@@ -581,9 +581,9 @@ function KelaInitializeTradingHistory()
 	KPUI_TRADINGHOUSE.buyingData = kpuiSavedVariables.buyingData
 	KPUI_TRADINGHOUSE.listingData = kpuiSavedVariables.listingData
 
-	KelaSetValueIfNil(KPUI_TRADINGHOUSE.buyingData, "buyingTable", {})
-	KelaSetValueIfNil(KPUI_TRADINGHOUSE.listingData, "listingTable", {})
-	KelaSetValueIfNil(KPUI_TRADINGHOUSE.listingData, "guildsTable", {})
+	KelaPadUI.SetValueIfNil(KPUI_TRADINGHOUSE.buyingData, "buyingTable", {})
+	KelaPadUI.SetValueIfNil(KPUI_TRADINGHOUSE.listingData, "listingTable", {})
+	KelaPadUI.SetValueIfNil(KPUI_TRADINGHOUSE.listingData, "guildsTable", {})
 
 	KelaMigrateListingResults()
 	KelaCleanupBuyingHistory()

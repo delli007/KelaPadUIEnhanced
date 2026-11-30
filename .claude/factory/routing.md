@@ -14,7 +14,7 @@ These areas shipped real bugs before; the reviewers look harder at them.
 
 | Tag | Covers |
 | --- | --- |
-| `dialog` | Anything opening or registering a gamepad dialog (`KelaRegisterGamepadDialog`, queueing) |
+| `dialog` | Anything opening or registering a gamepad dialog (`KelaPadUI.RegisterGamepadDialog`, queueing) |
 | `hook` | `SecurePostHook`, `ZO_PreHook`, keybind or scene callbacks |
 | `savedvars` | Anything written to `kpuiSavedVariables` or the settings tables |
 | `libcombat` | LibCombat callbacks, the fight object, the Fight Stats tally |

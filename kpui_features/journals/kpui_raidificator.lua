@@ -323,7 +323,7 @@ local function GetRangeOptions()
 end
 
 function history:GetFilters()
-	local Filter = KelaGamepadBrowser
+	local Filter = KelaPadUI.GamepadBrowser
 	local filters =
 	{
 		Filter.SearchFilter(self, "search"),
@@ -656,7 +656,7 @@ local function GetMissingOptions()
 end
 
 function achievements:GetFilters()
-	local Filter = KelaGamepadBrowser
+	local Filter = KelaPadUI.GamepadBrowser
 	return
 	{
 		Filter.SearchFilter(self, "search"),
@@ -692,7 +692,7 @@ local function HookNewClear()
 	end
 	hooked = true
 	ZO_PostHook(Raidificator, "NewClearAdded", function()
-		KelaGamepadBrowser.Changed(history)
+		KelaPadUI.GamepadBrowser.Changed(history)
 	end)
 end
 
@@ -702,7 +702,7 @@ function KelaShowRaidificator()
 	end
 	HookNewClear()
 	if not browser then
-		browser = KelaGamepadBrowser:New(SCENE_NAME)
+		browser = KelaPadUI.GamepadBrowser:New(SCENE_NAME)
 		browser:SetSources(sources, 1)
 	end
 	SCENE_MANAGER:Push(SCENE_NAME)
@@ -717,7 +717,7 @@ function KelaSetupRaidificator()
 	end
 	setupDone = true
 	local function OnAchievementChanged()
-		KelaGamepadBrowser.Changed(achievements)
+		KelaPadUI.GamepadBrowser.Changed(achievements)
 	end
 	EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE .. "Awarded", EVENT_ACHIEVEMENT_AWARDED, OnAchievementChanged)
 	EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE .. "Updated", EVENT_ACHIEVEMENT_UPDATED, OnAchievementChanged)

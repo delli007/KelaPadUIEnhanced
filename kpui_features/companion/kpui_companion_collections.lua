@@ -366,8 +366,8 @@ local function AddCompanionTooltipSections(tooltip, companionId, isActive)
             section:AddLine(zo_strformat(
                 GetString(KELA_COMPANION_TOOLTIP_LEVEL_XP),
                 display.level,
-                KelaLocalizedFormatNumber(display.xp),
-                KelaLocalizedFormatNumber(display.xpTotal)
+                KelaPadUI.LocalizedFormatNumber(display.xp),
+                KelaPadUI.LocalizedFormatNumber(display.xpTotal)
             ))
         else
             section:AddLine(zo_strformat(GetString(KELA_COMPANION_TOOLTIP_LEVEL), display.level))
@@ -384,8 +384,8 @@ local function AddCompanionTooltipSections(tooltip, companionId, isActive)
             local rapportDetailsLine = zo_strformat(
                 GetString(KELA_COMPANION_TOOLTIP_RAPPORT),
                 rapportLevel,
-                KelaLocalizedFormatNumber(rapportValue),
-                KelaLocalizedFormatNumber(maxRapport),
+                KelaPadUI.LocalizedFormatNumber(rapportValue),
+                KelaPadUI.LocalizedFormatNumber(maxRapport),
                 percent,
                 rapportTier
             )

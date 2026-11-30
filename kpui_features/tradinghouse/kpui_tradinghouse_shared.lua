@@ -98,13 +98,13 @@ end
 local function GetBuyInfo(tblBuyingItems, itemUID, itemLink)
 	local strBuyInfo = ""
 	local guildName = tblBuyingItems[itemUID]["guildName"]
-	local buyingTime = colors.COLOR_WHITE:Colorize(KelaTimeStampToDateTimeString(tblBuyingItems[itemUID]["buyingTimeStamp"]))
+	local buyingTime = colors.COLOR_WHITE:Colorize(KelaPadUI.TimeStampToDateTimeString(tblBuyingItems[itemUID]["buyingTimeStamp"]))
 	local buyPrice = tblBuyingItems[itemUID]["buyPrice"]
 	local buyPricePerUnit = tblBuyingItems[itemUID]["buyPricePerUnit"]
-	local buyStackCount = KelaLocalizedFormatNumber(buyPrice/buyPricePerUnit)
+	local buyStackCount = KelaPadUI.LocalizedFormatNumber(buyPrice/buyPricePerUnit)
 	local iconCoin = zo_iconFormat(GetCurrencyGamepadIcon(CURT_MONEY), 20, 20)
-	strBuyInfo = "* "..GetString(KELA_TRADING_BOUGHT)..buyingTime..GetString(KELA_TRADING_BOUGHT_FOR)..colors.COLOR_WHITE:Colorize(KelaLocalizedFormatNumber(buyPrice)..iconCoin)
-		strBuyInfo = strBuyInfo.." ("..buyStackCount.."*"..KelaLocalizedFormatNumber(buyPricePerUnit)..")"
+	strBuyInfo = "* "..GetString(KELA_TRADING_BOUGHT)..buyingTime..GetString(KELA_TRADING_BOUGHT_FOR)..colors.COLOR_WHITE:Colorize(KelaPadUI.LocalizedFormatNumber(buyPrice)..iconCoin)
+		strBuyInfo = strBuyInfo.." ("..buyStackCount.."*"..KelaPadUI.LocalizedFormatNumber(buyPricePerUnit)..")"
 	if guildName ~= "" then
 		local guildColor = colors.COLOR_WHITE
 		if ArkadiusTradeTools ~= nil then

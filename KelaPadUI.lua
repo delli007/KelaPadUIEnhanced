@@ -22,7 +22,7 @@ local function KelaLegacyAddonLoaded()
 end
 
 local function KelaShowLegacyConflictDialog()
-	KelaRegisterGamepadDialog("KELA_LEGACY_ADDON_CONFLICT",
+	KelaPadUI.RegisterGamepadDialog("KELA_LEGACY_ADDON_CONFLICT",
 	{
 		gamepadInfo =
 		{

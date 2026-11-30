@@ -274,7 +274,7 @@ local function CreateSource(key, GetName)
 				label = GetString(isHidden and KELA_COLLECTIBLES_UNHIDE or KELA_COLLECTIBLES_HIDE),
 				action = function()
 					hideTable[record.id] = (not isHidden) and true or nil
-					KelaGamepadBrowser.Changed(self)
+					KelaPadUI.GamepadBrowser.Changed(self)
 				end,
 			}
 		end
@@ -282,7 +282,7 @@ local function CreateSource(key, GetName)
 	end
 
 	function source:GetFilters()
-		local Filter = KelaGamepadBrowser
+		local Filter = KelaPadUI.GamepadBrowser
 		return
 		{
 			Filter.SearchFilter(self, "search"),
@@ -361,7 +361,7 @@ function KelaShowCollectiblesTracker()
 		return
 	end
 	if not browser then
-		browser = KelaGamepadBrowser:New(SCENE_NAME)
+		browser = KelaPadUI.GamepadBrowser:New(SCENE_NAME)
 		browser:SetSources(sources, 1)
 	end
 	SCENE_MANAGER:Push(SCENE_NAME)
@@ -377,7 +377,7 @@ function KelaSetupCollectiblesTracker()
 	setupDone = true
 	EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_COLLECTIBLES_UNLOCK_STATE_CHANGED, function()
 		for _, source in ipairs(sources) do
-			KelaGamepadBrowser.Changed(source)
+			KelaPadUI.GamepadBrowser.Changed(source)
 		end
 	end)
 end

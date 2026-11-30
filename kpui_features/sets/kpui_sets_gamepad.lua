@@ -855,11 +855,11 @@ function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelecti
                 dropdown:RegisterCallback("OnHideDropdown", function(dialog)
 					if not self.dialogSetItemsDoOne then
 						local dropdownData = dropdown.dropdownData
-						KelaRemoveValueByKey(self.itemsIDToChat, dropdown.basicType)
+						KelaPadUI.RemoveValueByKey(self.itemsIDToChat, dropdown.basicType)
 						for i, k in pairs(dropdownData.selectedItems) do
 							if (k["equipType"] and k["setItemId"]) then
-								KelaSetValueIfNil(self.itemsIDToChat, dropdown.basicType, {})
-								KelaSetValueIfNil(self.itemsIDToChat[dropdown.basicType], k["equipType"], {})
+								KelaPadUI.SetValueIfNil(self.itemsIDToChat, dropdown.basicType, {})
+								KelaPadUI.SetValueIfNil(self.itemsIDToChat[dropdown.basicType], k["equipType"], {})
 								self.itemsIDToChat[dropdown.basicType][k["equipType"]] = k["setItemId"]
 							end
 						end
@@ -870,7 +870,7 @@ function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelecti
 						end
 						self.dialogSetItemsDoOne = true
 					end
-					KelaRefreshGamepadDialogKeybinds("KELA_SETS_LIST_DIALOG")
+					KelaPadUI.RefreshGamepadDialogKeybinds("KELA_SETS_LIST_DIALOG")
 					hideAllTooltip ()
 				end)		
                 dropdown:LoadData(dropdownData)
@@ -992,7 +992,7 @@ function Kela_Sets_List:InitializeSetDialog()
         end,
     }
 
-    KelaRegisterGamepadDialog("KELA_SETS_LIST_DIALOG",
+    KelaPadUI.RegisterGamepadDialog("KELA_SETS_LIST_DIALOG",
     {
         gamepadInfo =
         {

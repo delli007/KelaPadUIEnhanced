@@ -347,7 +347,7 @@ def check_dialog_hooks():
             if (re.search(r"\bZO_Dialogs_RegisterCustomDialog\s*\(", line)
                     and path.relative_to(ROOT).as_posix() != "kpui_core/kpui_dialogs.lua"):
                 errors.append(
-                    "DIALOG POOL: {}:{}: register add-on dialogs with KelaRegisterGamepadDialog "
+                    "DIALOG POOL: {}:{}: register add-on dialogs with KelaPadUI.RegisterGamepadDialog "
                     "so their buttons stay out of the core dialog keybind pool "
                     "(see docs/DEVELOPMENT_NOTES.md)".format(path.relative_to(ROOT), line_number)
                 )

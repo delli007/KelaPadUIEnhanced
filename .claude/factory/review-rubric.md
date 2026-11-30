@@ -29,7 +29,7 @@ caused bugs before) or `nit` (style, naming, a comment). Unsure means `nit`.
 
 - Every variable `local`; globals only with Kela/KPUI_/KELA_ and only when another file needs them.
 - User text and game names are plain text, never Lua patterns (`zo_plainstrfind`).
-- No hooks on dialogs or keybind dispatchers; dialogs through `KelaRegisterGamepadDialog`.
+- No hooks on dialogs or keybind dispatchers; dialogs through `KelaPadUI.RegisterGamepadDialog`.
 - UI in Lua, no new XML; sizes from content, not magic offsets.
 - User-facing text through `KELA_*` ids in `en.lua`, read with `GetString(KELA_FOO)`.
 - No TODO/FIXME/HACK/XXX markers; no `SI_*` assignments.

@@ -811,7 +811,7 @@ function KelaSetupTradingHouse()
 							end
 						end				
 						if stackCount > 1 then
-							local numPrice = KelaRoundNumber(price / stackCount, 2)	 -- Round to 2 decimal places
+							local numPrice = KelaPadUI.RoundNumber(price / stackCount, 2)	 -- Round to 2 decimal places
 							local strPrice = ZO_CurrencyControl_FormatCurrencyAndAppendIcon(numPrice, true, CURT_MONEY, true)
 							if not ctlListingPriceLabel then ctlListingPriceLabel = CreateControlFromVirtual("$(parent)KPUI_ListingPrice", controlContainer, "KPUI_LabelValue") end				
 							ctlListingPriceLabel:ClearAnchors()

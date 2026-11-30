@@ -1099,7 +1099,7 @@ function KelaPadUI.InitializeSettings()
 	
 	kpuiSVSettingsDefault 	= kpuiSavedVariables["Default"][GetDisplayName()]["$AccountWide"]
 	kpuiSVSettingsSaved 	= kpuiSavedVariables["settingsAccountWide"]
-	kpuiSVSettingsCurrent 	= KelaGetTableCopy(kpuiSavedVariables["settingsAccountWide"])
+	kpuiSVSettingsCurrent 	= KelaPadUI.GetTableCopy(kpuiSavedVariables["settingsAccountWide"])
 
 	if not kpuiSavedVariables.settingsLegacyPurge then
 		PurgeLegacySettingIds(kpuiSVSettingsDefault)
@@ -1117,9 +1117,9 @@ end
 -- settings helper functions
 local function IsSettingsDirty (need)
 	if need == KELA_SETTINGS_DIRTY_DEFAULT then
-		return not KelaDeepCompare(kpuiSVSettingsDefault, kpuiSVSettingsSaved, true)
+		return not KelaPadUI.DeepCompare(kpuiSVSettingsDefault, kpuiSVSettingsSaved, true)
 	elseif need == KELA_SETTINGS_DIRTY then 
-		return not KelaDeepCompare(kpuiSVSettingsCurrent, kpuiSVSettingsSaved, true)			
+		return not KelaPadUI.DeepCompare(kpuiSVSettingsCurrent, kpuiSVSettingsSaved, true)			
 	end
 end
 local function SaveSettings (whatDo)
@@ -1128,7 +1128,7 @@ local function SaveSettings (whatDo)
 	-- prompt. The stored ZO_SavedVars defaults can predate a changed default.
 	if whatDo == KELA_LOAD_DEFAULT then
 		for system, defaults in pairs(KELA_SETTINGS_DEFAULTS) do
-			kpuiSVSettingsCurrent[system] = KelaGetTableCopy(defaults)
+			kpuiSVSettingsCurrent[system] = KelaPadUI.GetTableCopy(defaults)
 		end
 		return
 	end
@@ -1140,7 +1140,7 @@ local function SaveSettings (whatDo)
 			kpuiSavedVariables["settingsAccountWide"] = kpuiSVSettingsSaved
 		end
 		kpuiSVSettingsSaved = kpuiSavedVariables["settingsAccountWide"]
-		kpuiSVSettingsCurrent = KelaGetTableCopy(kpuiSavedVariables["settingsAccountWide"])
+		kpuiSVSettingsCurrent = KelaPadUI.GetTableCopy(kpuiSavedVariables["settingsAccountWide"])
 	end
 end
 
@@ -1918,7 +1918,7 @@ function Kela_GamepadOptions:InitializeSaveReloadDialog()
 	-- close lists when leaving the dialog unexpectedly
     local noChoiceCallback = function(dialog)
 	end	
-    KelaRegisterGamepadDialog("KELA_OPTIONS_RESET_TO_SAVED",
+    KelaPadUI.RegisterGamepadDialog("KELA_OPTIONS_RESET_TO_SAVED",
     {
         gamepadInfo =
         {
@@ -1952,7 +1952,7 @@ function Kela_GamepadOptions:InitializeSaveReloadDialog()
         noChoiceCallback = noChoiceCallback,
     })
 
-    KelaRegisterGamepadDialog("KELA_OPTIONS_RESET_TO_DEFAULTS",
+    KelaPadUI.RegisterGamepadDialog("KELA_OPTIONS_RESET_TO_DEFAULTS",
     {
 		mustChoose = true,
 		gamepadInfo =
@@ -1984,7 +1984,7 @@ function Kela_GamepadOptions:InitializeSaveReloadDialog()
 		},
     })
 
-    KelaRegisterGamepadDialog("KELA_OPTIONS_RELOAD_REQUIRED",
+    KelaPadUI.RegisterGamepadDialog("KELA_OPTIONS_RELOAD_REQUIRED",
     {
         gamepadInfo =
         {

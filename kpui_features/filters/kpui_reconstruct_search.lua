@@ -78,7 +78,7 @@ local function RegisterSearchDialog()
         })
     end
 
-    KelaRegisterGamepadDialog(DIALOG_NAME,
+    KelaPadUI.RegisterGamepadDialog(DIALOG_NAME,
     {
         gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
         setup = function(dialog)
@@ -158,7 +158,7 @@ local function RegisterSearchDialog()
         title = { text = KELA_RECONSTRUCT_SEARCH_TITLE },
         parametricList = {},
         blockDialogReleaseOnPress = true,
-        buttons = KelaParametricSelectBackButtons(DIALOG_NAME),
+        buttons = KelaPadUI.ParametricSelectBackButtons(DIALOG_NAME),
     })
 end
 

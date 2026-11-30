@@ -118,12 +118,12 @@ function KelaGetPriceSummary(itemLink)
 				-- Average first, then how many listings or sales it rests on, then the range.
 				local details = {}
 				if stats.count and stats.countLabel then
-					details[#details + 1] = KelaLocalizedFormatNumber(stats.count, 0) .. " " .. GetString(stats.countLabel)
+					details[#details + 1] = KelaPadUI.LocalizedFormatNumber(stats.count, 0) .. " " .. GetString(stats.countLabel)
 				end
 				if stats.min and stats.max then
-					details[#details + 1] = KelaLocalizedFormatNumber(stats.min, 0) .. " - " .. KelaLocalizedFormatNumber(stats.max, 0)
+					details[#details + 1] = KelaPadUI.LocalizedFormatNumber(stats.min, 0) .. " - " .. KelaPadUI.LocalizedFormatNumber(stats.max, 0)
 				end
-				local line = name .. "  " .. colors.COLOR_WHITE:Colorize(KelaLocalizedFormatNumber(stats.headline, 0))
+				local line = name .. "  " .. colors.COLOR_WHITE:Colorize(KelaPadUI.LocalizedFormatNumber(stats.headline, 0))
 				if #details > 0 then
 					line = line .. "   " .. colors.COLOR_LIGHT_GREY:Colorize(table.concat(details, "  |  "))
 				end
@@ -157,7 +157,7 @@ function KelaGetATTPriceStats(itemLink)
 	}
 
 	for link, sales in pairs(itemSales) do
-		if KelaCompareLink(link, itemLink) then
+		if KelaPadUI.CompareLink(link, itemLink) then
 			-- Found the item, get stats
 			-- Loop through the recordes sales
 			for _, sale in pairs(sales) do
@@ -227,7 +227,7 @@ function KelaGetATTPriceInfo(itemLink)
 	
     for link, sales in pairs(itemSales) do
 
-        if KelaCompareLink(link, itemLink) then
+        if KelaPadUI.CompareLink(link, itemLink) then
             minPrice = math.huge
             maxPrice = 0
             local price
@@ -264,12 +264,12 @@ function KelaGetATTPriceInfo(itemLink)
 			end	
 			
 			for _, sale in pairs(sales) do
-				KelaSetValueIfNil(guildsInfo, sale.guildName, 0)
+				KelaPadUI.SetValueIfNil(guildsInfo, sale.guildName, 0)
 				guildsInfo[sale.guildName] = guildsInfo[sale.guildName] + sale.quantity --1
 			end	
 			for _, sale in pairs(sales) do
 				local salePrice = sale.price --/sale.quantity
-				KelaSetValueIfNil(guildsPrice, sale.guildName, 0)
+				KelaPadUI.SetValueIfNil(guildsPrice, sale.guildName, 0)
 				guildsPrice[sale.guildName] = guildsPrice[sale.guildName] + salePrice
 			end	
 
@@ -305,7 +305,7 @@ function KelaGetATTPriceInfo(itemLink)
             suggestedPrice = 0
         end
 
-        if KelaCompareLink(link, itemLink) then
+        if KelaPadUI.CompareLink(link, itemLink) then
             if (quantity > 0) then
                 if (itemType == ITEMTYPE_MASTER_WRIT) then
                     vouchers = ArkadiusTradeToolsSales:GetVoucherCount(itemLink)
@@ -392,7 +392,7 @@ function KelaUpdateATTGraph(itemLink, graphControl, priceInfoATTSuggestedPrice, 
         averagePrice = 0
         quantity = 0
 
-        if KelaCompareLink(link, itemLink) then
+        if KelaPadUI.CompareLink(link, itemLink) then
             local minPrice = math.huge
             local maxPrice = 0
             local price
@@ -426,7 +426,7 @@ function KelaUpdateATTGraph(itemLink, graphControl, priceInfoATTSuggestedPrice, 
         for _, sale in pairs(sales) do
             averagePrice = averagePrice + sale.price
             quantity = quantity + sale.quantity
-            if KelaCompareLink(link, itemLink) then
+            if KelaPadUI.CompareLink(link, itemLink) then
                 if (not guildColors[sale.guildName]) then
                     guildColors[sale.guildName] = ArkadiusTradeTools:GetGuildColor(sale.guildName)
                 end

@@ -91,7 +91,7 @@ function KelaShowFightStats()
 		return
 	end
 	if not screen then
-		screen = KelaGamepadSheetScreen:New(SCENE_NAME, source)
+		screen = KelaPadUI.GamepadSheetScreen:New(SCENE_NAME, source)
 	end
 	SCENE_MANAGER:Push(SCENE_NAME)
 end

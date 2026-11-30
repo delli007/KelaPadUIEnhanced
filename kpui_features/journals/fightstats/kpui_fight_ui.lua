@@ -21,7 +21,7 @@ local function FormatDuration(seconds)
 end
 
 local function FormatNumber(value)
-	return KelaLocalizedFormatNumber(zo_round(value or 0), 0)
+	return KelaPadUI.LocalizedFormatNumber(zo_round(value or 0), 0)
 end
 
 local function FormatPercent(fraction)
@@ -1175,7 +1175,7 @@ local function PickFilter(screen, title, options, currentKey, apply)
 		labels[index] = option.label
 	end
 	local selected = FindOption(options, currentKey)
-	KelaShowChoiceDialog(title, labels, selected, function(index)
+	KelaPadUI.ShowChoiceDialog(title, labels, selected, function(index)
 		apply(options[index].key)
 		screen:Rerender()
 	end)

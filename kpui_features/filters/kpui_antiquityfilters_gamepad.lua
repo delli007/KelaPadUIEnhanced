@@ -174,7 +174,7 @@ end
 
 local function RegisterDialog()
     local dialogControl = ZO_GenericGamepadDialog_GetControl(GAMEPAD_DIALOGS.PARAMETRIC)
-    KelaRegisterGamepadDialog(DIALOG_NAME,
+    KelaPadUI.RegisterGamepadDialog(DIALOG_NAME,
     {
         gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
         title = { text = KELA_ANTIQUITY_FILTER_TITLE },
@@ -268,7 +268,7 @@ local function RegisterDialog()
             dialog:setupFunc()
         end,
         parametricList = {}, blockDialogReleaseOnPress = true,
-        buttons = KelaParametricSelectBackButtons(DIALOG_NAME),
+        buttons = KelaPadUI.ParametricSelectBackButtons(DIALOG_NAME),
     })
 end
 

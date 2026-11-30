@@ -817,7 +817,7 @@ end
 -- takes its font and colour from KelaPadUI.Const.TextStyles.
 local function CreateLabel(parent, name, style)
 	local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
-	KelaApplyTextStyle(label, style)
+	KelaPadUI.ApplyTextStyle(label, style)
 	label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
 	label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
 	label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
@@ -1530,7 +1530,7 @@ end
 local function AddHeaderRow(list, text)
 	local entry = ZO_GamepadEntryData:New(text, nil)
 	entry.canSelect = false
-	KelaApplyEntryTextStyle(entry, STYLES.ListHeader)
+	KelaPadUI.ApplyEntryTextStyle(entry, STYLES.ListHeader)
 	list:AddEntry("ZO_GamepadFullWidthLabelEntryTemplate", entry)
 end
 

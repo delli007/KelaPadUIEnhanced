@@ -140,7 +140,7 @@ local function RegisterDialog(screen)
             end
         end, 0)
     end
-    KelaRegisterGamepadDialog(DIALOG_NAME,
+    KelaPadUI.RegisterGamepadDialog(DIALOG_NAME,
     {
         gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
         title = { text = KELA_ACHIEVEMENT_FILTER_TITLE },
@@ -220,7 +220,7 @@ local function RegisterDialog(screen)
         end,
         parametricList = {},
         blockDialogReleaseOnPress = true,
-        buttons = KelaParametricSelectBackButtons(DIALOG_NAME),
+        buttons = KelaPadUI.ParametricSelectBackButtons(DIALOG_NAME),
     })
 end
 

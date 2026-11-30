@@ -468,7 +468,7 @@ local function RegisterBankingDialog()
             local itemLink = dialog.data.itemLink
             ZO_Dialogs_ReleaseDialogOnButtonPress(BANKING_DIALOG)
             -- Queued by the core until this dialog has closed.
-            KelaShowConfirmDialog(zo_strformat(GetString(KELA_PA_BANKING_DELETE_TEXT), GetItemTitle(itemLink)), function()
+            KelaPadUI.ShowConfirmDialog(zo_strformat(GetString(KELA_PA_BANKING_DELETE_TEXT), GetItemTitle(itemLink)), function()
                 DeleteBankingRule(itemLink)
             end)
         end,
@@ -476,7 +476,7 @@ local function RegisterBankingDialog()
             return dialog.data and dialog.data.existing == true
         end)
 
-    KelaRegisterGamepadDialog(BANKING_DIALOG,
+    KelaPadUI.RegisterGamepadDialog(BANKING_DIALOG,
     {
         -- The inventory actions list is still closing when the action runs.
         canQueue = true,
@@ -492,7 +492,7 @@ local function RegisterBankingDialog()
         end,
         parametricList = { bagEntry, comparisonEntry, amountEntry, saveEntry, deleteEntry },
         blockDialogReleaseOnPress = true,
-        buttons = KelaParametricSelectBackButtons(BANKING_DIALOG),
+        buttons = KelaPadUI.ParametricSelectBackButtons(BANKING_DIALOG),
     })
 end
 

@@ -468,7 +468,7 @@ function KelaShowCharacterKnowledge()
 		return
 	end
 	if not browser then
-		browser = KelaGamepadBrowser:New(SCENE_NAME)
+		browser = KelaPadUI.GamepadBrowser:New(SCENE_NAME)
 		browser:SetSources({ source }, 1)
 	end
 	SCENE_MANAGER:Push(SCENE_NAME)

@@ -130,14 +130,14 @@ each one exists because the shortcut it forbids shipped a defect.
 - Static data belongs in `kpui_data/`, not in feature modules. Generated data
   (antiquity leads, rewritten by `_tools/generate_antiquity_lead_data.py`) lives
   there too.
-- Shared helpers worth knowing before writing new ones: `KelaCompareLink` (item
-  identity, ignoring link style), `KelaLocalizedFormatNumber`,
-  `KelaApplyTextStyle` / `KelaApplyEntryTextStyle`, `KelaRegisterGamepadDialog`
-  and `KelaParametricSelectBackButtons` (`kpui_core/kpui_dialogs.lua`),
-  `KelaSheet` / `KelaGamepadSheetScreen` (`kpui_core/kpui_gamepad_sheet.lua`: a
+- Shared helpers worth knowing before writing new ones: `KelaPadUI.CompareLink` (item
+  identity, ignoring link style), `KelaPadUI.LocalizedFormatNumber`,
+  `KelaPadUI.ApplyTextStyle` / `KelaPadUI.ApplyEntryTextStyle`, `KelaPadUI.RegisterGamepadDialog`
+  and `KelaPadUI.ParametricSelectBackButtons` (`kpui_core/kpui_dialogs.lua`),
+  `KelaPadUI.Sheet` / `KelaPadUI.GamepadSheetScreen` (`kpui_core/kpui_gamepad_sheet.lua`: a
   list on the left and a scrolling character-sheet panel on the right, drawn in
   Lua with pooled controls; Fight Stats uses it),
-  `KelaGamepadBrowser` (`kpui_core/kpui_gamepad_browser.lua`: filters on the
+  `KelaPadUI.GamepadBrowser` (`kpui_core/kpui_gamepad_browser.lua`: filters on the
   left and a sortable core gamepad table on the right for any data source,
   with `SearchFilter` / `ChoiceFilter` / `ToggleFilter` builders; the Loot Log,
   Collectibles Tracker, Raidificator, and Character Knowledge screens use it),
@@ -207,7 +207,7 @@ each one exists because the shortcut it forbids shipped a defect.
   insecure; dialog buttons that fall through to the strip then fail on private
   calls (duel and ready-check accepts raised `CancelTaskbarWindowFlash`). Add a
   keybind button group on the owning scene. The audit fails on these hooks too.
-- Register add-on dialogs with `KelaRegisterGamepadDialog`
+- Register add-on dialogs with `KelaPadUI.RegisterGamepadDialog`
   (`kpui_core/kpui_dialogs.lua`), never `ZO_Dialogs_RegisterCustomDialog`. Core
   `buttons` on an add-on dialog grow the shared dialog keybind pool from add-on
   code when it is the first dialog after a reload, with the same result as a
