@@ -149,7 +149,7 @@ each one exists because the shortcut it forbids shipped a defect.
   left and a sortable core gamepad table on the right for any data source,
   with `SearchFilter` / `ChoiceFilter` / `ToggleFilter` builders; the Loot Log,
   Collectibles Tracker, Raidificator, and Character Knowledge screens use it),
-  `KelaGetDailyResetBoundary` and `KelaGetPledgeDungeon` (dashboard), and the
+  `KelaPadUI.GetDailyResetBoundary` and `KelaPadUI.GetPledgeDungeon` (dashboard), and the
   trading-house helpers exported on `KelaPadUI.TradingHouse` in
   `kpui_tradinghouse_shared.lua`.
 - Prefer registering hooks and scene callbacks in `KelaPadUI.Setup*()` functions;
