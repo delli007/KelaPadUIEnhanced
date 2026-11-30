@@ -1,7 +1,11 @@
 -- KelaPadUI trading-house and crafting-station hooks.
 
 local KPUI_TRADINGHOUSE = KPUI_TRADINGHOUSE
+local TRADING_CONTROLS = KPUI_TRADINGHOUSE.TRADING_CONTROLS
 local colors = KPUI_TRADINGHOUSE.colors
+-- Controls created on first use in this file, and the selector helpers.
+local ctlAlchemyTooltip, ctlEnchantingTooltip, ctlListingPriceLabel, ctlListingClearProfitAmountLabel
+local KPUI_SelectorContainer, KelaDeactivateSelector, KelaUpdateTradingHouseTooltip
 local KelaCreateColorizedResumePrice = KPUI_TRADINGHOUSE.KelaCreateColorizedResumePrice
 local HideAlchemyTooltipControls = KPUI_TRADINGHOUSE.HideAlchemyTooltipControls
 local HideEnchantingTooltipControls = KPUI_TRADINGHOUSE.HideEnchantingTooltipControls
@@ -188,10 +192,10 @@ function KelaSetupCraftingStation()
 			if not hookProvisionerTooltipAlready then
 				control.resultTooltip.tip.styleNamespace = ZO_TOOLTIP_STYLES
 				control.resultTooltip.tip:SetStyles(control.resultTooltip.tip:GetStyle("tooltip"))
-				if not ctlProvisionerTooltip then ctlProvisionerTooltip = CreateControlFromVirtual("$(parent)TradingTip", control.resultTooltip, "KPUI_CraftingTooltip") end
-				ctlProvisionerTooltip:ClearAnchors()
-				ctlProvisionerTooltip:SetAnchor(BOTTOMLEFT, control.resultTooltip, BOTTOMRIGHT, 26)
-				ctlProvisionerTooltip:SetHidden(true)
+				if not TRADING_CONTROLS.ctlProvisionerTooltip then TRADING_CONTROLS.ctlProvisionerTooltip = CreateControlFromVirtual("$(parent)TradingTip", control.resultTooltip, "KPUI_CraftingTooltip") end
+				TRADING_CONTROLS.ctlProvisionerTooltip:ClearAnchors()
+				TRADING_CONTROLS.ctlProvisionerTooltip:SetAnchor(BOTTOMLEFT, control.resultTooltip, BOTTOMRIGHT, 26)
+				TRADING_CONTROLS.ctlProvisionerTooltip:SetHidden(true)
 
 				-- Recipe mode is also embedded in the alchemy station through the creation scene.
 				-- The root scene is not shown there, so clean up on the creation scene instead.
@@ -229,9 +233,9 @@ function KelaSetupCraftingStation()
 			end
 			local recipeListIndex, recipeIndex = selectedData.recipeListIndex, selectedData.recipeIndex
 			-- trading tooltip
-			if ctlProvisionerTooltip then
-				KelaLayoutProvisionerTradingTooltip(ctlProvisionerTooltip, recipeListIndex, recipeIndex, selectedData)
-				ctlProvisionerTooltip:SetHidden(false)
+			if TRADING_CONTROLS.ctlProvisionerTooltip then
+				KelaLayoutProvisionerTradingTooltip(TRADING_CONTROLS.ctlProvisionerTooltip, recipeListIndex, recipeIndex, selectedData)
+				TRADING_CONTROLS.ctlProvisionerTooltip:SetHidden(false)
 			end
 		end)
 
@@ -241,10 +245,10 @@ function KelaSetupCraftingStation()
 			if not hookCreationTooltipAlready then
 				control.resultTooltip.tip.styleNamespace = ZO_TOOLTIP_STYLES
 				control.resultTooltip.tip:SetStyles(control.resultTooltip.tip:GetStyle("tooltip"))
-				if not ctlCreationTooltip then ctlCreationTooltip = CreateControlFromVirtual("$(parent)TradingTip", control.resultTooltip, "KPUI_CraftingTooltip") end
-				ctlCreationTooltip:ClearAnchors()
-				ctlCreationTooltip:SetAnchor(LEFT, control.resultTooltip, RIGHT, 26)				
-				ctlCreationTooltip:SetHidden(true)
+				if not TRADING_CONTROLS.ctlCreationTooltip then TRADING_CONTROLS.ctlCreationTooltip = CreateControlFromVirtual("$(parent)TradingTip", control.resultTooltip, "KPUI_CraftingTooltip") end
+				TRADING_CONTROLS.ctlCreationTooltip:ClearAnchors()
+				TRADING_CONTROLS.ctlCreationTooltip:SetAnchor(LEFT, control.resultTooltip, RIGHT, 26)				
+				TRADING_CONTROLS.ctlCreationTooltip:SetHidden(true)
 				GAMEPAD_SMITHING_CREATION_SCENE:RegisterCallback("StateChange", function(oldState, newState)
 					if newState == SCENE_HIDDEN then
 						ResetCreationTradingTooltip()
@@ -255,7 +259,7 @@ function KelaSetupCraftingStation()
 			if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then
 				control.resultTooltip:ClearAnchors()
 				control.resultTooltip:SetAnchor(CENTER, GuiRoot, CENTER, 0, 0)				
-				ctlCreationTooltip:SetHidden(false)
+				TRADING_CONTROLS.ctlCreationTooltip:SetHidden(false)
 			else
 				control.resultTooltip:ClearAnchors()
 				control.resultTooltip:SetAnchor(CENTER, GuiRoot, LEFT, ZO_GAMEPAD_PANEL_FLOATING_CENTER_QUADRANT_1_SHOWN, ZO_GAMEPAD_PANEL_FLOATING_CENTER_OFFSET_Y)	
@@ -265,7 +269,7 @@ function KelaSetupCraftingStation()
 			if IsKPUITradingHouseSettingEnabled(KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING) then
 				local itemLink = GetSmithingPatternResultLink(selectedPatternIndex, selectedMaterialIndex, selectedMaterialQuantity, selectedStyleId, selectedTraitIndex)
 				if itemLink and itemLink ~= "" then 
-					ZO_Tooltip:LayoutSmithingCreationTooltip(ctlCreationTooltip, itemLink) 
+					ZO_Tooltip:LayoutSmithingCreationTooltip(TRADING_CONTROLS.ctlCreationTooltip, itemLink) 
 				else
 					ResetCreationTradingTooltip()
 				end
@@ -437,7 +441,7 @@ function KelaSetupCraftingStation()
 end	
 
 function KelaSetupTradingHouse()
-	if not kpuiSVBuyingData or not kpuiSVListingData then
+	if not KPUI_TRADINGHOUSE.buyingData or not KPUI_TRADINGHOUSE.listingData then
 		return
 	end
 	if KelaPadUI.KelaTradingHouseSetupStarted then
@@ -799,7 +803,7 @@ function KelaSetupTradingHouse()
 							stackCount = 1
 						end
 						if itemUniqueId then
-							local tblBuyingItems = kpuiSVBuyingData["buyingTable"]			
+							local tblBuyingItems = KPUI_TRADINGHOUSE.buyingData["buyingTable"]			
 							local itemUID = Id64ToString(itemUniqueId)
 							if tblBuyingItems[itemUID] ~= nil then
 								buyPricePerUnit = tonumber(tblBuyingItems[itemUID]["buyPricePerUnit"])

@@ -7,6 +7,9 @@ KELA_SETS_FIRST_SHOW = true
 -- SI_ITEM_FORMAT_STR_SET_NAME is a numeric string ID and must not be reassigned.
 SafeAddString(SI_ITEM_FORMAT_STR_SET_NAME, "<<1>> (<<2>>/<<3>>)", 6)
 
+-- The sets screen and its scene, set by Kela_Sets_OnInitialize and Kela_Sets:Initialize.
+local KELA_SETS, KELA_SETS_SCENE
+
 -- KELA_SETS
 local Kela_Sets = ZO_Gamepad_ParametricList_Screen:Subclass()
 local KELA_SETS_ROW_DROPSOURCE = 1

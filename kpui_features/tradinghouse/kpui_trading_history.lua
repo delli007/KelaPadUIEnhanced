@@ -2,6 +2,11 @@
 -- Centralizes the former standalone KelaPadUIBuyingData and KelaPadUIListingData add-ons.
 -- Data is stored in the existing kpuiSavedVariables file so no additional SavedVariables are needed.
 
+-- The saved buying and listing tables are kept on the shared trading-house table
+-- (KPUI_TRADINGHOUSE.buyingData and .listingData). This file loads before the
+-- shared module, so it creates the table the same way shared does.
+KPUI_TRADINGHOUSE = KPUI_TRADINGHOUSE or {}
+
 KELA_BUYING_DATA_RETENTION_PERIOD = 30
 KELA_LISTING_DATA_RETENTION_PERIOD = 30
 KELA_ITEMDATA_WITH_COUNTCHANGE = {}
@@ -138,11 +143,11 @@ function KelaGetItemTradeCategory(itemLink)
 end
 
 local function GetBuyingTable()
-	return kpuiSVBuyingData and kpuiSVBuyingData["buyingTable"]
+	return KPUI_TRADINGHOUSE.buyingData and KPUI_TRADINGHOUSE.buyingData["buyingTable"]
 end
 
 local function GetListingTable()
-	return kpuiSVListingData and kpuiSVListingData["listingTable"]
+	return KPUI_TRADINGHOUSE.listingData and KPUI_TRADINGHOUSE.listingData["listingTable"]
 end
 
 function KelaAddToBuyingUniqueTable(uniqueId, itemName, buyPrice, buyPricePerUnit, listingIndex, displayQuality)
@@ -417,12 +422,12 @@ local function KelaCleanupListingHistory()
 end
 
 local function KelaUpdateGuildList()
-	if not kpuiSVListingData then
+	if not KPUI_TRADINGHOUSE.listingData then
 		return
 	end
 
-	KelaSetValueIfNil(kpuiSVListingData, "guildsTable", {})
-	local guildsTable = kpuiSVListingData["guildsTable"]
+	KelaSetValueIfNil(KPUI_TRADINGHOUSE.listingData, "guildsTable", {})
+	local guildsTable = KPUI_TRADINGHOUSE.listingData["guildsTable"]
 
 	for i = 1, GetNumGuilds() do
 		local guildId = GetGuildId(i)
@@ -502,7 +507,7 @@ end
 -- to do until trading history has been set up.
 local GUILD_STAT_UPDATE_NAME = "KelaPadUIEnhanced_ATTGuildStat"
 function KelaRequestGuildATTStatUpdate()
-	if not kpuiSVListingData then
+	if not KPUI_TRADINGHOUSE.listingData then
 		return
 	end
 	EVENT_MANAGER:UnregisterForUpdate(GUILD_STAT_UPDATE_NAME)
@@ -558,7 +563,7 @@ local function TryATTSetup()
 end
 
 function KelaInitializeTradingHistory()
-	if kpuiSVBuyingData and kpuiSVListingData then
+	if KPUI_TRADINGHOUSE.buyingData and KPUI_TRADINGHOUSE.listingData then
 		return true
 	end
 
@@ -573,12 +578,12 @@ function KelaInitializeTradingHistory()
 		kpuiSavedVariables.listingData = type(kpuiSavedVariablesListingData) == "table" and kpuiSavedVariablesListingData or {}
 	end
 
-	kpuiSVBuyingData = kpuiSavedVariables.buyingData
-	kpuiSVListingData = kpuiSavedVariables.listingData
+	KPUI_TRADINGHOUSE.buyingData = kpuiSavedVariables.buyingData
+	KPUI_TRADINGHOUSE.listingData = kpuiSavedVariables.listingData
 
-	KelaSetValueIfNil(kpuiSVBuyingData, "buyingTable", {})
-	KelaSetValueIfNil(kpuiSVListingData, "listingTable", {})
-	KelaSetValueIfNil(kpuiSVListingData, "guildsTable", {})
+	KelaSetValueIfNil(KPUI_TRADINGHOUSE.buyingData, "buyingTable", {})
+	KelaSetValueIfNil(KPUI_TRADINGHOUSE.listingData, "listingTable", {})
+	KelaSetValueIfNil(KPUI_TRADINGHOUSE.listingData, "guildsTable", {})
 
 	KelaMigrateListingResults()
 	KelaCleanupBuyingHistory()

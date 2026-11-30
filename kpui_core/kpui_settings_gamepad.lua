@@ -1,7 +1,7 @@
 -- kela saved variables
-kpuiSVSettingsDefault = {}
-kpuiSVSettingsSaved = {}
-kpuiSVSettingsCurrent = {}
+local kpuiSVSettingsDefault = {}
+local kpuiSVSettingsSaved = {}
+local kpuiSVSettingsCurrent = {}
 KELA_SAVE_CURRENT 	= 1
 KELA_RESTORE_SAVED 	= 2
 KELA_LOAD_DEFAULT 	= 3

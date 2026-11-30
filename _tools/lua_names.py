@@ -7,6 +7,12 @@ is nil at run time and fails silently: a typo, a helper that moved to another
 file, a constant that does not exist. A global assigned outside the add-on's
 own prefixes (Kela, KPUI_, KELA_) leaks into every other add-on.
 
+A global assignment is flagged unless it is a named exception (ALLOWED_GLOBALS)
+or a prefixed name that some add-on file declares at file scope. A prefixed
+name first assigned inside a function or block is a leak: declare it local, or
+declare it at file scope if other files need it. Names that must stay global
+but do not fit the rule are listed in the baseline.
+
 Usage:
     python _tools/lua_names.py                 # Lua files changed since HEAD
     python _tools/lua_names.py --all           # every Lua file in the manifest
@@ -33,10 +39,15 @@ NODE_DIR = TOOLS / ".node"
 ESO_SOURCE = ROOT.parents[2] / "esoui-sourcecode"
 MANIFEST = ROOT / "KelaPadUIEnhanced.txt"
 
-ALLOWED_GLOBAL_PREFIXES = ("Kela", "KPUI_", "KELA_", "kpui")
-# The documented exceptions in AGENTS.md ("Do not own globals the game defines").
-# The ZO_CRAFTING_TOOLTIP_STYLES copy is the other documented exception.
-ALLOWED_GLOBALS = {"SafeAddString", "ZO_CRAFTING_TOOLTIP_STYLES"}
+# A global with one of these prefixes is deliberate only when the add-on also
+# declares it at file scope (a top-level assignment or function) in some file.
+# A prefixed name first assigned inside a function or block is a leak.
+ALLOWED_GLOBAL_PREFIXES = ("Kela", "KPUI_", "KELA_")
+# Named globals that are deliberate on their own. SafeAddString and the
+# ZO_CRAFTING_TOOLTIP_STYLES copy are the documented exceptions in AGENTS.md
+# ("Do not own globals the game defines"); kpuiSavedVariables is the saved-variables
+# table that ESO creates from the manifest.
+ALLOWED_GLOBALS = {"SafeAddString", "ZO_CRAFTING_TOOLTIP_STYLES", "kpuiSavedVariables"}
 # Findings in code written before this check, by file: only new ones fail.
 BASELINE = TOOLS / "lua_names_baseline.json"
 LUA_BUILTINS = {
@@ -72,25 +83,35 @@ for (const file of process.argv.slice(2)) {
   }
   const free = {};
   const globals = {};
-  (function walk(n) {
+  const top = {};
+  const BLOCKS = ['FunctionDeclaration', 'FunctionExpression', 'IfStatement', 'WhileStatement',
+    'ForNumericStatement', 'ForGenericStatement', 'DoStatement', 'RepeatStatement'];
+  // depth = number of enclosing function or block bodies; 0 means file scope.
+  function record(name, line, depth) {
+    globals[name] = globals[name] || line;
+    if (depth === 0) top[name] = top[name] || line;
+  }
+  (function walk(n, depth) {
     if (!n || typeof n !== 'object') return;
     if (n.type === 'AssignmentStatement') {
       for (const v of n.variables) {
-        if (v.type === 'Identifier' && !v.isLocal) globals[v.name] = globals[v.name] || v.loc.start.line;
+        if (v.type === 'Identifier' && !v.isLocal) record(v.name, v.loc.start.line, depth);
       }
     }
-    if (n.type === 'FunctionDeclaration' && n.identifier && n.identifier.type === 'Identifier' && !n.isLocal) {
-      globals[n.identifier.name] = globals[n.identifier.name] || n.loc.start.line;
+    // The identifier's own flag: `function f()` assigns a local f when one is in scope.
+    if (n.type === 'FunctionDeclaration' && n.identifier && n.identifier.type === 'Identifier' && !n.identifier.isLocal) {
+      record(n.identifier.name, n.loc.start.line, depth);
     }
     if (n.type === 'Identifier' && n.isLocal === false) free[n.name] = free[n.name] || n.loc.start.line;
+    const inner = BLOCKS.indexOf(n.type) >= 0 ? depth + 1 : depth;
     for (const k in n) {
       if (k === 'loc' || k === 'range') continue;
       const c = n[k];
-      if (Array.isArray(c)) c.forEach(walk);
-      else if (c && typeof c === 'object' && c.type) walk(c);
+      if (Array.isArray(c)) c.forEach((x) => walk(x, inner));
+      else if (c && typeof c === 'object' && c.type) walk(c, inner);
     }
-  })(ast);
-  out[file] = { free, globals };
+  })(ast, 0);
+  out[file] = { free, globals, top };
 }
 process.stdout.write(JSON.stringify(out));
 """
@@ -155,6 +176,13 @@ def addon_globals() -> set[str]:
     return names
 
 
+def is_deliberate(name: str, declared: set[str]) -> bool:
+    """True when a global assignment is a deliberate add-on global (see ALLOWED_GLOBALS)."""
+    if name in ALLOWED_GLOBALS:
+        return True
+    return name.startswith(ALLOWED_GLOBAL_PREFIXES) and name in declared
+
+
 def manifest_lua() -> list[Path]:
     files = []
     for line in MANIFEST.read_text(encoding="utf-8").splitlines():
@@ -194,17 +222,25 @@ def main() -> int:
         print("No Lua files to check.")
         return 0
     script = ensure_parser()
-    result = subprocess.run(["node", str(script)] + [str(f) for f in files], cwd=NODE_DIR,
+    # Every manifest file is parsed, so a declaration in an unchanged file still counts.
+    parse_paths = sorted({str(p.resolve()) for p in files} | {str(p.resolve()) for p in manifest_lua() if p.exists()})
+    result = subprocess.run(["node", str(script)] + parse_paths, cwd=NODE_DIR,
                             capture_output=True, text=True, encoding="utf-8")
     if result.returncode != 0:
         print(result.stderr.strip() or "luaparse failed", file=sys.stderr)
         return 2
     parsed = json.loads(result.stdout)
     known = known_names() | LUA_BUILTINS | OPTIONAL_GLOBALS | ENGINE_GLOBALS
+    declared = set()
+    for data in parsed.values():
+        declared.update(data.get("top", {}))
+    targets = {str(p) for p in files}
 
     failed = False
     report = {}
     for file, data in parsed.items():
+        if file not in targets:
+            continue
         rel = os.path.relpath(file, ROOT).replace("\\", "/")
         if "error" in data:
             report[rel] = {"error": data["error"]}
@@ -213,7 +249,7 @@ def main() -> int:
         undefined = {n: line for n, line in data["free"].items()
                      if n not in known and not n.startswith(("LIBCOMBAT_", "LIBSETS_"))}
         bad_globals = {n: line for n, line in data["globals"].items()
-                       if not n.startswith(ALLOWED_GLOBAL_PREFIXES) and n not in ALLOWED_GLOBALS}
+                       if not is_deliberate(n, declared)}
         if args.update_baseline:
             if undefined or bad_globals:
                 baseline[rel] = {"undefined": sorted(undefined), "globals": sorted(bad_globals)}

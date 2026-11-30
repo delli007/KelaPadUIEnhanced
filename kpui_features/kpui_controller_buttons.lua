@@ -1,4 +1,4 @@
-kpuiPS5ButtonMap = kpuiPS5ButtonMap or {}
+local kpuiPS5ButtonMap = {}
 
 -- Xbox to PS5 redirect mappings
 local xboxToPs5Redirects = {

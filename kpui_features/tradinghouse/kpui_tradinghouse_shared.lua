@@ -6,6 +6,10 @@
 KPUI_TRADINGHOUSE = KPUI_TRADINGHOUSE or {}
 local KPUI_TRADINGHOUSE = KPUI_TRADINGHOUSE
 
+-- Tooltip controls created on first use by the hooks and tooltip modules. They
+-- are shared through KPUI_TRADINGHOUSE.TRADING_CONTROLS; the keys keep their names.
+local TRADING_CONTROLS = {}
+
 -- Trading-house gamepad integration. Hooks core trading-house search/filtering
 -- and adds KelaPadUI tooltip sections. The custom KPUI_* controls are retained;
 -- see the repository backlog file for the future hook/XML replacement work.
@@ -120,28 +124,28 @@ local function GetBuyInfo(tblBuyingItems, itemUID, itemLink)
 	return strBuyInfo
 end
 local function HideTradingTooltipControls()
-	if ctlItemTypeGuildStat then ctlItemTypeGuildStat:SetHidden(true) end	
-	if ctlTradingInfo then ctlTradingInfo:SetHidden(true) end						
-	if KPUI_ATTGraph then KPUI_ATTGraph:SetHidden(true) end	
-	if ctlPreviousListings then ctlPreviousListings:SetHidden(true) end		
-	if ctlOtherQualityInfo then ctlOtherQualityInfo:SetHidden(true) end				
-	if ctlProductMaterialInfoRow then ctlProductMaterialInfoRow:SetHidden(true) end	
-	if ctlCraftingComponentsInfo then ctlCraftingComponentsInfo:SetHidden(true) end			
+	if TRADING_CONTROLS.ctlItemTypeGuildStat then TRADING_CONTROLS.ctlItemTypeGuildStat:SetHidden(true) end	
+	if TRADING_CONTROLS.ctlTradingInfo then TRADING_CONTROLS.ctlTradingInfo:SetHidden(true) end						
+	if TRADING_CONTROLS.KPUI_ATTGraph then TRADING_CONTROLS.KPUI_ATTGraph:SetHidden(true) end	
+	if TRADING_CONTROLS.ctlPreviousListings then TRADING_CONTROLS.ctlPreviousListings:SetHidden(true) end		
+	if TRADING_CONTROLS.ctlOtherQualityInfo then TRADING_CONTROLS.ctlOtherQualityInfo:SetHidden(true) end				
+	if TRADING_CONTROLS.ctlProductMaterialInfoRow then TRADING_CONTROLS.ctlProductMaterialInfoRow:SetHidden(true) end	
+	if TRADING_CONTROLS.ctlCraftingComponentsInfo then TRADING_CONTROLS.ctlCraftingComponentsInfo:SetHidden(true) end			
 end
 local function HideImprovementTooltipControls(hide)
 	local function hideSource()
-		if ctlSourceInfo then ctlSourceInfo:SetHidden(true) end	
-		if ctlSourceGraph then ctlSourceGraph:SetHidden(true) end					
-		if ctlSourceNotes then ctlSourceNotes:SetHidden(true) end
-		if ctlSourceListings then ctlSourceListings:SetHidden(true) end	
-		if ctlSourceOther then ctlSourceOther:SetHidden(true) end	
+		if TRADING_CONTROLS.ctlSourceInfo then TRADING_CONTROLS.ctlSourceInfo:SetHidden(true) end	
+		if TRADING_CONTROLS.ctlSourceGraph then TRADING_CONTROLS.ctlSourceGraph:SetHidden(true) end					
+		if TRADING_CONTROLS.ctlSourceNotes then TRADING_CONTROLS.ctlSourceNotes:SetHidden(true) end
+		if TRADING_CONTROLS.ctlSourceListings then TRADING_CONTROLS.ctlSourceListings:SetHidden(true) end	
+		if TRADING_CONTROLS.ctlSourceOther then TRADING_CONTROLS.ctlSourceOther:SetHidden(true) end	
 	end
 	local function hideResult()
-		if ctlResultInfo then ctlResultInfo:SetHidden(true) end						
-		if ctlResultGraph then ctlResultGraph:SetHidden(true) end	
-		if ctlResultNotes then ctlResultNotes:SetHidden(true) end
-		if ctlResultListings then ctlResultListings:SetHidden(true) end	
-		if ctlResultOther then ctlResultOther:SetHidden(true) end	
+		if TRADING_CONTROLS.ctlResultInfo then TRADING_CONTROLS.ctlResultInfo:SetHidden(true) end						
+		if TRADING_CONTROLS.ctlResultGraph then TRADING_CONTROLS.ctlResultGraph:SetHidden(true) end	
+		if TRADING_CONTROLS.ctlResultNotes then TRADING_CONTROLS.ctlResultNotes:SetHidden(true) end
+		if TRADING_CONTROLS.ctlResultListings then TRADING_CONTROLS.ctlResultListings:SetHidden(true) end	
+		if TRADING_CONTROLS.ctlResultOther then TRADING_CONTROLS.ctlResultOther:SetHidden(true) end	
 	end
 	if hide == "source" then
 		hideSource()
@@ -165,10 +169,10 @@ local function HideProvisionerTooltipControls()
 	HideStationControls("provisioner")
 end
 local function HideCreationTooltipControls()
-	if ctlCreationInfo then ctlCreationInfo:SetHidden(true) end	
-	if ctlCreationGraph then ctlCreationGraph:SetHidden(true) end						
-	if ctlCreationListings then ctlCreationListings:SetHidden(true) end					
-	if ctlCreationOther then ctlCreationOther:SetHidden(true) end				
+	if TRADING_CONTROLS.ctlCreationInfo then TRADING_CONTROLS.ctlCreationInfo:SetHidden(true) end	
+	if TRADING_CONTROLS.ctlCreationGraph then TRADING_CONTROLS.ctlCreationGraph:SetHidden(true) end						
+	if TRADING_CONTROLS.ctlCreationListings then TRADING_CONTROLS.ctlCreationListings:SetHidden(true) end					
+	if TRADING_CONTROLS.ctlCreationOther then TRADING_CONTROLS.ctlCreationOther:SetHidden(true) end				
 end
 local function HideAlchemyTooltipControls()
 	HideStationControls("alchemy")
@@ -177,16 +181,16 @@ local function HideEnchantingTooltipControls()
 	HideStationControls("enchanting")
 end
 local function ResetProvisionerTradingTooltip()
-	if ctlProvisionerTooltip then
-		ctlProvisionerTooltip.tip:ClearLines()
-		ctlProvisionerTooltip:SetHidden(true)
+	if TRADING_CONTROLS.ctlProvisionerTooltip then
+		TRADING_CONTROLS.ctlProvisionerTooltip.tip:ClearLines()
+		TRADING_CONTROLS.ctlProvisionerTooltip:SetHidden(true)
 	end
 	HideProvisionerTooltipControls()
 end
 local function ResetCreationTradingTooltip()
-	if ctlCreationTooltip then
-		ctlCreationTooltip.tip:ClearLines()
-		ctlCreationTooltip:SetHidden(true)
+	if TRADING_CONTROLS.ctlCreationTooltip then
+		TRADING_CONTROLS.ctlCreationTooltip.tip:ClearLines()
+		TRADING_CONTROLS.ctlCreationTooltip:SetHidden(true)
 	end
 	HideCreationTooltipControls()
 end
@@ -285,6 +289,7 @@ end
 
 KPUI_TRADINGHOUSE.colors = colors
 KPUI_TRADINGHOUSE.STATION_CONTROLS = STATION_CONTROLS
+KPUI_TRADINGHOUSE.TRADING_CONTROLS = TRADING_CONTROLS
 KPUI_TRADINGHOUSE.KelaCreateColorizedResumePrice = KelaCreateColorizedResumePrice
 KPUI_TRADINGHOUSE.GetItemLinks = GetItemLinks
 KPUI_TRADINGHOUSE.GetBuyInfo = GetBuyInfo
