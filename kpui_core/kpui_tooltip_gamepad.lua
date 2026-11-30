@@ -250,9 +250,9 @@ end
 function ZO_Tooltip:LayoutSetTooltip(data)
 	
 	
-	if KELA_SETS_LIST.comparedSetData ~= false then 
+	if KelaPadUI.SetsList.comparedSetData ~= false then 
 
-		local comparedData = KELA_SETS_LIST.comparedSetData
+		local comparedData = KelaPadUI.SetsList.comparedSetData
 		local bodySection2 = self:AcquireSection(self:GetStyle("bodySection"))	
 		local name2 = colors.COLOR_WHITE:Colorize(string.upper(comparedData.setName))
 		if name2 then bodySection2:AddLine(name2, self:GetStyle("title")) end
