@@ -1,7 +1,7 @@
 -- KelaPadUI TTC/ATT/Master Merchant trading-data helpers.
 
-local KPUI_TRADINGHOUSE = KPUI_TRADINGHOUSE
-local colors = KPUI_TRADINGHOUSE.colors
+local TradingHouse = KelaPadUI.TradingHouse
+local colors = TradingHouse.colors
 
 -- Master Merchant's numbers for an item, or nil: avgPrice, numSales, numItems,
 -- and low/high when it has cached the item's graph. The call is the one
@@ -33,6 +33,7 @@ end
 --   { headline = the single price to show (nil for none), avg, min, max,
 --     count, countLabel }
 -- Their order is the order they show in.
+local KelaGetATTPriceStats
 local PRICE_PROVIDERS =
 {
 	{
@@ -105,7 +106,7 @@ local PRICE_PROVIDERS =
 -- average price, the average of the providers' headlines (nil when none
 -- has a price). A line reads "TTC  3,400   12 Listings  |  2,900 - 4,100", with
 -- the provider's color on its name and the details in grey.
-function KelaGetPriceSummary(itemLink)
+function KelaPadUI.GetPriceSummary(itemLink)
 	local lines = {}
 	local total, count = 0, 0
 	for _, provider in ipairs(PRICE_PROVIDERS) do
@@ -194,7 +195,7 @@ function KelaGetATTPriceStats(itemLink)
 end
 
 
-function KelaGetATTPriceInfo(itemLink)
+local function KelaGetATTPriceInfo(itemLink)
 	if not ArkadiusTradeTools or not ArkadiusTradeTools.Modules or not ArkadiusTradeTools.Modules.Sales then
 		return
 	end
@@ -317,7 +318,7 @@ function KelaGetATTPriceInfo(itemLink)
     end
 end
 
-function KelaGetCurrentATTCraftingInfo(itemLink)
+function KelaPadUI.GetCurrentATTCraftingInfo(itemLink)
 	if not ArkadiusTradeTools or not ArkadiusTradeTools.Modules or not ArkadiusTradeTools.Modules.Sales then
 		return false
 	end
@@ -368,7 +369,7 @@ function KelaGetCurrentATTCraftingInfo(itemLink)
 
 end
 
-function KelaUpdateATTGraph(itemLink, graphControl, priceInfoATTSuggestedPrice, priceInfoTTCSuggestedPrice)
+function KelaPadUI.UpdateATTGraph(itemLink, graphControl, priceInfoATTSuggestedPrice, priceInfoTTCSuggestedPrice)
 	if not ArkadiusTradeTools or not ArkadiusTradeTools.Modules or not ArkadiusTradeTools.Modules.Sales or not graphControl.object then
 		graphControl:SetHidden(true)
 		return
@@ -448,7 +449,7 @@ function KelaUpdateATTGraph(itemLink, graphControl, priceInfoATTSuggestedPrice, 
 
 end
 
-function KelaGetEffectOfDeal (priceInfoTTC, priceInfoATT, data, action, stackCount)
+function KelaPadUI.GetEffectOfDeal (priceInfoTTC, priceInfoATT, data, action, stackCount)
 	
 	local purchasePrice, suggestedATT, suggestedTCC
 
@@ -611,7 +612,7 @@ local searchPriceCache = {}
 local searchPriceCacheSize = 0
 local SEARCH_PRICE_CACHE_LIMIT = 1000
 
-function KelaClearSearchPriceCache()
+function KelaPadUI.ClearSearchPriceCache()
 	searchPriceCache = {}
 	searchPriceCacheSize = 0
 end
@@ -619,20 +620,20 @@ end
 -- Deal rating (0-5) and price colour for a search result, computed once per
 -- item data. Falls back to the provider's price range when no suggested price
 -- exists, as the filter and the row colour always did.
-function KelaGetSearchItemDeal(itemData)
+function KelaPadUI.GetSearchItemDeal(itemData)
 	if itemData.kelaDealValue == nil then
 		local link = itemData.itemLink
 		local prices = searchPriceCache[link]
 		if not prices then
 			if searchPriceCacheSize >= SEARCH_PRICE_CACHE_LIMIT then
-				KelaClearSearchPriceCache()
+				KelaPadUI.ClearSearchPriceCache()
 			end
-			prices = { KelaGetPriceInfoTTCATT(link) }
+			prices = { KelaPadUI.GetPriceInfoTTCATT(link) }
 			searchPriceCache[link] = prices
 			searchPriceCacheSize = searchPriceCacheSize + 1
 		end
 		local trueTTC, trueATT, priceInfoTTC, priceInfoATT = prices[1], prices[2], prices[3], prices[4]
-		local value, _, color = KelaGetEffectOfDeal(priceInfoTTC, priceInfoATT, itemData, "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS")
+		local value, _, color = KelaPadUI.GetEffectOfDeal(priceInfoTTC, priceInfoATT, itemData, "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS")
 		if value == "-" then
 			value, color = KelaRateAgainstRange(itemData, (trueTTC and priceInfoTTC) or (trueATT and priceInfoATT))
 		end
@@ -642,7 +643,7 @@ function KelaGetSearchItemDeal(itemData)
 	return itemData.kelaDealValue, itemData.kelaDealColor
 end
 
-function KelaGetPriceInfoTTCATT (itemLink)
+function KelaPadUI.GetPriceInfoTTCATT (itemLink)
 
 	local ttcAvailable = TamrielTradeCentre ~= nil and TamrielTradeCentrePrice ~= nil
 	local attAvailable = ArkadiusTradeTools ~= nil and ArkadiusTradeTools.Modules ~= nil and ArkadiusTradeTools.Modules.Sales ~= nil
@@ -720,11 +721,11 @@ end
 -- Deal rating for the trading-house browse and listings scenes as a colored
 -- value plus its price source (for example "Good (AVG)"), or nil where no
 -- rating applies.
-function KelaGetDealRatingText(priceInfoTTC, priceInfoATT, selectedData, currentScene, stackCount)
+function KelaPadUI.GetDealRatingText(priceInfoTTC, priceInfoATT, selectedData, currentScene, stackCount)
 	if not selectedData or (currentScene ~= "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS" and currentScene ~= "GAMEPAD_TRADING_HOUSE_LISTINGS") then
 		return nil
 	end
-	local results = { KelaGetEffectOfDeal(priceInfoTTC, priceInfoATT, selectedData, currentScene, stackCount or 1) }
+	local results = { KelaPadUI.GetEffectOfDeal(priceInfoTTC, priceInfoATT, selectedData, currentScene, stackCount or 1) }
 	local valueEffectDeal, colorEffectDeal, compareValueSuffix = results[1], results[3], results[14]
 	if type(valueEffectDeal) == "number" and valueEffectDeal > 0 then
 		return colorEffectDeal:Colorize(GetString("KELA_TRADING_DEALRATING", valueEffectDeal)) .. (compareValueSuffix or "")

@@ -86,7 +86,7 @@ function KelaPadUI.ReplaceTooltips (tooltip)
 		end
 		-- The base-game value and the average price share the first line; each
 		-- price source gets a line of its own below.
-		local priceLines, averagePrice = KelaGetPriceSummary(itemLink)
+		local priceLines, averagePrice = KelaPadUI.GetPriceSummary(itemLink)
 		if averagePrice then
 			valueString = valueString..colors.COLOR_LIGHT_GREY:Colorize("   |   "..GetString(KELA_TOOLTIP_AVERAGE)..": ")..colors.COLOR_GOLD:Colorize(KelaPadUI.LocalizedFormatNumber(averagePrice, 0)).." |t24:24:EsoUI/Art/currency/currency_gold.dds|t"
 		end

@@ -1219,7 +1219,7 @@ function KelaPadUI.SetSetting(system, settingId, strValue, andSave)
 	systemSettings[settingId] = strValue
 	if andSave then SaveSettings (KELA_SAVE_CURRENT) end
 	if settingId == KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD then
-		KelaRequestGuildATTStatUpdate()
+		KelaPadUI.RequestGuildATTStatUpdate()
 	end
 end
 local function KelaGetSettingFromControl(control)

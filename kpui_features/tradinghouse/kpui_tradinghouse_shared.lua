@@ -1,13 +1,13 @@
 -- KelaPadUI trading-house shared helpers. Load before the hooks,
 -- tooltip, provider, and custom-control modules. This file keeps the
 -- original helper implementations as locals and exposes them through
--- KPUI_TRADINGHOUSE for the split modules.
+-- KelaPadUI.TradingHouse for the split modules.
 
-KPUI_TRADINGHOUSE = KPUI_TRADINGHOUSE or {}
-local KPUI_TRADINGHOUSE = KPUI_TRADINGHOUSE
+KelaPadUI.TradingHouse = KelaPadUI.TradingHouse or {}
+local TradingHouse = KelaPadUI.TradingHouse
 
 -- Tooltip controls created on first use by the hooks and tooltip modules. They
--- are shared through KPUI_TRADINGHOUSE.TRADING_CONTROLS; the keys keep their names.
+-- are shared through KelaPadUI.TradingHouse.TRADING_CONTROLS; the keys keep their names.
 local TRADING_CONTROLS = {}
 
 -- Trading-house gamepad integration. Hooks core trading-house search/filtering
@@ -16,12 +16,12 @@ local TRADING_CONTROLS = {}
 
 local colors = KelaPadUI.Const.Colors	
 
-KELA_KNOWN_ITEM_FILTER = "ALL"
-KELA_CURRENT_EFFECTDEAL_SELECTION_INDEX = 1
+KelaPadUI.KnownItemFilter = "ALL"
+KelaPadUI.CurrentEffectDealSelectionIndex = 1
 
-KELA_TRADINGHOUSE_CURRENT_SELECTEDDATA = {}
+KelaPadUI.TradingHouseSelectedData = {}
 
-KELA_SMITHING_IMPROVED_TOOLTIP_TYPE = 0
+KelaPadUI.SmithingImprovedTooltipType = 0
 
 local function KelaCreateColorizedResumePrice(index)
 	local label = GetString("KELA_TRADING_RESUMEPRICE", index)
@@ -41,7 +41,7 @@ local function KelaCreateColorizedResumePrice(index)
 end	
 
 
-function KelaIsSceneTradingHouse(currentScene)
+function KelaPadUI.IsSceneTradingHouse(currentScene)
 	return (currentScene == "TRADING_HOUSE_CREATE_LISTING_GAMEPAD" or currentScene == "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS" or currentScene == "GAMEPAD_TRADING_HOUSE_LISTINGS" or currentScene == "GAMEPAD_TRADING_HOUSE_SELL")
 end
 
@@ -229,7 +229,7 @@ local function SetSmithGraph (ctlSmithGraph, lastControl, itemLink, priceInfoTTC
 	ctlSmithGraph:ClearAnchors()
 	ctlSmithGraph:SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT, 10, KPUI_GRAPH_GAP)
 	ctlSmithGraph:SetAnchor(TOPRIGHT, lastControl, BOTTOMRIGHT, -10, KPUI_GRAPH_GAP)
-	KelaUpdateATTGraph(itemLink, ctlSmithGraph, priceInfoATT.SuggestedPrice, priceInfoTTC.SuggestedPrice)
+	KelaPadUI.UpdateATTGraph(itemLink, ctlSmithGraph, priceInfoATT.SuggestedPrice, priceInfoTTC.SuggestedPrice)
 	ctlSmithGraph:SetHidden(false)
 	local stackCountGuild
 	if priceInfoATT.Vouchers ~= 0 then
@@ -287,26 +287,26 @@ local function IsKPUITradingHouseSettingEnabled(setting)
 	end
 end
 
-KPUI_TRADINGHOUSE.colors = colors
-KPUI_TRADINGHOUSE.STATION_CONTROLS = STATION_CONTROLS
-KPUI_TRADINGHOUSE.TRADING_CONTROLS = TRADING_CONTROLS
-KPUI_TRADINGHOUSE.KelaCreateColorizedResumePrice = KelaCreateColorizedResumePrice
-KPUI_TRADINGHOUSE.GetItemLinks = GetItemLinks
-KPUI_TRADINGHOUSE.GetBuyInfo = GetBuyInfo
-KPUI_TRADINGHOUSE.HideTradingTooltipControls = HideTradingTooltipControls
-KPUI_TRADINGHOUSE.HideImprovementTooltipControls = HideImprovementTooltipControls
-KPUI_TRADINGHOUSE.HideProvisionerTooltipControls = HideProvisionerTooltipControls
-KPUI_TRADINGHOUSE.HideCreationTooltipControls = HideCreationTooltipControls
-KPUI_TRADINGHOUSE.HideAlchemyTooltipControls = HideAlchemyTooltipControls
-KPUI_TRADINGHOUSE.HideEnchantingTooltipControls = HideEnchantingTooltipControls
-KPUI_TRADINGHOUSE.ResetProvisionerTradingTooltip = ResetProvisionerTradingTooltip
-KPUI_TRADINGHOUSE.ResetCreationTradingTooltip = ResetCreationTradingTooltip
-KPUI_TRADINGHOUSE.AddClearLine = AddClearLine
-KPUI_TRADINGHOUSE.SetSmithTradingInfo = SetSmithTradingInfo
-KPUI_TRADINGHOUSE.SetSmithGraph = SetSmithGraph
-KPUI_TRADINGHOUSE.SetSmithNotes = SetSmithNotes
-KPUI_TRADINGHOUSE.SetSmithListings = SetSmithListings
-KPUI_TRADINGHOUSE.SetSmithQualityPrices = SetSmithQualityPrices
-KPUI_TRADINGHOUSE.SetProductionPrices = SetProductionPrices
-KPUI_TRADINGHOUSE.SetCraftingComponents = SetCraftingComponents
-KPUI_TRADINGHOUSE.IsKPUITradingHouseSettingEnabled = IsKPUITradingHouseSettingEnabled
+TradingHouse.colors = colors
+TradingHouse.STATION_CONTROLS = STATION_CONTROLS
+TradingHouse.TRADING_CONTROLS = TRADING_CONTROLS
+TradingHouse.KelaCreateColorizedResumePrice = KelaCreateColorizedResumePrice
+TradingHouse.GetItemLinks = GetItemLinks
+TradingHouse.GetBuyInfo = GetBuyInfo
+TradingHouse.HideTradingTooltipControls = HideTradingTooltipControls
+TradingHouse.HideImprovementTooltipControls = HideImprovementTooltipControls
+TradingHouse.HideProvisionerTooltipControls = HideProvisionerTooltipControls
+TradingHouse.HideCreationTooltipControls = HideCreationTooltipControls
+TradingHouse.HideAlchemyTooltipControls = HideAlchemyTooltipControls
+TradingHouse.HideEnchantingTooltipControls = HideEnchantingTooltipControls
+TradingHouse.ResetProvisionerTradingTooltip = ResetProvisionerTradingTooltip
+TradingHouse.ResetCreationTradingTooltip = ResetCreationTradingTooltip
+TradingHouse.AddClearLine = AddClearLine
+TradingHouse.SetSmithTradingInfo = SetSmithTradingInfo
+TradingHouse.SetSmithGraph = SetSmithGraph
+TradingHouse.SetSmithNotes = SetSmithNotes
+TradingHouse.SetSmithListings = SetSmithListings
+TradingHouse.SetSmithQualityPrices = SetSmithQualityPrices
+TradingHouse.SetProductionPrices = SetProductionPrices
+TradingHouse.SetCraftingComponents = SetCraftingComponents
+TradingHouse.IsKPUITradingHouseSettingEnabled = IsKPUITradingHouseSettingEnabled

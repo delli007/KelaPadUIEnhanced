@@ -1,22 +1,22 @@
 -- KelaPadUI trading-house tooltip layouts.
 
-local KPUI_TRADINGHOUSE = KPUI_TRADINGHOUSE
-local TRADING_CONTROLS = KPUI_TRADINGHOUSE.TRADING_CONTROLS
-local colors = KPUI_TRADINGHOUSE.colors
-local GetItemLinks = KPUI_TRADINGHOUSE.GetItemLinks
-local GetBuyInfo = KPUI_TRADINGHOUSE.GetBuyInfo
-local HideTradingTooltipControls = KPUI_TRADINGHOUSE.HideTradingTooltipControls
-local HideImprovementTooltipControls = KPUI_TRADINGHOUSE.HideImprovementTooltipControls
-local HideCreationTooltipControls = KPUI_TRADINGHOUSE.HideCreationTooltipControls
-local AddClearLine = KPUI_TRADINGHOUSE.AddClearLine
-local SetSmithTradingInfo = KPUI_TRADINGHOUSE.SetSmithTradingInfo
-local SetSmithGraph = KPUI_TRADINGHOUSE.SetSmithGraph
-local SetSmithNotes = KPUI_TRADINGHOUSE.SetSmithNotes
-local SetSmithListings = KPUI_TRADINGHOUSE.SetSmithListings
-local SetSmithQualityPrices = KPUI_TRADINGHOUSE.SetSmithQualityPrices
-local SetProductionPrices = KPUI_TRADINGHOUSE.SetProductionPrices
-local SetCraftingComponents = KPUI_TRADINGHOUSE.SetCraftingComponents
-local IsKPUITradingHouseSettingEnabled = KPUI_TRADINGHOUSE.IsKPUITradingHouseSettingEnabled
+local TradingHouse = KelaPadUI.TradingHouse
+local TRADING_CONTROLS = TradingHouse.TRADING_CONTROLS
+local colors = TradingHouse.colors
+local GetItemLinks = TradingHouse.GetItemLinks
+local GetBuyInfo = TradingHouse.GetBuyInfo
+local HideTradingTooltipControls = TradingHouse.HideTradingTooltipControls
+local HideImprovementTooltipControls = TradingHouse.HideImprovementTooltipControls
+local HideCreationTooltipControls = TradingHouse.HideCreationTooltipControls
+local AddClearLine = TradingHouse.AddClearLine
+local SetSmithTradingInfo = TradingHouse.SetSmithTradingInfo
+local SetSmithGraph = TradingHouse.SetSmithGraph
+local SetSmithNotes = TradingHouse.SetSmithNotes
+local SetSmithListings = TradingHouse.SetSmithListings
+local SetSmithQualityPrices = TradingHouse.SetSmithQualityPrices
+local SetProductionPrices = TradingHouse.SetProductionPrices
+local SetCraftingComponents = TradingHouse.SetCraftingComponents
+local IsKPUITradingHouseSettingEnabled = TradingHouse.IsKPUITradingHouseSettingEnabled
 
 -- The buy confirmation shows the hovered item's deal rating by overriding the
 -- core dialog strings. Keep the core text so an item without price data does
@@ -46,7 +46,7 @@ local STATION_CONTROL_NAMES =
 -- table, ATT graph, purchase note (when itemUniqueId is known) and previous
 -- listings. `station` names the control set in STATION_CONTROLS.
 local function LayoutStationTradingTooltip(station, tooltip, itemLink, icon, stackCount, selectedData, itemUniqueId)
-	local controls = KPUI_TRADINGHOUSE.STATION_CONTROLS[station]
+	local controls = TradingHouse.STATION_CONTROLS[station]
 	local names = STATION_CONTROL_NAMES[station]
 	tooltip.scrollTooltip:ResetToTop()
 	tooltip.tip:ClearLines()
@@ -71,8 +71,8 @@ local function LayoutStationTradingTooltip(station, tooltip, itemLink, icon, sta
 	tooltip:AddSection(bodySection)
 	local lastControl = bodySection
 
-	local listingItemsTable = KelaGetItemLinkListingTable(itemLink)
-	local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaGetPriceInfoTTCATT(itemLink)
+	local listingItemsTable = KelaPadUI.GetItemLinkListingTable(itemLink)
+	local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaPadUI.GetPriceInfoTTCATT(itemLink)
 
 	-- basic information
 	if hasPrice then
@@ -99,7 +99,7 @@ local function LayoutStationTradingTooltip(station, tooltip, itemLink, icon, sta
 
 	-- Purchased item information
 	if itemUniqueId then
-		local tblBuyingItems = KPUI_TRADINGHOUSE.buyingData["buyingTable"]
+		local tblBuyingItems = TradingHouse.buyingData["buyingTable"]
 		local itemUID = Id64ToString(itemUniqueId)
 		if tblBuyingItems[itemUID] ~= nil then
 			lastControl = SetSmithNotes(tooltip, lastControl, GetBuyInfo(tblBuyingItems, itemUID, itemLink))
@@ -148,8 +148,8 @@ function ZO_Tooltip:LayoutSmithingCreationTooltip(tooltip, itemLink)
         end
 
 		local _, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink = GetItemLinks(itemLink, IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY))
-		local listingItemsTable = KelaGetItemLinkListingTable(itemLink)
-		local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaGetPriceInfoTTCATT(itemLink)
+		local listingItemsTable = KelaPadUI.GetItemLinkListingTable(itemLink)
+		local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaPadUI.GetPriceInfoTTCATT(itemLink)
 
 		local bodySection = tooltip:AcquireSection(tooltip:GetStyle("bodySection1"))
 		bodySection:AddLine(GetString(KELA_TRADING_TRADING_INFO))
@@ -235,22 +235,22 @@ function ZO_Tooltip:LayoutSmithingTradingTooltip(tooltip, itemBagId, itemSlotInd
         end
 
 		if not IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then
-			KELA_SMITHING_IMPROVED_TOOLTIP_TYPE = 0
+			KelaPadUI.SmithingImprovedTooltipType = 0
 		end
 	
 		
-		if KELA_SMITHING_IMPROVED_TOOLTIP_TYPE == 0 then
+		if KelaPadUI.SmithingImprovedTooltipType == 0 then
 			HideImprovementTooltipControls()
 			if craftingSkillType then 
 				tooltip:LayoutImproveResultSmithingItem(itemBagId, itemSlotIndex, craftingSkillType)
 			else
 				tooltip:LayoutImproveSourceSmithingItem(itemBagId, itemSlotIndex)
 			end			
-		elseif KELA_SMITHING_IMPROVED_TOOLTIP_TYPE == 1 then
+		elseif KelaPadUI.SmithingImprovedTooltipType == 1 then
 		
 			local _, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink = GetItemLinks(itemLink, IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY))
-			local listingItemsTable = KelaGetItemLinkListingTable(itemLink)
-			local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaGetPriceInfoTTCATT(itemLink)
+			local listingItemsTable = KelaPadUI.GetItemLinkListingTable(itemLink)
+			local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaPadUI.GetPriceInfoTTCATT(itemLink)
 
 			-- add the item name
 			local name = GetItemLinkName(itemLink)
@@ -259,7 +259,7 @@ function ZO_Tooltip:LayoutSmithingTradingTooltip(tooltip, itemBagId, itemSlotInd
 			local tblBuyingItems = {}
 			local itemUID
 			if itemUniqueId then
-				tblBuyingItems = KPUI_TRADINGHOUSE.buyingData["buyingTable"]			
+				tblBuyingItems = TradingHouse.buyingData["buyingTable"]			
 				itemUID = Id64ToString(itemUniqueId)
 				if tblBuyingItems[itemUID] ~= nil then
 					name = name.." *"
@@ -382,7 +382,7 @@ end
 function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, tooltipType, parentControl, leftAnchor, offsetX, offsetY, itemUniqueId)
 
 
-	KELA_TRADINGHOUSE_CURRENT_SELECTEDDATA = selectedData
+	KelaPadUI.TradingHouseSelectedData = selectedData
 	
 	local isCrafting
 
@@ -419,7 +419,7 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 		end
 		
 		-- Add Guild Name, Available Funds, and Inventory Capacity
-		if KelaIsSceneTradingHouse(currentScene) then
+		if KelaPadUI.IsSceneTradingHouse(currentScene) then
 			-- Shown in the Guild Trader
 			local bodySection = self:AcquireSection(self:GetStyle("bodySection1"))
 			local currentGuildId = GetSelectedTradingHouseGuildId()
@@ -448,7 +448,7 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 		if not stackCount then stackCount = 1 end
 		local lastControl
 		if itemLink then
-			local listingItemsTable = KelaGetItemLinkListingTable(itemLink)
+			local listingItemsTable = KelaPadUI.GetItemLinkListingTable(itemLink)
 			local resultItemLink, normalItemLink, fineItemLink, superiorItemLink, epicItemLink, legendaryItemLink = GetItemLinks(itemLink, IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY))
 			-- the name of the thing
 			local name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(itemLink))
@@ -459,15 +459,15 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 			local tblBuyingItems = {}
 			local itemUID
 			if itemUniqueId then
-				tblBuyingItems = KPUI_TRADINGHOUSE.buyingData["buyingTable"]			
+				tblBuyingItems = TradingHouse.buyingData["buyingTable"]			
 				itemUID = Id64ToString(itemUniqueId)
 				if tblBuyingItems[itemUID] ~= nil then
 					colorizedItemName = colorizedItemName.." *"
 					isByingItem = true
 				end
 			end			
-			local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaGetPriceInfoTTCATT(itemLink)
-			local dealRatingText = hasPrice and KelaGetDealRatingText(priceInfoTTC, priceInfoATT, selectedData, currentScene, stackCount)
+			local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaPadUI.GetPriceInfoTTCATT(itemLink)
+			local dealRatingText = hasPrice and KelaPadUI.GetDealRatingText(priceInfoTTC, priceInfoATT, selectedData, currentScene, stackCount)
 			local function AddTitle(lastControl)
 				-- Deal evaluation sits above the item name, styled like the
 				-- "Good type:" line. Trading house only.
@@ -495,9 +495,9 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 			end
 
 			-- information about the level of benefits in guilds by type of product	
-			if ArkadiusTradeTools and KelaIsSceneTradingHouse(currentScene) and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_GUILDSTAT) then
-				local itemTradeCategory = KelaGetItemTradeCategory(itemLink)
-				if KELA_ATT_GUILD_STAT[itemTradeCategory] then 
+			if ArkadiusTradeTools and KelaPadUI.IsSceneTradingHouse(currentScene) and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_GUILDSTAT) then
+				local itemTradeCategory = KelaPadUI.GetItemTradeCategory(itemLink)
+				if KelaPadUI.ATTGuildStat[itemTradeCategory] then 
 					local bodySection = self:AcquireSection(self:GetStyle("bodySection1"))
 					bodySection:AddLine(colors.GENERAL_COLOR_NORMAL:Colorize(GetString(KELA_TRADING_TRADING_ITEMTYPE))..GetString("KELA_TRADING_ITEMTYPE_SALES_BYGUILDS", itemTradeCategory), self:GetStyle("bodyHeader"))
 					self:AddSection(bodySection)			
@@ -571,7 +571,7 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 
 			-- Production
 			if resultItemLink and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_PRODUCTION) then
-				local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaGetPriceInfoTTCATT(resultItemLink)
+				local trueTTC, trueATT, priceInfoTTC, priceInfoATT, hasPrice = KelaPadUI.GetPriceInfoTTCATT(resultItemLink)
 				if hasPrice then
 					if not TRADING_CONTROLS.ctlProductMaterialInfoRow then TRADING_CONTROLS.ctlProductMaterialInfoRow = CreateControlFromVirtual("$(parent)ctlProductMaterialInfoRow", self, "KPUI_ProductMaterialInfo") end	
 					lastControl = SetProductionPrices(TRADING_CONTROLS.ctlProductMaterialInfoRow, lastControl, resultItemLink, priceInfoTTC, priceInfoATT)
@@ -586,7 +586,7 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 			-- Check the setting first: the component lookup queries ATT for every part.
 			local isATTCraftingInfo, craftingComponentPrices
 			if IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_COMPONENTS) then
-				isATTCraftingInfo, craftingComponentPrices = KelaGetCurrentATTCraftingInfo(itemLink)
+				isATTCraftingInfo, craftingComponentPrices = KelaPadUI.GetCurrentATTCraftingInfo(itemLink)
 			end
 			if isATTCraftingInfo then
 				if not TRADING_CONTROLS.ctlCraftingComponentsInfo then TRADING_CONTROLS.ctlCraftingComponentsInfo = CreateControlFromVirtual("$(parent)ctlCraftingInfo", self, "KPUI_CraftingInfo") end

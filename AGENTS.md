@@ -142,7 +142,7 @@ each one exists because the shortcut it forbids shipped a defect.
   with `SearchFilter` / `ChoiceFilter` / `ToggleFilter` builders; the Loot Log,
   Collectibles Tracker, Raidificator, and Character Knowledge screens use it),
   `KelaGetDailyResetBoundary` and `KelaGetPledgeDungeon` (dashboard), and the
-  trading-house helpers exported on `KPUI_TRADINGHOUSE` in
+  trading-house helpers exported on `KelaPadUI.TradingHouse` in
   `kpui_tradinghouse_shared.lua`.
 - Prefer registering hooks and scene callbacks in `KelaSetup*()` functions;
   file-scope registration depends on manifest order.

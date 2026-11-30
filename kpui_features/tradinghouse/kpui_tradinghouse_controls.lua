@@ -1,7 +1,7 @@
 -- KelaPadUI custom trading-house tooltip controls (KPUI_* templates).
 
-local KPUI_TRADINGHOUSE = KPUI_TRADINGHOUSE
-local colors = KPUI_TRADINGHOUSE.colors
+local TradingHouse = KelaPadUI.TradingHouse
+local colors = TradingHouse.colors
 
 function KPUI_ItemTypeGuildStat_OnInitialize(control)
 	local rows = {}
@@ -20,7 +20,7 @@ function KPUI_ItemTypeGuildStat_OnInitialize(control)
 		-- One entry per guild, sorted by the profit ratio. (Keying by the ratio
 		-- itself merged guilds that happened to share a ratio.)
 		local tblItemCategorySales = {}
-		for guildName, value in pairs (KELA_ATT_GUILD_STAT[itemTradeCategory]) do
+		for guildName, value in pairs (KelaPadUI.ATTGuildStat[itemTradeCategory]) do
 			tblItemCategorySales[#tblItemCategorySales + 1] =
 			{
 				ratio = 1 - (100/(value["price"]/value["quantity"])),
@@ -243,10 +243,10 @@ function KPUI_MainInfo_OnInitialize(control)
 		local valueEffectDeal, effectOfDeal, colorEffectDeal, suggestedTTC, suggestedATT, suggestedAVG, suggestedTTCStack, suggestedATTStack, suggestedAVGStack, suggestedTTCWrit, suggestedATTWrit, suggestedAVGWrit, _, _, suggestedMM, suggestedMMStack, suggestedMMWrit
 		
 		if selectedData and (currentScene == "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS" or currentScene == "GAMEPAD_TRADING_HOUSE_LISTINGS") then
-			valueEffectDeal, effectOfDeal, colorEffectDeal, suggestedTTC, suggestedATT, suggestedAVG, suggestedTTCStack, suggestedATTStack, suggestedAVGStack, suggestedTTCWrit, suggestedATTWrit, suggestedAVGWrit, _, _, suggestedMM, suggestedMMStack, suggestedMMWrit = KelaGetEffectOfDeal (priceInfoTTC, priceInfoATT, selectedData, currentScene, stackCount)
+			valueEffectDeal, effectOfDeal, colorEffectDeal, suggestedTTC, suggestedATT, suggestedAVG, suggestedTTCStack, suggestedATTStack, suggestedAVGStack, suggestedTTCWrit, suggestedATTWrit, suggestedAVGWrit, _, _, suggestedMM, suggestedMMStack, suggestedMMWrit = KelaPadUI.GetEffectOfDeal (priceInfoTTC, priceInfoATT, selectedData, currentScene, stackCount)
 			if not effectOfDeal then effectOfDeal = "" end
 		else
-			_, _, _, suggestedTTC, suggestedATT, suggestedAVG, suggestedTTCStack, suggestedATTStack, suggestedAVGStack, suggestedTTCWrit, suggestedATTWrit, suggestedAVGWrit, _, _, suggestedMM, suggestedMMStack, suggestedMMWrit = KelaGetEffectOfDeal (priceInfoTTC, priceInfoATT, selectedData, nil, stackCount)
+			_, _, _, suggestedTTC, suggestedATT, suggestedAVG, suggestedTTCStack, suggestedATTStack, suggestedAVGStack, suggestedTTCWrit, suggestedATTWrit, suggestedAVGWrit, _, _, suggestedMM, suggestedMMStack, suggestedMMWrit = KelaPadUI.GetEffectOfDeal (priceInfoTTC, priceInfoATT, selectedData, nil, stackCount)
 		end
 		
 		local footer = control:GetNamedChild("Footer")
@@ -508,7 +508,7 @@ function KPUI_PreviousListings_OnInitialize(control)
 			if not row then row = CreateControlFromVirtual("$(parent)row", control, "KPUI_PreviousListingsRow", count) end	
 			
 			row:GetNamedChild("Guild"):SetText(color:Colorize(listingItem["guildName"]))
-			row:GetNamedChild("Result"):SetText(KPUI_LISTING_RESULT_ICONS[listingItem["result"]] or "")
+			row:GetNamedChild("Result"):SetText(KelaPadUI.ListingResultIcons[listingItem["result"]] or "")
 			row:GetNamedChild("Period"):SetText(periodValue)
 			row:GetNamedChild("PriceForOne"):SetText(KelaPadUI.LocalizedFormatNumber(listingItem["desiredPrice"]/listingItem["stackCount"]))
 			
@@ -659,11 +659,11 @@ function KPUI_OtherQualityInfo_OnInitialize(control)
 		local trueTTCEpic, trueATTEpic, priceInfoTTCEpic, priceInfoATTEpic
 		local trueTTCLegendary, trueATTLegendary, priceInfoTTCLegendary, priceInfoATTLegendary
 
-		if normalItemLink then trueTTCNormal, trueATTNormal, priceInfoTTCNormal, priceInfoATTNormal = KelaGetPriceInfoTTCATT(normalItemLink) end
-		if fineItemLink then trueTTCFine, trueATTFine, priceInfoTTCFine, priceInfoATTFine = KelaGetPriceInfoTTCATT(fineItemLink) end
-		if superiorItemLink then trueTTCSuperior, trueATTSuperior, priceInfoTTCSuperior, priceInfoATTSuperior = KelaGetPriceInfoTTCATT(superiorItemLink) end
-		if epicItemLink then trueTTCEpic, trueATTEpic, priceInfoTTCEpic, priceInfoATTEpic = KelaGetPriceInfoTTCATT(epicItemLink) end
-		if legendaryItemLink then trueTTCLegendary, trueATTLegendary, priceInfoTTCLegendary, priceInfoATTLegendary = KelaGetPriceInfoTTCATT(legendaryItemLink) end
+		if normalItemLink then trueTTCNormal, trueATTNormal, priceInfoTTCNormal, priceInfoATTNormal = KelaPadUI.GetPriceInfoTTCATT(normalItemLink) end
+		if fineItemLink then trueTTCFine, trueATTFine, priceInfoTTCFine, priceInfoATTFine = KelaPadUI.GetPriceInfoTTCATT(fineItemLink) end
+		if superiorItemLink then trueTTCSuperior, trueATTSuperior, priceInfoTTCSuperior, priceInfoATTSuperior = KelaPadUI.GetPriceInfoTTCATT(superiorItemLink) end
+		if epicItemLink then trueTTCEpic, trueATTEpic, priceInfoTTCEpic, priceInfoATTEpic = KelaPadUI.GetPriceInfoTTCATT(epicItemLink) end
+		if legendaryItemLink then trueTTCLegendary, trueATTLegendary, priceInfoTTCLegendary, priceInfoATTLegendary = KelaPadUI.GetPriceInfoTTCATT(legendaryItemLink) end
 
 
 		if trueATTNormal then
