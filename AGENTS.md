@@ -144,14 +144,14 @@ each one exists because the shortcut it forbids shipped a defect.
   `KelaGetDailyResetBoundary` and `KelaGetPledgeDungeon` (dashboard), and the
   trading-house helpers exported on `KelaPadUI.TradingHouse` in
   `kpui_tradinghouse_shared.lua`.
-- Prefer registering hooks and scene callbacks in `KelaSetup*()` functions;
+- Prefer registering hooks and scene callbacks in `KelaPadUI.Setup*()` functions;
   file-scope registration depends on manifest order.
 - Startup is eager. Do not reintroduce lazy loading for sets or trading history.
 
 ## UI construction: Lua first, XML frozen
 
 - Do not add XML files or XML-defined controls. Build UI in Lua from a
-  `KelaSetup*()` function with `WINDOW_MANAGER:CreateControl`, `CreateControl`,
+  `KelaPadUI.Setup*()` function with `WINDOW_MANAGER:CreateControl`, `CreateControl`,
   `CreateControlFromVirtual` for core templates, `ZO_ObjectPool` for reusable
   rows, and `KelaPadUI.Const.TextStyles` for text.
 - The seven XML files in the audit's `XML_ALLOWLIST` are frozen legacy. Edit one
@@ -166,7 +166,7 @@ each one exists because the shortcut it forbids shipped a defect.
 
 - A gated load-time feature needs a setting ID/default in
   `kpui_core/kpui_settings_gamepad.lua`, a `KELA_*` string in
-  `kpui_lang/en.lua`, settings metadata/order, and a gated `KelaSetup*()` call in
+  `kpui_lang/en.lua`, settings metadata/order, and a gated `KelaPadUI.Setup*()` call in
   `KelaPadUI.lua`. See `docs/SETTINGS.md`.
 - Most feature toggles are reload-gated; the PS5 button map is the exception.
 - Setting IDs are private to `KelaPadUI.Setting.SYSTEM` (`7000`) and named

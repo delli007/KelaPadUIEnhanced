@@ -80,7 +80,7 @@ local function Apply()
 	end
 end
 
-function KelaSetupResourceBars()
+function KelaPadUI.SetupResourceBars()
 	if KelaPadUI.KelaResourceBarsInitialized then
 		return
 	end

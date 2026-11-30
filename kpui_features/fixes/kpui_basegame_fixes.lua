@@ -282,7 +282,7 @@ local function KelaRefreshActivityFinderCategories()
 	root:RefreshList()
 end
 
-function KelaSetupBaseGameFixes()
+function KelaPadUI.SetupBaseGameFixes()
 	kelaBaseGameFixesEnabled = true
 
 	KelaRegisterScoreboardKeybinds(BATTLEGROUND_SCOREBOARD_END_OF_GAME_SCENE, true)

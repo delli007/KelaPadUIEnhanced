@@ -1946,7 +1946,7 @@ end
 
 local initialized = false
 
-function KelaSetupTraitResearch()
+function KelaPadUI.SetupTraitResearch()
 	if initialized then
 		return
 	end

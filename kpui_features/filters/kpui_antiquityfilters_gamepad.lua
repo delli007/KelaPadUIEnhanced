@@ -10,7 +10,7 @@ local function AnySelected(values)
     return next(values) ~= nil
 end
 
-function KelaAntiquityFiltersActive()
+local function KelaAntiquityFiltersActive()
     return filters.text ~= "" or AnySelected(filters.difficulty) or AnySelected(filters.rarity)
         or AnySelected(filters.type) or AnySelected(filters.lead) or AnySelected(filters.recovered)
         or AnySelected(filters.codex)
@@ -58,7 +58,7 @@ local function FragmentMatches(item, needle)
     return LeadStatusMatches(item)
 end
 
-function KelaAntiquityMatchesFilters(antiquityData, setData)
+local function KelaAntiquityMatchesFilters(antiquityData, setData)
     if not KelaAntiquityFiltersActive() or not IsInGamepadPreferredMode() then return true end
     local target = setData or antiquityData
     if not target then return true end
@@ -87,7 +87,7 @@ function KelaAntiquityMatchesFilters(antiquityData, setData)
     return AnyChild(setData, function(item) return FragmentMatches(item, fragmentNeedle) end)
 end
 
-function KelaFilterAntiquityScrollData(listObject)
+local function KelaFilterAntiquityScrollData(listObject)
     if not KelaAntiquityFiltersActive() or not IsInGamepadPreferredMode() then return end
     local listControl = listObject:GetListControl()
     if not listControl then return end
@@ -301,7 +301,7 @@ local function AddCategoryKeybinds(screen)
     AddKeybind(screen.subcategoryList and screen.subcategoryList.keybindStripDescriptor)
 end
 
-function KelaSetupAntiquityFilters()
+function KelaPadUI.SetupAntiquityFilters()
     if initialized or not ANTIQUITY_DATA_MANAGER or not ZO_AntiquityJournalGamepad or not ZO_AntiquityJournalListGamepad then return end
     initialized = true
     ZO_PreHook(ZO_AntiquityJournalListGamepad, "CommitScrollList", KelaFilterAntiquityScrollData)

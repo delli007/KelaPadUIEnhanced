@@ -253,7 +253,7 @@ local function RegisterDialog(screen)
     })
 end
 
-function KelaSetupRecipeFilters()
+function KelaPadUI.SetupRecipeFilters()
     if initialized then
         return
     end
@@ -264,7 +264,7 @@ function KelaSetupRecipeFilters()
         if not retryRegistered then
             retryRegistered = true
             EVENT_MANAGER:RegisterForEvent(RETRY_EVENT_NAME, EVENT_CRAFTING_STATION_INTERACT, function()
-                zo_callLater(KelaSetupRecipeFilters, 0)
+                zo_callLater(KelaPadUI.SetupRecipeFilters, 0)
             end)
         end
         return

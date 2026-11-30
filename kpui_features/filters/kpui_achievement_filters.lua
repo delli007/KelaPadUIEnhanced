@@ -224,7 +224,7 @@ local function RegisterDialog(screen)
     })
 end
 
-function KelaSetupAchievementFilters()
+function KelaPadUI.SetupAchievementFilters()
     if initialized then return end
     local screen = ACHIEVEMENTS_GAMEPAD
     local scene = ACHIEVEMENTS_GAMEPAD_SCENE
@@ -232,7 +232,7 @@ function KelaSetupAchievementFilters()
         if not retryRegistered then
             retryRegistered = true
             EVENT_MANAGER:RegisterForEvent(EVENT_NAME, EVENT_PLAYER_ACTIVATED, function()
-                zo_callLater(KelaSetupAchievementFilters, 0)
+                zo_callLater(KelaPadUI.SetupAchievementFilters, 0)
             end)
         end
         return

@@ -134,7 +134,7 @@ local function ApplyHiddenEntryName(control, data)
     end
 end
 
-function KelaSetupAntiquityLeadInfo()
+function KelaPadUI.SetupAntiquityLeadInfo()
     if kelaAntiquityLeadSetupDone then return end
     if not ZO_AntiquityJournalListGamepad then return end
 

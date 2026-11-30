@@ -511,7 +511,7 @@ local function OnCategoryToggled()
 	end
 end
 
-function KelaSetupAccountSettings()
+function KelaPadUI.SetupAccountSettings()
 	if KelaPadUI.KelaAccountSettingsInitialized then
 		return
 	end

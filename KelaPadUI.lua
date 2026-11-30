@@ -87,7 +87,7 @@ KelaPadUI.OptionsRootScene:AddFragment(GAMEPAD_MENU_SOUND_FRAGMENT)
 KelaPadUI.OptionsRootScene:AddFragment(KelaPadUI.OptionsFragment)
 KelaPadUI.OptionsRootScene:AddFragment(KelaPadUI.Options:GetHeaderFragment())
 
-function KelaSetupTooltips()
+function KelaPadUI.SetupTooltips()
 	local tooltipLeft = GAMEPAD_TOOLTIPS:GetTooltip(GAMEPAD_LEFT_TOOLTIP)
 	local tooltipRight = GAMEPAD_TOOLTIPS:GetTooltip(GAMEPAD_RIGHT_TOOLTIP)	
 
@@ -152,22 +152,22 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	end
 
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS) then
-		KelaSetupAntiquityLeadInfo()
+		KelaPadUI.SetupAntiquityLeadInfo()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_TRAIT_RESEARCH_ENABLED) then
-		KelaSetupTraitResearch()
+		KelaPadUI.SetupTraitResearch()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS) then
-		KelaSetupAntiquityFilters()
-		KelaSetupMenuFilters()
-		KelaSetupRecipeFilters()
-		KelaSetupAchievementFilters()
+		KelaPadUI.SetupAntiquityFilters()
+		KelaPadUI.SetupMenuFilters()
+		KelaPadUI.SetupRecipeFilters()
+		KelaPadUI.SetupAchievementFilters()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FIXES_BG_U51) then
-		KelaSetupBaseGameFixes()
+		KelaPadUI.SetupBaseGameFixes()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU) then
-		KelaSetupGroupMenuFix()
+		KelaPadUI.SetupGroupMenuFix()
 	end
 
 	KelaPadUI.SetsList:SetMasterSetsList()
@@ -180,8 +180,8 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	end
 
 	-- Extra functions added
-	KelaSetupTooltips()
-	KelaSetupPS5ButtonMap()
+	KelaPadUI.SetupTooltips()
+	KelaPadUI.SetupPS5ButtonMap()
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_COMPANION) then
 		KelaPadUI.SetupCompanionInfo()
 		KelaPadUI.SetupCompanionCollections()
@@ -207,13 +207,13 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	KelaPadUI.SetupRaidificator()
 	KelaPadUI.SetupFightStats()
 	-- Always set up: each category checks its setting, so the toggle needs no reload.
-	KelaSetupAccountSettings()
+	KelaPadUI.SetupAccountSettings()
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_ACTIONBAR_ENABLED) then
-		KelaSetupActionBar()
+		KelaPadUI.SetupActionBar()
 	end
 	-- Always set up: it does nothing while the shift is 0.
-	KelaSetupResourceBars()
-	KelaSetupHudPreview()
+	KelaPadUI.SetupResourceBars()
+	KelaPadUI.SetupHudPreview()
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK) then
 		KelaPadUI.SetupPAJunk()
 	end

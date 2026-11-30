@@ -210,7 +210,7 @@ local function InitializeBook(state, screen, scene)
     return true
 end
 
-function KelaSetupMenuFilters()
+function KelaPadUI.SetupMenuFilters()
     local reconstructReady = InitializeBook(reconstructState, ZO_RETRAIT_STATION_RECONSTRUCT_GAMEPAD, GAMEPAD_RECONSTRUCT_SCENE)
     local collectionsReady = InitializeBook(collectionsState, GAMEPAD_ITEM_SETS_BOOK, GAMEPAD_ITEM_SETS_BOOK_SCENE)
     if reconstructReady and collectionsReady then
@@ -224,7 +224,7 @@ function KelaSetupMenuFilters()
         -- created yet at add-on load.  Each book is installed only once.
         retryRegistered = true
         local function RetrySetup()
-            zo_callLater(KelaSetupMenuFilters, 0)
+            zo_callLater(KelaPadUI.SetupMenuFilters, 0)
         end
         EVENT_MANAGER:RegisterForEvent(RETRY_EVENT_NAME, EVENT_PLAYER_ACTIVATED, RetrySetup)
         EVENT_MANAGER:RegisterForEvent(RETRY_EVENT_NAME, EVENT_RETRAIT_STATION_INTERACT_START, RetrySetup)

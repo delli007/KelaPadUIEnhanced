@@ -835,7 +835,7 @@ local function OnPlayerActivated()
 	RefreshAll()
 end
 
-function KelaSetupActionBar()
+function KelaPadUI.SetupActionBar()
 	if KelaPadUI.KelaActionBarInitialized then
 		return
 	end

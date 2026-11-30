@@ -305,7 +305,7 @@ end
 
 local KELA_PS5_BUTTON_MAP_CHANGED = "KELA_PS5_BUTTON_MAP_CHANGED"
 
-function KelaSetupPS5ButtonMap()
+function KelaPadUI.SetupPS5ButtonMap()
     if KelaPadUI.KelaPS5ButtonMapInitialized then
         return
     end
