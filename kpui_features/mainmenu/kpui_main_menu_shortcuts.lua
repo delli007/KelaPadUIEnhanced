@@ -313,7 +313,7 @@ local function BuildQuickAccessSubmenu()
             data.postPadding = QUICK_ACCESS_HEADER_PADDING
         end
 
-        local entry = KelaCreateMainMenuEntry(data)
+        local entry = KelaPadUI.CreateMainMenuEntry(data)
         entry:SetEnabled(quickEntry.enabled())
         entry.id = index
         subMenu[index] = entry
@@ -491,12 +491,12 @@ local function AddQuickAccessKeybind()
     })
 end
 
-function KelaSetupMainMenuShortcuts()
+function KelaPadUI.SetupMainMenuShortcuts()
     if not IsQuickAccessEnabled() then
         return
     end
 
-    if not KelaCreateMainMenuEntry or not PLAYER_SUBMENU_SCENE then
+    if not KelaPadUI.CreateMainMenuEntry or not PLAYER_SUBMENU_SCENE then
         return
     end
 

@@ -145,7 +145,7 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 
 	KelaPadUI.InitializeSettings()
 
-	KelaSetupMainMenuHeader()
+	KelaPadUI.SetupMainMenuHeader()
 
 	local function IsFeatureEnabled(settingId)
 		return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, settingId)
@@ -183,23 +183,23 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	KelaSetupTooltips()
 	KelaSetupPS5ButtonMap()
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_COMPANION) then
-		KelaSetupCompanionInfo()
-		KelaSetupCompanionCollections()
+		KelaPadUI.SetupCompanionInfo()
+		KelaPadUI.SetupCompanionCollections()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER) then
-		KelaSetupDungeonFinder()
+		KelaPadUI.SetupDungeonFinder()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS) then
-		KelaSetupChatTools()
+		KelaPadUI.SetupChatTools()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY) then
-		KelaSetupMapRally()
+		KelaPadUI.SetupMapRally()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS) then
-		KelaSetupMainMenuShortcuts()
+		KelaPadUI.SetupMainMenuShortcuts()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD) then
-		KelaSetupMainMenuDashboard()
+		KelaPadUI.SetupMainMenuDashboard()
 	end
 	-- Always set up: each menu entry checks its setting whenever the menu is built.
 	KelaPadUI.SetupCharacterKnowledge()
@@ -215,7 +215,7 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	KelaSetupResourceBars()
 	KelaSetupHudPreview()
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK) then
-		KelaSetupPAJunk()
+		KelaPadUI.SetupPAJunk()
 	end
 end
 

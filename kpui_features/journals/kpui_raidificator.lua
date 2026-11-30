@@ -185,8 +185,8 @@ local function GetTimeCutoff(range)
 		return nil
 	elseif range == TIME_TODAY then
 		-- The daily reset that just passed.
-		if KelaGetDailyResetBoundary then
-			return KelaGetDailyResetBoundary(GetTimeStamp()) - SECONDS_PER_DAY
+		if KelaPadUI.GetDailyResetBoundary then
+			return KelaPadUI.GetDailyResetBoundary(GetTimeStamp()) - SECONDS_PER_DAY
 		end
 		return GetTimeStamp() - SECONDS_PER_DAY
 	end

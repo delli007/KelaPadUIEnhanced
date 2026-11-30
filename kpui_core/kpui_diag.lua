@@ -128,11 +128,11 @@ SLASH_COMMANDS["/keladiag"] = function()
 			tostring(MAIN_MENU_GAMEPAD ~= nil),
 			tostring(MAIN_MENU_GAMEPAD_SCENE and MAIN_MENU_GAMEPAD_SCENE:IsShowing()))
 		log("setupFunction=%s | pledgeReportFunction=%s",
-			tostring(type(KelaSetupMainMenuDashboard) == "function"),
-			tostring(type(KelaGetPledgeReport) == "function"))
+			tostring(type(KelaPadUI.SetupMainMenuDashboard) == "function"),
+			tostring(type(KelaPadUI.GetPledgeReport) == "function"))
 
-		if type(KelaGetPledgeReport) == "function" then
-			local ok, report = pcall(KelaGetPledgeReport)
+		if type(KelaPadUI.GetPledgeReport) == "function" then
+			local ok, report = pcall(KelaPadUI.GetPledgeReport)
 			if ok and type(report) == "table" then
 				for i = 1, 3 do
 					local pledge = report[i]
@@ -373,7 +373,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 		log("savedTable=%s | character=%s | completeToday=%d | dungeons=%s",
 			tostring(all ~= nil), tostring(characterId), #done, table.concat(done, ","))
 
-		local report = KelaGetPledgeReport and KelaGetPledgeReport(true) or {}
+		local report = KelaPadUI.GetPledgeReport and KelaPadUI.GetPledgeReport(true) or {}
 		for _, entry in ipairs(report) do
 			local saved = state and type(state.ids) == "table" and state.ids[entry.dungeon]
 			log("pledge=%s | giver=%s | complete=%s", tostring(entry.dungeon), tostring(entry.giver), tostring(saved ~= nil))
@@ -425,7 +425,7 @@ SLASH_COMMANDS["/keladiag"] = function()
 			"GetQuestType", "GetQuestZoneId", "HasCompletedQuest",
 			"GetCurrentCharacterId", "GetTimeStamp", "GetTimeUntilNextDailyLoginRewardClaimS",
 			"GetTimedActivityTypeResetTimeS",
-			"KelaGetPledgeReport", "GetLFGCooldownTimeRemainingSeconds",
+			"GetLFGCooldownTimeRemainingSeconds",
 			"GetNumEventAnnouncements", "GetEventAnnouncementNameByIndex",
 		}
 		local missing = {}
@@ -433,6 +433,9 @@ SLASH_COMMANDS["/keladiag"] = function()
 			if type(_G[name]) ~= "function" then
 				missing[#missing + 1] = name
 			end
+		end
+		if type(KelaPadUI.GetPledgeReport) ~= "function" then
+			missing[#missing + 1] = "KelaPadUI.GetPledgeReport"
 		end
 		log("missing=%s", #missing > 0 and table.concat(missing, ",") or "none")
 	end)

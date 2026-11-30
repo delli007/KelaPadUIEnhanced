@@ -588,7 +588,7 @@ end
 
 local companionCollectionsInitialized = false
 
-function KelaSetupCompanionCollections()
+function KelaPadUI.SetupCompanionCollections()
     if companionCollectionsInitialized then
         return
     end

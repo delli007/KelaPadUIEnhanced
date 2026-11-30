@@ -570,7 +570,7 @@ local function InstallPAJunkHook()
     end)
 end
 
-function KelaSetupPAJunk()
+function KelaPadUI.SetupPAJunk()
     if not IsPAJunkSettingEnabled() then
         return
     end

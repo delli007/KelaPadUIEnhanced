@@ -83,6 +83,6 @@ local function Add_Enhanced_Companion_Information()
 end
 
 
-function KelaSetupCompanionInfo()
+function KelaPadUI.SetupCompanionInfo()
     Add_Enhanced_Companion_Information()
 end

@@ -72,7 +72,7 @@ local function AddChatCommands()
 	SLASH_COMMANDS['/link'] = SLASH_COMMANDS['/linkachievement']
 end
 
-function KelaSetupChatTools()
+function KelaPadUI.SetupChatTools()
 	if KelaPadUI.KelaChatToolsInitialized then
 		return
 	end

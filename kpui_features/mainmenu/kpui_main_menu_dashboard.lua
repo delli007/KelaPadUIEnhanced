@@ -156,10 +156,10 @@ local dashboardPollCount = 0
 
 -- Dungeon name from an Undaunted pledge quest name. The "Pledge: " prefix is
 -- English only (tracked in the open-work list); shared with the dungeon finder.
-function KelaGetPledgeDungeon(questName)
+function KelaPadUI.GetPledgeDungeon(questName)
     return string.match(questName or "", "^Pledge: (.+)$")
 end
-local GetPledgeDungeon = KelaGetPledgeDungeon
+local GetPledgeDungeon = KelaPadUI.GetPledgeDungeon
 
 -- The daily reset boundary.  GetTimedActivityTypeResetTimeS returns 0 on some
 -- realms, so the daily-login-reward timer is the primary source: a remaining
@@ -244,7 +244,7 @@ end
 
 -- Next daily reset (absolute seconds). Shared with the dungeon finder's pledge
 -- rotation so both agree on which day it is.
-function KelaGetDailyResetBoundary(now)
+function KelaPadUI.GetDailyResetBoundary(now)
     return (ComputeResetBoundary(now))
 end
 
@@ -415,7 +415,7 @@ local function ScanJournalDailyQuests()
 end
 
 local function GetTodayPledges(journal)
-    local pledges = KelaGetPledgeReport and KelaGetPledgeReport(true) or {}
+    local pledges = KelaPadUI.GetPledgeReport and KelaPadUI.GetPledgeReport(true) or {}
     for _, pledge in ipairs(pledges) do
         pledge.state = journal.pledges[pledge.dungeon]
     end
@@ -1530,7 +1530,7 @@ local function OnPlayerActivatedPopulate()
     end
 end
 
-function KelaSetupMainMenuDashboard()
+function KelaPadUI.SetupMainMenuDashboard()
     if built then
         return
     end

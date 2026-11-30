@@ -108,7 +108,7 @@ local KELAPADUI_MENU_ENTRY_DATA =
 }
 
 -- Shared with kpui_main_menu_shortcuts.lua for the Quick Access submenu entries.
-function KelaCreateMainMenuEntry(data)
+function KelaPadUI.CreateMainMenuEntry(data)
     local name = data.name
     if type(name) == "function" then
         name = "" --will be updated whenever the list is generated
@@ -133,13 +133,13 @@ function KelaCreateMainMenuEntry(data)
 end
 
 -- Create the Kela Menu
-local kelaEntry = KelaCreateMainMenuEntry(KELAPADUI_MENU_ENTRY_DATA)
+local kelaEntry = KelaPadUI.CreateMainMenuEntry(KELAPADUI_MENU_ENTRY_DATA)
 
 -- Add the Sub Menu
 if KELAPADUI_MENU_ENTRY_DATA.subMenu then
     kelaEntry.subMenu = {}
     for submenuEntryId, subMenuData in ipairs(KELAPADUI_MENU_ENTRY_DATA.subMenu) do
-        local newSubMenuEntry = KelaCreateMainMenuEntry(subMenuData)
+        local newSubMenuEntry = KelaPadUI.CreateMainMenuEntry(subMenuData)
         newSubMenuEntry.id = submenuEntryId
         table.insert(kelaEntry.subMenu, newSubMenuEntry)
     end
@@ -182,7 +182,7 @@ local function ApplySubMenuHeader()
 	end
 end
 
-function KelaSetupMainMenuHeader()
+function KelaPadUI.SetupMainMenuHeader()
 	ApplySubMenuHeader()
 
 	if not MAIN_MENU_GAMEPAD_SCENE or MAIN_MENU_GAMEPAD_SCENE.kelaMenuHeaderRegistered then
