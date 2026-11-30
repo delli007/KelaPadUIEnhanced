@@ -27,7 +27,7 @@ local hookTradingHouseAlready = false
 local hookBankingAlready = false
 local hookStoregAlready = false
 
-function KelaSetupCraftingStation()
+function KelaPadUI.SetupCraftingStation()
 
 	if not hookCraftingStationAlready then
 
@@ -71,7 +71,7 @@ function KelaSetupCraftingStation()
 							control.tooltip:ClearAnchors()
 							control.tooltip:SetAnchor(BOTTOM, ingredientsBar, TOP, -254, -25)
 							local maxIterations = GetMaxIterationsPossibleForAlchemyItem(control:GetAllCraftingBagAndSlots())
-							KelaLayoutAlchemyTradingTooltip(ctlAlchemyTooltip, itemLink, maxIterations)
+							KelaPadUI.LayoutAlchemyTradingTooltip(ctlAlchemyTooltip, itemLink, maxIterations)
 							ctlAlchemyTooltip:SetHidden(false) 
 						else
 							control.tooltip:ClearAnchors()
@@ -172,7 +172,7 @@ function KelaSetupCraftingStation()
 				if ctlEnchantingTooltip and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING) then 
 					local itemLink = GetEnchantingResultingItemLink(control:GetAllCraftingBagAndSlots())				
 					local maxIterations = GetMaxIterationsPossibleForEnchantingItem(control:GetAllCraftingBagAndSlots())				
-					KelaLayoutEnchantingTradingTooltip(ctlEnchantingTooltip, itemLink, maxIterations)
+					KelaPadUI.LayoutEnchantingTradingTooltip(ctlEnchantingTooltip, itemLink, maxIterations)
 					ctlEnchantingTooltip:SetHidden(false) 
 				end
 			elseif control:IsExtractable() and control.extractionSlot:HasOneItem() then
@@ -234,7 +234,7 @@ function KelaSetupCraftingStation()
 			local recipeListIndex, recipeIndex = selectedData.recipeListIndex, selectedData.recipeIndex
 			-- trading tooltip
 			if TRADING_CONTROLS.ctlProvisionerTooltip then
-				KelaLayoutProvisionerTradingTooltip(TRADING_CONTROLS.ctlProvisionerTooltip, recipeListIndex, recipeIndex, selectedData)
+				KelaPadUI.LayoutProvisionerTradingTooltip(TRADING_CONTROLS.ctlProvisionerTooltip, recipeListIndex, recipeIndex, selectedData)
 				TRADING_CONTROLS.ctlProvisionerTooltip:SetHidden(false)
 			end
 		end)
@@ -440,7 +440,7 @@ function KelaSetupCraftingStation()
 	end
 end	
 
-function KelaSetupTradingHouse()
+function KelaPadUI.SetupTradingHouse()
 	if not TradingHouse.buyingData or not TradingHouse.listingData then
 		return
 	end

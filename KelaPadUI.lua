@@ -175,8 +175,8 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	local hasTradingProvider = TamrielTradeCentre ~= nil or ArkadiusTradeTools ~= nil or MasterMerchant ~= nil
 	if hasTradingProvider and IsFeatureEnabled(KelaPadUI.Setting.PANEL_TRADE_ENABLED) then
 		KelaPadUI.InitializeTradingHistory()
-		KelaSetupTradingHouse()
-		KelaSetupCraftingStation()
+		KelaPadUI.SetupTradingHouse()
+		KelaPadUI.SetupCraftingStation()
 	end
 
 	-- Extra functions added

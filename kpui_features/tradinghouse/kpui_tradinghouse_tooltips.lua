@@ -116,15 +116,15 @@ local function LayoutStationTradingTooltip(station, tooltip, itemLink, icon, sta
 	end
 end
 
-function KelaLayoutEnchantingTradingTooltip(tooltip, itemLink, maxIterations, itemUniqueId)
+function KelaPadUI.LayoutEnchantingTradingTooltip(tooltip, itemLink, maxIterations, itemUniqueId)
 	LayoutStationTradingTooltip("enchanting", tooltip, itemLink, GetItemLinkIcon(itemLink), maxIterations, nil, itemUniqueId)
 end
 
-function KelaLayoutAlchemyTradingTooltip(tooltip, itemLink, maxIterations)
+function KelaPadUI.LayoutAlchemyTradingTooltip(tooltip, itemLink, maxIterations)
 	LayoutStationTradingTooltip("alchemy", tooltip, itemLink, GetItemLinkIcon(itemLink), maxIterations)
 end
 
-function KelaLayoutProvisionerTradingTooltip(tooltip, recipeListIndex, recipeIndex, selectedData)
+function KelaPadUI.LayoutProvisionerTradingTooltip(tooltip, recipeListIndex, recipeIndex, selectedData)
 	local _, icon = GetRecipeResultItemInfo(recipeListIndex, recipeIndex)
 	local itemLink = GetRecipeResultItemLink(recipeListIndex, recipeIndex)
 	LayoutStationTradingTooltip("provisioner", tooltip, itemLink, icon, selectedData and selectedData.stackCount, selectedData)
