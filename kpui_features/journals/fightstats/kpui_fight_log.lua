@@ -19,7 +19,7 @@
 -- "G" a hit on a group member, "D" a dodge, "E" a group member's effect change,
 -- "S" your combat state (the game event's arguments after the event code).
 
-KPUI_FIGHT_LOG = {}
+KelaPadUI.FightLog = {}
 
 local CHUNK_BYTES = 1000
 local MAX_FIELD_BYTES = 200
@@ -28,7 +28,7 @@ local MAX_LOG_BYTES = 8 * 1024 * 1024
 local LOG_VERSION = 1
 
 -- Read by the setting's help text.
-KPUI_FIGHT_LOG.MAX_BYTES = MAX_LOG_BYTES
+KelaPadUI.FightLog.MAX_BYTES = MAX_LOG_BYTES
 
 local recording = false
 local current = nil
@@ -102,7 +102,7 @@ end
 
 -- Adds one event. `code` names the stream; the rest are the handler's arguments
 -- after the event code or callback type.
-function KPUI_FIGHT_LOG.Add(code, ...)
+function KelaPadUI.FightLog.Add(code, ...)
 	local log = current
 	if not recording or not log or log.truncated then
 		return
@@ -128,30 +128,30 @@ end
 
 -- A handler that logs its call under `code`, then runs. Keep the returned
 -- function: unregistering needs the same one.
-function KPUI_FIGHT_LOG.Wrap(code, handler)
+function KelaPadUI.FightLog.Wrap(code, handler)
 	return function(eventCode, ...)
 		if recording then
-			KPUI_FIGHT_LOG.Add(code, ...)
+			KelaPadUI.FightLog.Add(code, ...)
 		end
 		return handler(eventCode, ...)
 	end
 end
 
-function KPUI_FIGHT_LOG.IsWanted()
+function KelaPadUI.FightLog.IsWanted()
 	return KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG) == true
 end
 
-function KPUI_FIGHT_LOG.IsRecording()
+function KelaPadUI.FightLog.IsRecording()
 	return recording
 end
 
 -- Starts a log for the next fight when the setting is on, or stops logging.
-function KPUI_FIGHT_LOG.Start()
-	recording = KPUI_FIGHT_LOG.IsWanted()
+function KelaPadUI.FightLog.Start()
+	recording = KelaPadUI.FightLog.IsWanted()
 	current = recording and NewLog() or nil
 end
 
-function KPUI_FIGHT_LOG.Stop()
+function KelaPadUI.FightLog.Stop()
 	recording = false
 	current = nil
 end
@@ -168,9 +168,9 @@ end
 
 -- The log of the fight that just ended (nil when logging is off or nothing
 -- was logged), and a new log for the next fight.
-function KPUI_FIGHT_LOG.Take()
+function KelaPadUI.FightLog.Take()
 	local log = current
-	KPUI_FIGHT_LOG.Start()
+	KelaPadUI.FightLog.Start()
 	if not log or log.events == 0 then
 		return nil
 	end
@@ -179,7 +179,7 @@ end
 
 -- Adds `from` after `into` (a battleground match keeps its fights' logs in
 -- order) and returns the result. Each fight's lines keep their own times.
-function KPUI_FIGHT_LOG.Append(into, from)
+function KelaPadUI.FightLog.Append(into, from)
 	if type(from) ~= "table" then
 		return into
 	end

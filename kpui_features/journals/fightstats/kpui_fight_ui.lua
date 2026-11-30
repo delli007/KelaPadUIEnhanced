@@ -1,12 +1,12 @@
 -- KelaPadUI Fight Stats: what the pages share, formatting, effect uptimes,
 -- offense against the caps, and the sheet sections more than one page draws.
--- Everything is handed to the pages through KPUI_FIGHT_STATS.UI.
+-- Everything is handed to the pages through KelaPadUI.FightStats.UI.
 
-local KIND_MATCH = KPUI_FIGHT_STATS.KIND_MATCH
-local CONTENT_BATTLEGROUND = KPUI_FIGHT_STATS.CONTENT_BATTLEGROUND
-local CONTENT_NAMES = KPUI_FIGHT_STATS.CONTENT_NAMES
-local GetClassIcon = KPUI_FIGHT_STATS.GetClassIcon
-local Effects = KPUI_FIGHT_STATS.Effects
+local KIND_MATCH = KelaPadUI.FightStats.KIND_MATCH
+local CONTENT_BATTLEGROUND = KelaPadUI.FightStats.CONTENT_BATTLEGROUND
+local CONTENT_NAMES = KelaPadUI.FightStats.CONTENT_NAMES
+local GetClassIcon = KelaPadUI.FightStats.GetClassIcon
+local Effects = KelaPadUI.FightStats.Effects
 
 local STYLES = KelaPadUI.Const.TextStyles
 local COLORS = KelaPadUI.Const.Colors
@@ -351,8 +351,8 @@ local ROLE_DD, ROLE_TANK, ROLE_HEAL = LFG_ROLE_DPS, LFG_ROLE_TANK, LFG_ROLE_HEAL
 -- LibCombat's state for a unit that died.
 local STATE_DEAD = LIBCOMBAT_STATE_DEAD or 1
 
-local DEBUFFS = KPUI_FIGHT_EFFECTS.debuffs
-local BUFFS = KPUI_FIGHT_EFFECTS.buffs
+local DEBUFFS = KelaPadUI.FightEffects.debuffs
+local BUFFS = KelaPadUI.FightEffects.buffs
 
 -- How much of `seconds` each known effect was up, from one effect list of
 -- { [abilityId] = seconds }. An effect with several sources, or a weapon and a
@@ -1278,7 +1278,7 @@ local function GetSharedDps(info)
 end
 
 
-KPUI_FIGHT_STATS.UI =
+KelaPadUI.FightStats.UI =
 {
 	STYLES = STYLES,
 	COLORS = COLORS,

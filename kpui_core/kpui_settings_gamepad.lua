@@ -502,7 +502,7 @@ local kela_SettingsData =
 				changedEvent = "KELA_FIGHT_STATS_SETTINGS_CHANGED",
 				-- Defined with the screen, which loads later; read when the help shows.
 				tooltipText = function()
-					return KelaGetFightStatsKeptTooltip and KelaGetFightStatsKeptTooltip() or ""
+					return KelaPadUI.GetFightStatsKeptTooltip and KelaPadUI.GetFightStatsKeptTooltip() or ""
 				end,
 				valueFormat = "%d",
 				minValue = 1,
@@ -520,7 +520,7 @@ local kela_SettingsData =
 				text = KELA_SETTINGS_FIGHT_STATS_LOG,
 				-- Defined with the screen, which loads later; read when the help shows.
 				tooltipText = function()
-					return KelaGetFightStatsLogTooltip and KelaGetFightStatsLogTooltip() or ""
+					return KelaPadUI.GetFightStatsLogTooltip and KelaPadUI.GetFightStatsLogTooltip() or ""
 				end,
 				events = { [true] = "KELA_FIGHT_STATS_SETTINGS_CHANGED", [false] = "KELA_FIGHT_STATS_SETTINGS_CHANGED" },
 				enabled = KelaFightStatsSettingsEnabled,

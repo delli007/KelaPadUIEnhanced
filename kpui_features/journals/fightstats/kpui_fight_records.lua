@@ -25,7 +25,7 @@
 -- setting and is never read or changed here.
 
 -- Shared by the Fight Stats files; filled in as they load.
-KPUI_FIGHT_STATS = KPUI_FIGHT_STATS or {}
+KelaPadUI.FightStats = KelaPadUI.FightStats or {}
 
 local EVENT_NAMESPACE = "KelaPadUI_FightStats"
 local SETTINGS_CHANGED_EVENT = "KELA_FIGHT_STATS_SETTINGS_CHANGED"
@@ -75,8 +75,8 @@ local registered = false
 
 -- Tells the screen (kpui_fight_screen.lua) when the records change.
 local function NotifyChanged()
-	if KPUI_FIGHT_STATS.OnRecordsChanged then
-		KPUI_FIGHT_STATS.OnRecordsChanged()
+	if KelaPadUI.FightStats.OnRecordsChanged then
+		KelaPadUI.FightStats.OnRecordsChanged()
 	end
 end
 
@@ -91,7 +91,7 @@ local function IsLibCombatLoaded()
 		and LIBCOMBAT_EVENT_FIGHTSUMMARY ~= nil
 end
 
-function KelaIsFightStatsAvailable()
+function KelaPadUI.IsFightStatsAvailable()
 	return IsLibCombatLoaded()
 		and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_FIGHT_STATS)
 end
@@ -109,7 +109,7 @@ local function FormatMemory(bytes)
 end
 
 -- The help text of the "Fights kept" slider: what the current value costs.
-function KelaGetFightStatsKeptTooltip()
+function KelaPadUI.GetFightStatsKeptTooltip()
 	local kept = GetKept()
 	return zo_strformat(GetString(KELA_SETTINGS_FIGHT_STATS_KEPT_TOOLTIP), FormatMemory(kept * BYTES_PER_ENTRY))
 end
@@ -125,12 +125,12 @@ local LOG_BYTES_PER_MINUTE_LOW, LOG_BYTES_PER_MINUTE_HIGH = 50 * 1024, 600 * 102
 
 -- The help text of "Record full fight log": the estimate, then what the
 -- newest saved log really took.
-function KelaGetFightStatsLogTooltip()
+function KelaPadUI.GetFightStatsLogTooltip()
 	local text = zo_strformat(GetString(KELA_SETTINGS_FIGHT_STATS_LOG_TOOLTIP),
 		FormatMemory(LOG_BYTES_PER_MINUTE_LOW) .. " - " .. FormatMemory(LOG_BYTES_PER_MINUTE_HIGH),
 		LOG_FIGHTS_KEPT,
-		FormatMemory(LOG_FIGHTS_KEPT * (KPUI_FIGHT_LOG and KPUI_FIGHT_LOG.MAX_BYTES or 0)))
-	for _, record in ipairs(KPUI_FIGHT_STATS.GetRecords and KPUI_FIGHT_STATS.GetRecords() or {}) do
+		FormatMemory(LOG_FIGHTS_KEPT * (KelaPadUI.FightLog and KelaPadUI.FightLog.MAX_BYTES or 0)))
+	for _, record in ipairs(KelaPadUI.FightStats.GetRecords and KelaPadUI.FightStats.GetRecords() or {}) do
 		if type(record.log) == "table" and type(record.log.bytes) == "number" then
 			local seconds = zo_round(record.duration or 0)
 			text = text .. "\n\n" .. zo_strformat(GetString(KELA_SETTINGS_FIGHT_STATS_LOG_NEWEST),
@@ -589,8 +589,8 @@ local function AddToSession(fight, detail, log)
 	s.combatTime = s.combatTime + (fight.combattime or 0)
 	s.groupDamage = s.groupDamage + (fight.groupDamageOut or 0)
 	GetEnemies(fight.units, s.enemies)
-	s.detail = KPUI_FIGHT_TALLY.Merge(s.detail, detail)
-	s.log = KPUI_FIGHT_LOG.Append(s.log, log)
+	s.detail = KelaPadUI.FightTally.Merge(s.detail, detail)
+	s.log = KelaPadUI.FightLog.Append(s.log, log)
 	if type(fight.charData) == "table" then
 		-- The character and loadout of the latest fight stand for the match;
 		-- only copies are kept, never LibCombat's own tables.
@@ -664,12 +664,12 @@ local SHARED_STATS_SETTLE_MS = 3000
 
 local function RefreshSharedStatsLater(record)
 	local roster = record and record.detail and record.detail.roster
-	if not roster or next(roster) == nil or not KPUI_FIGHT_TALLY.HasGroupStats() then
+	if not roster or next(roster) == nil or not KelaPadUI.FightTally.HasGroupStats() then
 		return
 	end
 	zo_callLater(function()
 		local changed = false
-		for name, stats in pairs(KPUI_FIGHT_TALLY.ReadGroupStats()) do
+		for name, stats in pairs(KelaPadUI.FightTally.ReadGroupStats()) do
 			if roster[name] then
 				roster[name].shared = stats
 				changed = true
@@ -687,7 +687,7 @@ local function OnFightSummary(_, fight)
 		return
 	end
 	-- Always taken, so the counters start over for the next fight.
-	local detail, log = KPUI_FIGHT_TALLY.Take(fight)
+	local detail, log = KelaPadUI.FightTally.Take(fight)
 	local context = GetContext()
 	-- A fight that finishes after you left the match still belongs to it.
 	local inMatch = context == CONTEXT_BATTLEGROUND
@@ -719,7 +719,7 @@ local function IsMatchSettling()
 end
 
 local function ShouldRecord()
-	if not KelaIsFightStatsAvailable() then
+	if not KelaPadUI.IsFightStatsAvailable() then
 		return false
 	end
 	local battlegrounds = KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS)
@@ -741,11 +741,11 @@ local function UpdateRegistration()
 	if wanted and not registered then
 		registered = true
 		LibCombat:RegisterCallbackType(LIBCOMBAT_EVENT_FIGHTSUMMARY, OnFightSummary, EVENT_NAMESPACE)
-		KPUI_FIGHT_TALLY.Start()
+		KelaPadUI.FightTally.Start()
 	elseif not wanted and registered then
 		registered = false
 		LibCombat:UnregisterCallbackType(LIBCOMBAT_EVENT_FIGHTSUMMARY, OnFightSummary, EVENT_NAMESPACE)
-		KPUI_FIGHT_TALLY.Stop()
+		KelaPadUI.FightTally.Stop()
 	end
 end
 
@@ -789,21 +789,21 @@ local function OnSettingsChanged()
 	TrimRecords()
 	SaveRecords()
 	UpdateRegistration()
-	KPUI_FIGHT_TALLY.UpdateLogging()
+	KelaPadUI.FightTally.UpdateLogging()
 	NotifyChanged()
 end
 
 local setupDone = false
 
-function KelaSetupFightStats()
+function KelaPadUI.SetupFightStats()
 	if setupDone then
 		return
 	end
 	setupDone = true
 	-- What the tally needs from the effect lists (kpui_fight_effect_match.lua).
-	KPUI_FIGHT_STATS.InstallEffectFilter()
+	KelaPadUI.FightStats.InstallEffectFilter()
 	-- The content type of a fight is where it began.
-	KPUI_FIGHT_TALLY.SetContextProvider(GetContentType)
+	KelaPadUI.FightTally.SetContextProvider(GetContentType)
 	EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_PLAYER_ACTIVATED, OnPlayerActivated)
 	EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE .. "Battleground", EVENT_BATTLEGROUND_STATE_CHANGED, OnBattlegroundStateChanged)
 	CALLBACK_MANAGER:RegisterCallback(SETTINGS_CHANGED_EVENT, OnSettingsChanged)
@@ -840,14 +840,14 @@ end
 -- Shared with the screen
 -- ---------------------------------------------------------------------------
 
-KPUI_FIGHT_STATS.KIND_MATCH = KIND_MATCH
-KPUI_FIGHT_STATS.CONTENT_BATTLEGROUND = CONTENT_BATTLEGROUND
-KPUI_FIGHT_STATS.CONTENT_NAMES = CONTENT_NAMES
-KPUI_FIGHT_STATS.GetClassIcon = GetClassIcon
-KPUI_FIGHT_STATS.DeleteRecord = DeleteRecord
-KPUI_FIGHT_STATS.DeleteAllRecords = DeleteAllRecords
+KelaPadUI.FightStats.KIND_MATCH = KIND_MATCH
+KelaPadUI.FightStats.CONTENT_BATTLEGROUND = CONTENT_BATTLEGROUND
+KelaPadUI.FightStats.CONTENT_NAMES = CONTENT_NAMES
+KelaPadUI.FightStats.GetClassIcon = GetClassIcon
+KelaPadUI.FightStats.DeleteRecord = DeleteRecord
+KelaPadUI.FightStats.DeleteAllRecords = DeleteAllRecords
 
-function KPUI_FIGHT_STATS.GetRecords()
+function KelaPadUI.FightStats.GetRecords()
 	LoadRecords()
 	return records
 end

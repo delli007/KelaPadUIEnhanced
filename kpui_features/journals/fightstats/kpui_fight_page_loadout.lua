@@ -6,14 +6,14 @@
 -- skills, so it shows what is known, the class skill lines they share through
 -- LibGroupCombatStats and the gear sets their buffs point to.
 
-local UI = KPUI_FIGHT_STATS.UI
+local UI = KelaPadUI.FightStats.UI
 local COLORS, DIM_STYLE, STYLE_BAD = UI.COLORS, UI.DIM_STYLE, UI.STYLE_BAD
 local EnumText, Join, GetNameWithAccount = UI.EnumText, UI.Join, UI.GetNameWithAccount
 local GetRaceText, GetClassText, GetRoleText = UI.GetRaceText, UI.GetClassText, UI.GetRoleText
 local MODE_LOADOUT = UI.MODE_LOADOUT
 
 local Loadout = {}
-KPUI_FIGHT_STATS.Loadout = Loadout
+KelaPadUI.FightStats.Loadout = Loadout
 do
 	local ARMOR_SLOTS =
 	{
@@ -365,7 +365,7 @@ do
 	end
 
 	Loadout.SkillLines = AddSkillLines
-	KPUI_FIGHT_STATS.Pages = KPUI_FIGHT_STATS.Pages or {}
-	KPUI_FIGHT_STATS.Pages.Loadout = { name = KELA_FIGHT_STATS_LOADOUT, Build = BuildLoadoutPage, Actions = GetLoadoutActions }
+	KelaPadUI.FightStats.Pages = KelaPadUI.FightStats.Pages or {}
+	KelaPadUI.FightStats.Pages.Loadout = { name = KELA_FIGHT_STATS_LOADOUT, Build = BuildLoadoutPage, Actions = GetLoadoutActions }
 end
 

@@ -91,10 +91,10 @@ local KELAPADUI_MENU_ENTRY_DATA =
             name = GetString(KELA_MAINMENU_FIGHT_STATS),
             icon = "EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_skills.dds",
             isVisibleCallback = function()
-                return KelaIsFightStatsAvailable ~= nil and KelaIsFightStatsAvailable()
+                return KelaPadUI.IsFightStatsAvailable ~= nil and KelaPadUI.IsFightStatsAvailable()
             end,
             activatedCallback = function()
-                if KelaShowFightStats then KelaShowFightStats() end
+                if KelaPadUI.ShowFightStats then KelaPadUI.ShowFightStats() end
             end,
         },
         [KELAPADUI_ENTRIES.SETTINGS] =

@@ -9,8 +9,8 @@
 -- Every block is a few rows with a fixed limit, so the page fits without
 -- scrolling; the other pages have the detail.
 
-local UI = KPUI_FIGHT_STATS.UI
-local Effects = KPUI_FIGHT_STATS.Effects
+local UI = KelaPadUI.FightStats.UI
+local Effects = KelaPadUI.FightStats.Effects
 local STYLES, COLORS, DIM_STYLE = UI.STYLES, UI.COLORS, UI.DIM_STYLE
 local STYLE_BAD, STYLE_WARN = UI.STYLE_BAD, UI.STYLE_WARN
 local FormatNumber, FormatPercent, FormatDuration = UI.FormatNumber, UI.FormatPercent, UI.FormatDuration
@@ -314,5 +314,5 @@ local function BuildSummaryPage(_, sheet, record)
 	AddPreparation(sheet, detail)
 end
 
-KPUI_FIGHT_STATS.Pages = KPUI_FIGHT_STATS.Pages or {}
-KPUI_FIGHT_STATS.Pages.Summary = { name = KELA_FIGHT_STATS_SUMMARY, Build = BuildSummaryPage }
+KelaPadUI.FightStats.Pages = KelaPadUI.FightStats.Pages or {}
+KelaPadUI.FightStats.Pages.Summary = { name = KELA_FIGHT_STATS_SUMMARY, Build = BuildSummaryPage }

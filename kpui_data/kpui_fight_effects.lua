@@ -20,7 +20,7 @@
 
 local DD, TANK, HEAL = LFG_ROLE_DPS, LFG_ROLE_TANK, LFG_ROLE_HEAL
 
-KPUI_FIGHT_EFFECTS =
+KelaPadUI.FightEffects =
 {
 	debuffs =
 	{

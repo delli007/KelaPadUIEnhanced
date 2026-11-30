@@ -4,7 +4,7 @@
 -- mitigation), the essential buffs and debuffs, how your damage splits, and
 -- damage, healing, healing received, synergies and damage taken by skill.
 
-local UI = KPUI_FIGHT_STATS.UI
+local UI = KelaPadUI.FightStats.UI
 local STYLES, DIM_STYLE = UI.STYLES, UI.DIM_STYLE
 local FormatNumber, FormatPercent = UI.FormatNumber, UI.FormatPercent
 local GetSkillRows, GetDamageProfile, AddSkillBars = UI.GetSkillRows, UI.GetDamageProfile, UI.AddSkillBars
@@ -157,5 +157,5 @@ local function GetStatsActions(_, record)
 	return { UI.TargetAction(record) }
 end
 
-KPUI_FIGHT_STATS.Pages = KPUI_FIGHT_STATS.Pages or {}
-KPUI_FIGHT_STATS.Pages.Stats = { name = KELA_FIGHT_STATS_STATS, Build = BuildStatsPage, Actions = GetStatsActions }
+KelaPadUI.FightStats.Pages = KelaPadUI.FightStats.Pages or {}
+KelaPadUI.FightStats.Pages.Stats = { name = KELA_FIGHT_STATS_STATS, Build = BuildStatsPage, Actions = GetStatsActions }

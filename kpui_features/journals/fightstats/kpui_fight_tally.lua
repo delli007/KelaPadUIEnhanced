@@ -535,7 +535,7 @@ local function OnHealIn(_, _, result, sourceUnitId, _, abilityId, hitValue, _, o
 	end
 end
 
-local SYNERGY_COOLDOWNS = KPUI_FIGHT_EFFECTS and KPUI_FIGHT_EFFECTS.synergyCooldowns or {}
+local SYNERGY_COOLDOWNS = KelaPadUI.FightEffects and KelaPadUI.FightEffects.synergyCooldowns or {}
 
 local function NoteSynergy(abilityId)
 	local key = SYNERGY_COOLDOWNS[abilityId]
@@ -1126,7 +1126,7 @@ local function OnGroupTaken(eventCode, ...)
 	if not memberName or not tally or not tally.started or not hitValue or hitValue <= 0 then
 		return
 	end
-	KPUI_FIGHT_LOG.Add("G", ...)
+	KelaPadUI.FightLog.Add("G", ...)
 	local entry = tally.takenByUnit[targetUnitId]
 	if not entry then
 		entry = { amount = 0, name = ZO_CachedStrFormat(SI_UNIT_NAME, memberName) }
@@ -1155,9 +1155,9 @@ local GROUP_TAKEN_RESULTS =
 -- The game-event handlers as registered: each also writes the full fight log
 -- when that is on (kpui_fight_log.lua). OnGroupTaken logs only the hits it
 -- counts: it sees every hit in range, most of them on enemies.
-local LoggedDodge = KPUI_FIGHT_LOG.Wrap("D", OnDodge)
-local LoggedMemberEffect = KPUI_FIGHT_LOG.Wrap("E", OnMemberEffect)
-local LoggedCombatState = KPUI_FIGHT_LOG.Wrap("S", OnCombatState)
+local LoggedDodge = KelaPadUI.FightLog.Wrap("D", OnDodge)
+local LoggedMemberEffect = KelaPadUI.FightLog.Wrap("E", OnMemberEffect)
+local LoggedCombatState = KelaPadUI.FightLog.Wrap("S", OnCombatState)
 
 local function RegisterGroupEvents(register)
 	for index, result in ipairs(GROUP_TAKEN_RESULTS) do
@@ -1222,7 +1222,7 @@ local CALLBACKS =
 -- What is registered: the handler, also writing the full fight log when that
 -- is on. Unregistering needs these same functions.
 for _, entry in ipairs(CALLBACKS) do
-	entry[3] = KPUI_FIGHT_LOG.Wrap("L" .. tostring(entry[1]), entry[2])
+	entry[3] = KelaPadUI.FightLog.Wrap("L" .. tostring(entry[1]), entry[2])
 end
 
 -- ---------------------------------------------------------------------------
@@ -1743,11 +1743,11 @@ end
 -- Public interface
 -- ---------------------------------------------------------------------------
 
-KPUI_FIGHT_TALLY = {}
+KelaPadUI.FightTally = {}
 
 -- `filter(abilityId)` says whether a buff is one the screen wants per member
 -- (the essential buffs). Set before the first fight.
-function KPUI_FIGHT_TALLY.SetEffectFilter(filter)
+function KelaPadUI.FightTally.SetEffectFilter(filter)
 	effectFilter = filter
 	trackedCache = {}
 	abilitySetCache = {}
@@ -1755,30 +1755,30 @@ end
 
 -- `provider(abilityId)` describes the debuffs that change what a hit on an
 -- enemy is worth: key, penetration, critical damage, isStatusEffect.
-function KPUI_FIGHT_TALLY.SetDebuffProvider(provider)
+function KelaPadUI.FightTally.SetDebuffProvider(provider)
 	debuffProvider = provider
 	debuffCache = {}
 end
 
 -- `provider()` is asked when a fight begins; its value comes back as the
 -- detail's `context` (the screen keeps the content type there).
-function KPUI_FIGHT_TALLY.SetContextProvider(provider)
+function KelaPadUI.FightTally.SetContextProvider(provider)
 	contextProvider = provider
 end
 
 -- Each group member's stats as they share them through LibGroupCombatStats
 -- right now, by name (see ReadGroupStats).
-function KPUI_FIGHT_TALLY.ReadGroupStats()
+function KelaPadUI.FightTally.ReadGroupStats()
 	return ReadGroupStats()
 end
 
 -- Whether group members' own DPS and HPS can be read at all.
-function KPUI_FIGHT_TALLY.HasGroupStats()
+function KelaPadUI.FightTally.HasGroupStats()
 	return groupStatsSource ~= nil
 end
 
 -- The gear set an ability is named after, or nil (see GetSetOfAbility).
-function KPUI_FIGHT_TALLY.GetSetOfAbility(abilityId)
+function KelaPadUI.FightTally.GetSetOfAbility(abilityId)
 	return GetSetOfAbility(abilityId)
 end
 
@@ -1794,7 +1794,7 @@ local function CanTally()
 end
 
 -- Starts collecting for the next fight.
-function KPUI_FIGHT_TALLY.Start()
+function KelaPadUI.FightTally.Start()
 	if active or not CanTally() then
 		return
 	end
@@ -1804,7 +1804,7 @@ function KPUI_FIGHT_TALLY.Start()
 	RegisterGroupStatsSource()
 	setIndexTried = false
 	GetSetByName()
-	KPUI_FIGHT_LOG.Start()
+	KelaPadUI.FightLog.Start()
 	for _, entry in ipairs(CALLBACKS) do
 		LibCombat:RegisterCallbackType(entry[1], entry[3], EVENT_NAMESPACE)
 	end
@@ -1817,13 +1817,13 @@ function KPUI_FIGHT_TALLY.Start()
 end
 
 -- Stops collecting and drops whatever was counted.
-function KPUI_FIGHT_TALLY.Stop()
+function KelaPadUI.FightTally.Stop()
 	if not active then
 		return
 	end
 	active = false
 	tally = nil
-	KPUI_FIGHT_LOG.Stop()
+	KelaPadUI.FightLog.Stop()
 	for _, entry in ipairs(CALLBACKS) do
 		LibCombat:UnregisterCallbackType(entry[1], entry[3], EVENT_NAMESPACE)
 	end
@@ -1833,20 +1833,20 @@ end
 
 -- Turns the full fight log on or off to match its setting while collecting;
 -- a log started now begins with the next event.
-function KPUI_FIGHT_TALLY.UpdateLogging()
-	if active and KPUI_FIGHT_LOG.IsWanted() ~= KPUI_FIGHT_LOG.IsRecording() then
-		KPUI_FIGHT_LOG.Start()
+function KelaPadUI.FightTally.UpdateLogging()
+	if active and KelaPadUI.FightLog.IsWanted() ~= KelaPadUI.FightLog.IsRecording() then
+		KelaPadUI.FightLog.Start()
 	end
 end
 
 -- The detail of the fight LibCombat just summarized, or nil, and its full
 -- fight log when that is on. Counting starts over for the next fight.
-function KPUI_FIGHT_TALLY.Take(fight)
+function KelaPadUI.FightTally.Take(fight)
 	local t = tally
 	if not t then
 		return nil
 	end
-	local log = KPUI_FIGHT_LOG.Take()
+	local log = KelaPadUI.FightLog.Take()
 	tally = NewTally()
 	-- LibCombat can end a fight while you are still fighting (a reset at an
 	-- encounter, or Combat Metrics' reset button). No "entered combat" follows,
@@ -1913,7 +1913,7 @@ end
 -- Adds `from` into `into` (creating it when nil) and returns it: seconds, skill
 -- counters, effect seconds, time-weighted stats, resources, targets and group
 -- members all sum.
-function KPUI_FIGHT_TALLY.Merge(into, from)
+function KelaPadUI.FightTally.Merge(into, from)
 	if type(from) ~= "table" then
 		return into
 	end

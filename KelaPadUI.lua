@@ -205,7 +205,7 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	KelaSetupCharacterKnowledge()
 	KelaSetupCollectiblesTracker()
 	KelaSetupRaidificator()
-	KelaSetupFightStats()
+	KelaPadUI.SetupFightStats()
 	-- Always set up: each category checks its setting, so the toggle needs no reload.
 	KelaSetupAccountSettings()
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_ACTIONBAR_ENABLED) then

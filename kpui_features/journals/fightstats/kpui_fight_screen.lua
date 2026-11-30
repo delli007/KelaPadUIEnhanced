@@ -5,7 +5,7 @@
 
 local SCENE_NAME = "KelaFightStats"
 
-local UI = KPUI_FIGHT_STATS.UI
+local UI = KelaPadUI.FightStats.UI
 local Join, GetContentName, KIND_MATCH = UI.Join, UI.GetContentName, UI.KIND_MATCH
 
 local source = {}
@@ -31,7 +31,7 @@ local function HasGroupStats()
 end
 
 function source:GetPages()
-	local pages = KPUI_FIGHT_STATS.Pages
+	local pages = KelaPadUI.FightStats.Pages
 	local list = { pages.Summary, pages.Stats }
 	if HasGroupStats() then
 		list[#list + 1] = pages.Group
@@ -41,7 +41,7 @@ function source:GetPages()
 end
 
 function source:GetEntries()
-	return KPUI_FIGHT_STATS.GetRecords()
+	return KelaPadUI.FightStats.GetRecords()
 end
 
 function source:GetEntryInfo(record)
@@ -67,27 +67,27 @@ function source:GetDeleteOptions(record)
 			label = GetString(KELA_FIGHT_STATS_DELETE_THIS),
 			text = zo_strformat(GetString(KELA_FIGHT_STATS_DELETE_THIS_TEXT), record.target),
 			action = function()
-				KPUI_FIGHT_STATS.DeleteRecord(record)
+				KelaPadUI.FightStats.DeleteRecord(record)
 			end,
 		},
 		{
 			label = GetString(KELA_FIGHT_STATS_DELETE_ALL),
-			text = zo_strformat(GetString(KELA_FIGHT_STATS_DELETE_ALL_TEXT), #KPUI_FIGHT_STATS.GetRecords()),
-			action = KPUI_FIGHT_STATS.DeleteAllRecords,
+			text = zo_strformat(GetString(KELA_FIGHT_STATS_DELETE_ALL_TEXT), #KelaPadUI.FightStats.GetRecords()),
+			action = KelaPadUI.FightStats.DeleteAllRecords,
 		},
 	}
 end
 
 local screen = nil
 
-function KPUI_FIGHT_STATS.OnRecordsChanged()
+function KelaPadUI.FightStats.OnRecordsChanged()
 	if screen then
 		screen:Refresh()
 	end
 end
 
-function KelaShowFightStats()
-	if not KelaIsFightStatsAvailable() then
+function KelaPadUI.ShowFightStats()
+	if not KelaPadUI.IsFightStatsAvailable() then
 		return
 	end
 	if not screen then
