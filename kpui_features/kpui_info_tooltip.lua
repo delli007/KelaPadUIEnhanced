@@ -1,4 +1,4 @@
-local colors = kpuiConst.Colors	
+local colors = KelaPadUI.Const.Colors	
 
 ------------------------------------------------------------------------------
 	-- replace tooltips
@@ -53,7 +53,7 @@ function kelaReplaceTooltips (tooltip)
 				end 				
 			end 
 			if(lineText) then 
-				section:AddLine(lineText, {fontSize = KELA_TOOLTIPS_FONT_SMALL, customSpacing = 0, childSpacing = 0})
+				section:AddLine(lineText, {fontSize = KelaPadUI.TooltipSize.FONT_SMALL, customSpacing = 0, childSpacing = 0})
 			end 
 			
 
@@ -106,10 +106,10 @@ function kelaReplaceTooltips (tooltip)
 			--Poison Count 
 			local poisonSection = control:AcquireSection(control:GetStyle("bodyHeader"), {paddingTop = 2, paddingBottom = -5, uppercase = false})
 			local poisonString = colors.COLOR_POISON:Colorize(zo_iconTextFormatNoSpace("EsoUI/Art/Tooltips/icon_poison.dds", 32, 32, poisonCount).." - "..poisonHeader)
-			poisonSection:AddLine(poisonString, {fontSize = KELA_TOOLTIPS_FONT_MEDIUM}) 
+			poisonSection:AddLine(poisonString, {fontSize = KelaPadUI.TooltipSize.FONT_MEDIUM}) 
 			control:AddSection(poisonSection) 
 			--Poison Ability 
-			control:AddOnUseAbility(poisonItemLink, {fontSize = KELA_TOOLTIPS_FONT_SMALL})
+			control:AddOnUseAbility(poisonItemLink, {fontSize = KelaPadUI.TooltipSize.FONT_SMALL})
 		end 
 	end
 ------------------------------------------------------------------------------

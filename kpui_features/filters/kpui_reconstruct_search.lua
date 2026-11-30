@@ -191,7 +191,7 @@ local function InitializeBook(state, screen, scene)
             end
             return GetString(KELA_RECONSTRUCT_SEARCH_TITLE)
         end,
-        keybind = kpuiConst.GamepadFilterKeybind,
+        keybind = KelaPadUI.Const.GamepadFilterKeybind,
         callback = function()
             ZO_Dialogs_ShowGamepadDialog(DIALOG_NAME, { text = state.text, state = state })
         end,

@@ -30,7 +30,7 @@ local ADDON_EVENTS = "KelaPadUI_TraitResearch"
 local ADDON_TIMER = "KelaPadUI_TraitResearchTimer"
 local SCENE_NAME = "kelaTraitResearch"
 
-local STYLES = kpuiConst.TextStyles
+local STYLES = KelaPadUI.Const.TextStyles
 
 -- Colours come from the shared style set, so the page cannot drift from the rest
 -- of the add-on.
@@ -814,7 +814,7 @@ end
 -- ---------------------------------------------------------------------------
 
 -- Labels are created from a shared style, so every piece of text on the page
--- takes its font and colour from kpuiConst.TextStyles.
+-- takes its font and colour from KelaPadUI.Const.TextStyles.
 local function CreateLabel(parent, name, style)
 	local label = WINDOW_MANAGER:CreateControl(name, parent, CT_LABEL)
 	KelaApplyTextStyle(label, style)
@@ -1145,7 +1145,7 @@ local SUMMARY_QUEUE_CRAFT_WIDTH = 200
 local SUMMARY_STRIPE_COLOR = ZO_ColorDef:New(1, 1, 1, 0.05)
 local SUMMARY_DIVIDER_COLOR = ZO_ColorDef:New(1, 1, 1, 0.25)
 local SUMMARY_BAR_BACK_COLOR = ZO_ColorDef:New(1, 1, 1, 0.12)
-local SUMMARY_BAR_FILL_COLOR = kpuiConst.Colors.COLOR_LIGHT_BLUE
+local SUMMARY_BAR_FILL_COLOR = KelaPadUI.Const.Colors.COLOR_LIGHT_BLUE
 local DIM = STYLES.Dim.color
 
 -- Solid rectangle (stripe, divider, progress bar).

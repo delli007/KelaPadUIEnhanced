@@ -739,9 +739,9 @@ function KelaSetupTradingHouse()
 			end)
 			SecurePostHook(GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS, "FilterScrollList", function(control, ...)		
 				if IsKPUITradingHouseSettingEnabled() then
-					control.contentHeaderData.data1HeaderText = colors.COLOR_WHITE:Colorize(zo_iconFormat(kpuiConst.stringDDS.leftStickXBOne, 44, 44)).." "..GetString(KELA_TRADING_FILTER_KNOWN)..KELA_KNOWN_ITEM_FILTER
+					control.contentHeaderData.data1HeaderText = colors.COLOR_WHITE:Colorize(zo_iconFormat(KelaPadUI.Const.stringDDS.leftStickXBOne, 44, 44)).." "..GetString(KELA_TRADING_FILTER_KNOWN)..KELA_KNOWN_ITEM_FILTER
 					control.contentHeaderData.data2HeaderText = ""
-					control.contentHeaderData.data3HeaderText = colors.COLOR_WHITE:Colorize(zo_iconFormat(kpuiConst.stringDDS.rightStickXBOne, 44, 44)).." "..KelaCreateColorizedResumePrice(KELA_CURRENT_EFFECTDEAL_SELECTION_INDEX)
+					control.contentHeaderData.data3HeaderText = colors.COLOR_WHITE:Colorize(zo_iconFormat(KelaPadUI.Const.stringDDS.rightStickXBOne, 44, 44)).." "..KelaCreateColorizedResumePrice(KELA_CURRENT_EFFECTDEAL_SELECTION_INDEX)
 					ZO_GamepadGenericHeader_RefreshData(control.contentHeader, control.contentHeaderData)
 				end
 			end)

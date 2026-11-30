@@ -1,4 +1,4 @@
-local colors = kpuiConst.Colors
+local colors = KelaPadUI.Const.Colors
 
 KELA_LAST_SELECTED_DATA = {}
 KELA_SETS_FIRST_SHOW = true
@@ -411,7 +411,7 @@ function Kela_Sets_List:CreateMapPinRows(dialog)
 				local zoneID = LibSets.GetWayshrinesZoneId(wayshrineNodeId)
 				local mapIndex = GetMapIndexByZoneId(zoneID)
 				if mapIndex and currentID ~= wayshrineNodeId then 
-					local alliance = kelaGetAlliance(zoneID)
+					local alliance = KelaPadUI.GetAlliance(zoneID)
 					local icon = GetAllianceSymbolIcon(alliance)
 					local zName = LibSets.GetZoneName(zoneID)
 					if icon then zName = zo_iconFormat(icon, 44, 44).." "..zName end
@@ -466,7 +466,7 @@ function Kela_Sets_List:CreateMapPinRows(dialog)
 			if data.setZoneIds then
 				for i, zoneID in pairs(data.setZoneIds) do
 					local parentZoneID = GetParentZoneId(zoneID)
-					local zAlliance = kelaGetAlliance(zoneID)
+					local zAlliance = KelaPadUI.GetAlliance(zoneID)
 					local zName = LibSets.GetZoneName(zoneID)
 					local parentName = LibSets.GetZoneName(parentZoneID)
 					local hasParent = (zName ~= parentName)				
@@ -475,7 +475,7 @@ function Kela_Sets_List:CreateMapPinRows(dialog)
 					if hasParent then zoneID = parentZoneID end
 					local mapIndex = GetMapIndexByZoneId(zoneID)
 					if mapIndex and currentID ~= zoneID then 
-						local alliance = kelaGetAlliance(zoneID)
+						local alliance = KelaPadUI.GetAlliance(zoneID)
 						local icon = GetAllianceSymbolIcon(alliance)
 
 						if zName == parentName then 
@@ -1603,14 +1603,14 @@ function Kela_Sets_List:SetMasterSetsList()
 					for i, z in pairs(setZoneIds) do
 						local parentZoneID = GetParentZoneId(z)
 						if setSource ~= LIBSETS_SETTYPE_SPECIAL then
-							local zAlliance = kelaGetAlliance(z)
+							local zAlliance = KelaPadUI.GetAlliance(z)
 							local zIcon = GetAllianceSymbolIcon(zAlliance)
 							local zName = LibSets.GetZoneName(z)
 							local parentName = LibSets.GetZoneName(parentZoneID)
 							local hasParent = false
 							if zName ~= parentName then 
 								hasParent = true
-								local pAlliance = kelaGetAlliance(parentZoneID)
+								local pAlliance = KelaPadUI.GetAlliance(parentZoneID)
 								local pIcon = GetAllianceSymbolIcon(pAlliance)
 								if pIcon then parentName = parentName..zo_iconFormat(pIcon, 24, 24) end
 								-- Multi-part zones end in a roman numeral ("... I", "... II").

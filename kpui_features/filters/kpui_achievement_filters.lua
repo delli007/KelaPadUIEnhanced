@@ -281,7 +281,7 @@ function KelaSetupAchievementFilters()
     end)
     table.insert(screen.keybindStripDescriptor,
     {
-        keybind = kpuiConst.GamepadFilterKeybind,
+        keybind = KelaPadUI.Const.GamepadFilterKeybind,
         name = function()
             local label = GetString(KELA_ACHIEVEMENT_FILTER_TITLE)
             return HasFilters() and (label .. " *") or label

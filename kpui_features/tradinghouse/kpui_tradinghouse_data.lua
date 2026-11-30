@@ -729,6 +729,6 @@ function KelaGetDealRatingText(priceInfoTTC, priceInfoATT, selectedData, current
 	if type(valueEffectDeal) == "number" and valueEffectDeal > 0 then
 		return colorEffectDeal:Colorize(GetString("KELA_TRADING_DEALRATING", valueEffectDeal)) .. (compareValueSuffix or "")
 	elseif valueEffectDeal then
-		return kpuiConst.Colors.COLOR_GREY:Colorize(GetString("KELA_TRADING_DEALRATING", 0))
+		return KelaPadUI.Const.Colors.COLOR_GREY:Colorize(GetString("KELA_TRADING_DEALRATING", 0))
 	end
 end

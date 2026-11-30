@@ -1,6 +1,6 @@
-KELA_CLOCK_FORMAT = (GetCVar("Language.2") == "en") and TIME_FORMAT_PRECISION_TWELVE_HOUR or TIME_FORMAT_PRECISION_TWENTY_FOUR_HOUR
+local KELA_CLOCK_FORMAT = (GetCVar("Language.2") == "en") and TIME_FORMAT_PRECISION_TWELVE_HOUR or TIME_FORMAT_PRECISION_TWENTY_FOUR_HOUR
 
--- Text styling helpers.  kpuiConst.TextStyles is the single source of truth for
+-- Text styling helpers.  KelaPadUI.Const.TextStyles is the single source of truth for
 -- how KelaPadUI text looks, so modules pick a style rather than hardcoding a
 -- font or a colour.
 function KelaApplyTextStyle(label, style)
@@ -96,7 +96,7 @@ function KelaDeepCompare(t1,t2,ignore_mt)
 	return true
 end
 -- sorting helper for pairs
-function spairs(t, order)
+function KelaPadUI.SortedPairs(t, order)
     -- collect the keys
     local keys = {}
     for k in pairs(t) do keys[#keys+1] = k end
@@ -216,6 +216,6 @@ local KELA_ZONE_ALLIANCE =
 	[58] = ALLIANCE_ALDMERI_DOMINION, [108] = ALLIANCE_ALDMERI_DOMINION, [381] = ALLIANCE_ALDMERI_DOMINION, [382] = ALLIANCE_ALDMERI_DOMINION, [383] = ALLIANCE_ALDMERI_DOMINION,
 }
 
-function kelaGetAlliance(zoneId)
+function KelaPadUI.GetAlliance(zoneId)
 	return KELA_ZONE_ALLIANCE[zoneId] or ALLIANCE_NONE
 end

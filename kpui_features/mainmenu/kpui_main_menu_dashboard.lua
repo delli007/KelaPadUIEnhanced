@@ -3,7 +3,7 @@
 -- Text uses the same off-white/white palette as the additional companion
 -- information tooltip so the dashboard matches the existing KelaPadUI style.
 
-local colors = kpuiConst.Colors
+local colors = KelaPadUI.Const.Colors
 local DASHBOARD_COLOR_TITLE = colors.COLOR_WHITE
 local DASHBOARD_COLOR_SECTION = colors.COLOR_GOLD -- colors.COLOR_OFF_WHITE
 local DASHBOARD_COLOR_LABEL = colors.GENERAL_COLOR_NORMAL

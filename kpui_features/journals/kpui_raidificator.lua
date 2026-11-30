@@ -59,11 +59,11 @@ end
 -- A ratio of 0 to 1 as a colour: done, in progress, not started.
 local function ColorizeByRatio(text, ratio)
 	if ratio >= 1 then
-		return kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(text)
+		return KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(text)
 	elseif ratio > 0 then
-		return kpuiConst.Colors.COLOR_LIGHT_ORANGE:Colorize(text)
+		return KelaPadUI.Const.Colors.COLOR_LIGHT_ORANGE:Colorize(text)
 	end
-	return kpuiConst.Colors.COLOR_GREY:Colorize(text)
+	return KelaPadUI.Const.Colors.COLOR_GREY:Colorize(text)
 end
 
 -- ---------------------------------------------------------------------------
@@ -243,7 +243,7 @@ function history:GetCellTexts(record)
 	end
 	local date = os.date("%Y-%m-%d %H:%M", record.timestamp)
 	if record.note ~= "" then
-		date = date .. " " .. kpuiConst.Colors.COLOR_GOLD:Colorize("*")
+		date = date .. " " .. KelaPadUI.Const.Colors.COLOR_GOLD:Colorize("*")
 	end
 	return { date, record.contentName, character, tostring(record.score), FormatDuration(record.duration), details }
 end
@@ -552,7 +552,7 @@ function achievements:GetTooltip(record)
 	local lines = {}
 	for _, achievement in ipairs(record.achs) do
 		local name = GetAchievementName(achievement.id)
-		lines[#lines + 1] = IsAchievementComplete(achievement.id) and kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(name) or name
+		lines[#lines + 1] = IsAchievementComplete(achievement.id) and KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(name) or name
 	end
 	return "text", table.concat(lines, "\n")
 end

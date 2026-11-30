@@ -116,7 +116,7 @@ end
 
 function KPUI_MainInfo_OnInitialize(control)
 	control.SetItemInfo = function(priceInfoTTC, priceInfoATT, currentScene, selectedData, stackCount)
-		local colors = kpuiConst.Colors
+		local colors = KelaPadUI.Const.Colors
 		
 		if not stackCount then
 			stackCount = 1
@@ -405,7 +405,7 @@ function KPUI_Graph_OnInitialize(control)
 			-- Rows are named by position; naming them after a shortened guild name
 			-- made two guilds with the same prefix share one row.
 			local guildRow = 0
-			for guildName, countSales in spairs(GuildsInfo, function(t, a, b) return t[a] > t[b]  end) do
+			for guildName, countSales in KelaPadUI.SortedPairs(GuildsInfo, function(t, a, b) return t[a] > t[b]  end) do
 				local color = ArkadiusTradeTools:GetGuildColor(guildName)
 				guildRow = guildRow + 1
 				local row = GetControl(control:GetName().."row"..guildRow)
@@ -484,7 +484,7 @@ function KPUI_PreviousListings_OnInitialize(control)
 
 		local count = 0
 		local isStack
-		for listingTime, listingItem in spairs(listingItemsTable, function (t, a, b) return (a > b) end) do
+		for listingTime, listingItem in KelaPadUI.SortedPairs(listingItemsTable, function (t, a, b) return (a > b) end) do
 			
 			count = count + 1
 			
@@ -552,14 +552,14 @@ function KPUI_OtherQualityInfo_OnInitialize(control)
 		if transmutted then
 			local traitType = GetItemLinkTraitInfo(normalItemLink)
 			local traitName = GetString("SI_ITEMTRAITTYPE", traitType)
-			titleSubTitle = kpuiConst.Colors.COLOR_POISON:Colorize(GetString(KELA_TRADING_BEFORETRANSMUTE)..traitName)
+			titleSubTitle = KelaPadUI.Const.Colors.COLOR_POISON:Colorize(GetString(KELA_TRADING_BEFORETRANSMUTE)..traitName)
 		elseif notCurrentName then
 			local name = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(normalItemLink))
-			titleSubTitle = kpuiConst.Colors.COLOR_POISON:Colorize(name)
+			titleSubTitle = KelaPadUI.Const.Colors.COLOR_POISON:Colorize(name)
 		end		
 		
 		control:GetNamedChild("Header"):GetNamedChild("Title"):SetText(GetString(KELA_TRADING_INANOTHERQUALITY))
-		control:GetNamedChild("Header"):GetNamedChild("TitleValue"):SetText(kpuiConst.Colors.COLOR_POISON:Colorize(titleSubTitle))
+		control:GetNamedChild("Header"):GetNamedChild("TitleValue"):SetText(KelaPadUI.Const.Colors.COLOR_POISON:Colorize(titleSubTitle))
 		control:GetNamedChild("Header"):ClearAnchors()
 		control:GetNamedChild("Header"):SetHidden(false)
 		control:GetNamedChild("Header"):SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT)
@@ -596,7 +596,7 @@ function KPUI_OtherQualityInfo_OnInitialize(control)
 			if priceInfoATT.Avg ~= 0 then 
 				rowATT:SetHidden(false)
 				if isFirst then 
-					rowATT:GetNamedChild("TradeSystem"):SetText(kpuiConst.Colors.COLOR_ATT:Colorize("Arkadius Trade Tools"))
+					rowATT:GetNamedChild("TradeSystem"):SetText(KelaPadUI.Const.Colors.COLOR_ATT:Colorize("Arkadius Trade Tools"))
 				else
 					rowATT:GetNamedChild("TradeSystem"):SetText(" ")
 				end
@@ -634,7 +634,7 @@ function KPUI_OtherQualityInfo_OnInitialize(control)
 			if priceInfoTTC.Avg ~= 0 then
 				rowTTC:SetHidden(false)
 				if isFirst then 
-					rowTTC:GetNamedChild("TradeSystem"):SetText(kpuiConst.Colors.COLOR_TTC:Colorize("Tamriel Trade Centre"))
+					rowTTC:GetNamedChild("TradeSystem"):SetText(KelaPadUI.Const.Colors.COLOR_TTC:Colorize("Tamriel Trade Centre"))
 				else
 					rowTTC:GetNamedChild("TradeSystem"):SetText(" ")
 				end
@@ -773,7 +773,7 @@ function KPUI_ProductMaterialInfo_OnInitialize(control)
 		rowATT:SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT)
 		if priceInfoATT.Avg ~= 0 then 
 			rowATT:SetHidden(false)
-			rowATT:GetNamedChild("TradeSystem"):SetText(kpuiConst.Colors.COLOR_ATT:Colorize("Arkadius Trade Tools"))
+			rowATT:GetNamedChild("TradeSystem"):SetText(KelaPadUI.Const.Colors.COLOR_ATT:Colorize("Arkadius Trade Tools"))
 			rowATT:GetNamedChild("PriceRec"):SetText(KelaLocalizedFormatNumber(priceInfoATT.SuggestedPrice))
 			rowATT:GetNamedChild("PriceAvg"):SetText(KelaLocalizedFormatNumber(priceInfoATT.Avg))
 			rowATT:GetNamedChild("AmountCount"):SetText(KelaLocalizedFormatNumber(priceInfoATT.AmountCount))
@@ -789,7 +789,7 @@ function KPUI_ProductMaterialInfo_OnInitialize(control)
 		rowTTC:SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT)				
 		if priceInfoTTC.Avg ~= 0 then
 			rowTTC:SetHidden(false)
-			rowTTC:GetNamedChild("TradeSystem"):SetText(kpuiConst.Colors.COLOR_TTC:Colorize("Tamriel Trade Centre"))
+			rowTTC:GetNamedChild("TradeSystem"):SetText(KelaPadUI.Const.Colors.COLOR_TTC:Colorize("Tamriel Trade Centre"))
 			rowTTC:GetNamedChild("PriceRec"):SetText(KelaLocalizedFormatNumber(priceInfoTTC.SuggestedPrice))
 			rowTTC:GetNamedChild("PriceAvg"):SetText(KelaLocalizedFormatNumber(priceInfoTTC.Avg))
 			rowTTC:GetNamedChild("AmountCount"):SetText(KelaLocalizedFormatNumber(priceInfoTTC.AmountCount))

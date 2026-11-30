@@ -8,8 +8,8 @@ local CONTENT_NAMES = KPUI_FIGHT_STATS.CONTENT_NAMES
 local GetClassIcon = KPUI_FIGHT_STATS.GetClassIcon
 local Effects = KPUI_FIGHT_STATS.Effects
 
-local STYLES = kpuiConst.TextStyles
-local COLORS = kpuiConst.Colors
+local STYLES = KelaPadUI.Const.TextStyles
+local COLORS = KelaPadUI.Const.Colors
 -- Second lines and notes: a colour only, so the sheet keeps its own font.
 local DIM_STYLE = { color = ZO_ColorDef:New("D8D8D8") }
 

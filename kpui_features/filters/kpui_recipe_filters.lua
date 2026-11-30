@@ -294,7 +294,7 @@ function KelaSetupRecipeFilters()
     end)
     table.insert(screen.mainKeybindStripDescriptor,
     {
-        keybind = kpuiConst.GamepadFilterKeybind,
+        keybind = KelaPadUI.Const.GamepadFilterKeybind,
         name = function()
             local label = GetString(KELA_RECIPE_FILTER_TITLE)
             return HasFilters(GetState(screen.filterType), screen) and (label .. " *") or label

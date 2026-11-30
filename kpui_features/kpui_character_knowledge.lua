@@ -219,11 +219,11 @@ end
 local function GetKnowledgeText(knowledge)
 	local LCK = LibCharacterKnowledge
 	if knowledge == LCK.KNOWLEDGE_KNOWN then
-		return kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(SI_YES)), GetString(SI_YES)
+		return KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(SI_YES)), GetString(SI_YES)
 	elseif knowledge == LCK.KNOWLEDGE_UNKNOWN then
-		return kpuiConst.Colors.COLOR_LIGHT_RED:Colorize(GetString(SI_NO)), GetString(SI_NO)
+		return KelaPadUI.Const.Colors.COLOR_LIGHT_RED:Colorize(GetString(SI_NO)), GetString(SI_NO)
 	end
-	return kpuiConst.Colors.COLOR_GREY:Colorize(GetString(KELA_CHARACTER_KNOWLEDGE_NODATA)), GetString(KELA_CHARACTER_KNOWLEDGE_NODATA)
+	return KelaPadUI.Const.Colors.COLOR_GREY:Colorize(GetString(KELA_CHARACTER_KNOWLEDGE_NODATA)), GetString(KELA_CHARACTER_KNOWLEDGE_NODATA)
 end
 
 function source:Activate()

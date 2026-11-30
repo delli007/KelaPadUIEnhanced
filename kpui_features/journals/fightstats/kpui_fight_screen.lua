@@ -15,7 +15,7 @@ local source = {}
 -- grey. Boss fights and matches are also the ones "Fights kept" keeps longest.
 local BOSS_COLOR = ZO_ColorDef:New("FFB84D")
 local MATCH_COLOR = ZO_ColorDef:New("6FB7FF")
-local FIGHT_COLOR = kpuiConst.Colors.COLOR_LIGHT_GREY
+local FIGHT_COLOR = KelaPadUI.Const.Colors.COLOR_LIGHT_GREY
 
 local function GetRecordColor(record)
 	if record.kind == KIND_MATCH then

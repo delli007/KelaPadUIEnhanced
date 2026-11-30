@@ -1,5 +1,5 @@
 KPUI_GamepadTooltip = {}
-local colors = kpuiConst.Colors
+local colors = KelaPadUI.Const.Colors
 
 
 local function LayoutFunction(self, tooltipType, ...)
@@ -203,7 +203,7 @@ end
 function ZO_Tooltip:LayoutItemStatComparisonItemLink(itemLink, comparisonSlot)
  	
 	local name = colors.COLOR_WHITE:Colorize(string.upper(GetString("SI_EQUIPSLOT", comparisonSlot)))
-	self:AddLine(name, self:GetStyle("title"), {fontSize = KELA_TOOLTIPS_FONT_BIG, customSpacing = 0, childSpacing = 30})
+	self:AddLine(name, self:GetStyle("title"), {fontSize = KelaPadUI.TooltipSize.FONT_BIG, customSpacing = 0, childSpacing = 30})
 	
 	local statDeltaLookup = ZO_GetStatDeltaLookupFromItemComparisonReturns(CompareItemLinkToCurrentlyEquipped(itemLink, comparisonSlot))
     for _, statGroup in ipairs(ZO_INVENTORY_STAT_GROUPS) do

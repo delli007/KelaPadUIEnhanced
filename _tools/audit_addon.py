@@ -263,11 +263,15 @@ def check_identity():
         return errors + ["IDENTITY: missing entry file KelaPadUI.lua"]
     entry_text = read_text(entry_path)
 
+    # The KelaPadUI table (with its name) is created in kpui_constants.lua, the
+    # first add-on file to load after the language strings.
+    constants_path = ROOT / "kpui_core" / "kpui_constants.lua"
+    constants_text = read_text(constants_path) if constants_path.exists() else ""
     name_match = re.search(
-        r'(?s)^KelaPadUI\s*=\s*\{.*?\bname\s*=\s*"([^"]+)"', entry_text
+        r'(?sm)^KelaPadUI\s*=\s*\{.*?\bname\s*=\s*"([^"]+)"', constants_text
     )
     if not name_match:
-        errors.append("IDENTITY: cannot read KelaPadUI.name from KelaPadUI.lua")
+        errors.append("IDENTITY: cannot read KelaPadUI.name from kpui_core/kpui_constants.lua")
     elif name_match.group(1) != ADDON_NAME:
         errors.append(
             "IDENTITY: KelaPadUI.name is {!r}; expected {!r}".format(

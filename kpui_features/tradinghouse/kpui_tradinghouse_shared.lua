@@ -14,7 +14,7 @@ local TRADING_CONTROLS = {}
 -- and adds KelaPadUI tooltip sections. The custom KPUI_* controls are retained;
 -- see the repository backlog file for the future hook/XML replacement work.
 
-local colors = kpuiConst.Colors	
+local colors = KelaPadUI.Const.Colors	
 
 KELA_KNOWN_ITEM_FILTER = "ALL"
 KELA_CURRENT_EFFECTDEAL_SELECTION_INDEX = 1

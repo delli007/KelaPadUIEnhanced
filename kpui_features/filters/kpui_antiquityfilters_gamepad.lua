@@ -276,7 +276,7 @@ local function AddKeybind(descriptor)
     if not descriptor or descriptor.kelaAntiquityFilterKeybindAdded then return end
     table.insert(descriptor,
     {
-        order = 40, keybind = kpuiConst.GamepadFilterKeybind,
+        order = 40, keybind = KelaPadUI.Const.GamepadFilterKeybind,
         name = function()
             local label = GetString(KELA_ANTIQUITY_FILTER_TITLE)
             return KelaAntiquityFiltersActive() and (label .. " *") or label

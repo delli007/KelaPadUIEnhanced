@@ -237,16 +237,16 @@ local function CreateSource(key, GetName)
 	function source:GetCellTexts(record)
 		local statusText
 		if record.owned then
-			statusText = kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(SI_YES))
+			statusText = KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(SI_YES))
 		elseif record.fragments and #record.fragments > 0 then
 			local text = string.format("%d / %d", record.ownedFragments, #record.fragments)
-			statusText = (record.ownedFragments > 0 and kpuiConst.Colors.COLOR_LIGHT_ORANGE or kpuiConst.Colors.COLOR_LIGHT_RED):Colorize(text)
+			statusText = (record.ownedFragments > 0 and KelaPadUI.Const.Colors.COLOR_LIGHT_ORANGE or KelaPadUI.Const.Colors.COLOR_LIGHT_RED):Colorize(text)
 		else
-			statusText = kpuiConst.Colors.COLOR_LIGHT_RED:Colorize(GetString(SI_NO))
+			statusText = KelaPadUI.Const.Colors.COLOR_LIGHT_RED:Colorize(GetString(SI_NO))
 		end
 		local nameText = record.name
 		if record.hidden then
-			nameText = kpuiConst.Colors.COLOR_GREY:Colorize(nameText)
+			nameText = KelaPadUI.Const.Colors.COLOR_GREY:Colorize(nameText)
 		end
 		return { nameText, statusText, record.categoryName, record.sourceName }, record.icon
 	end

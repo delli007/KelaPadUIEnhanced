@@ -118,7 +118,9 @@ each one exists because the shortcut it forbids shipped a defect.
 
 - `KelaPadUIEnhanced.txt` is the load order. Add every new Lua/XML file there.
   `KelaPadUI.lua` stays last; it initializes settings and gated features on
-  `EVENT_ADD_ON_LOADED`.
+  `EVENT_ADD_ON_LOADED`. The `KelaPadUI` table itself is created at the top of
+  `kpui_core/kpui_constants.lua`, the first add-on file after the language
+  strings, because every later file reads it while loading.
 - `kpui_core/` holds shared settings, constants, utilities, and tooltip code.
   `kpui_features/` holds feature modules. Group multi-file features in their own
   subfolders; keep single-file features at the feature root. Base-game
@@ -151,7 +153,7 @@ each one exists because the shortcut it forbids shipped a defect.
 - Do not add XML files or XML-defined controls. Build UI in Lua from a
   `KelaSetup*()` function with `WINDOW_MANAGER:CreateControl`, `CreateControl`,
   `CreateControlFromVirtual` for core templates, `ZO_ObjectPool` for reusable
-  rows, and `kpuiConst.TextStyles` for text.
+  rows, and `KelaPadUI.Const.TextStyles` for text.
 - The seven XML files in the audit's `XML_ALLOWLIST` are frozen legacy. Edit one
   only for a fix that cannot be expressed in Lua. A new reusable virtual
   template belongs in `kpui_core/kpui_templates.xml` and is the only allowed

@@ -170,7 +170,7 @@ end
 local function GetItemText(info)
 	local text = info.color:Colorize(info.name)
 	if info.setName ~= "" then
-		text = text .. " " .. kpuiConst.Colors.COLOR_GREY:Colorize(info.setName)
+		text = text .. " " .. KelaPadUI.Const.Colors.COLOR_GREY:Colorize(info.setName)
 	end
 	return text
 end
@@ -300,8 +300,8 @@ end
 
 local COLLECTION_TEXT =
 {
-	[COLLECTION_UNCOLLECTED] = function() return kpuiConst.Colors.COLOR_LIGHT_RED:Colorize(GetString(KELA_LOOTLOG_UNCOLLECTED)) end,
-	[COLLECTION_COLLECTED] = function() return kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_LOOTLOG_COLLECTED)) end,
+	[COLLECTION_UNCOLLECTED] = function() return KelaPadUI.Const.Colors.COLOR_LIGHT_RED:Colorize(GetString(KELA_LOOTLOG_UNCOLLECTED)) end,
+	[COLLECTION_COLLECTED] = function() return KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_LOOTLOG_COLLECTED)) end,
 }
 
 function history:GetCellTexts(record)
@@ -477,7 +477,7 @@ function materials:GetCellTexts(record)
 	local info = record.info
 	local owned = tostring(record.total)
 	if record.total == 0 then
-		owned = kpuiConst.Colors.COLOR_GREY:Colorize(owned)
+		owned = KelaPadUI.Const.Colors.COLOR_GREY:Colorize(owned)
 	end
 	return { info.color:Colorize(info.name), info.typeName, tostring(record.count), owned }, info.icon
 end

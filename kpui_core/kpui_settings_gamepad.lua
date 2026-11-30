@@ -1562,9 +1562,9 @@ do
     -- setting work: installed, or (for a conflict) not loaded.
     local ADDON_GROUPS =
     {
-        { key = "required", header = KELA_SETTING_ADDON_REQUIRES, missingColor = kpuiConst.Colors.COLOR_LIGHT_RED },
+        { key = "required", header = KELA_SETTING_ADDON_REQUIRES, missingColor = KelaPadUI.Const.Colors.COLOR_LIGHT_RED },
         { key = "oneOf", header = KELA_SETTING_ADDON_REQUIRES_ONE },
-        { key = "optional", header = KELA_SETTING_ADDON_OPTIONAL, missingColor = kpuiConst.Colors.COLOR_OFF_WHITE },
+        { key = "optional", header = KELA_SETTING_ADDON_OPTIONAL, missingColor = KelaPadUI.Const.Colors.COLOR_OFF_WHITE },
         { key = "conflicts", header = KELA_SETTING_ADDON_CONFLICTS, isConflict = true },
     }
 
@@ -1580,7 +1580,7 @@ do
                     for _, addon in ipairs(list) do
                         anyLoaded = anyLoaded or addon.isLoaded()
                     end
-                    missingColor = anyLoaded and kpuiConst.Colors.COLOR_OFF_WHITE or kpuiConst.Colors.COLOR_LIGHT_RED
+                    missingColor = anyLoaded and KelaPadUI.Const.Colors.COLOR_OFF_WHITE or KelaPadUI.Const.Colors.COLOR_LIGHT_RED
                 end
                 lines[#lines + 1] = GetString(group.header) .. ":"
                 for _, addon in ipairs(list) do
@@ -1588,10 +1588,10 @@ do
                     local statusText
                     if group.isConflict then
                         statusText = isLoaded
-                            and kpuiConst.Colors.COLOR_LIGHT_RED:Colorize(GetString(KELA_SETTING_ADDON_LOADED))
-                            or kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_SETTING_ADDON_NOT_LOADED))
+                            and KelaPadUI.Const.Colors.COLOR_LIGHT_RED:Colorize(GetString(KELA_SETTING_ADDON_LOADED))
+                            or KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_SETTING_ADDON_NOT_LOADED))
                     elseif isLoaded then
-                        statusText = kpuiConst.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_SETTING_ADDON_FOUND))
+                        statusText = KelaPadUI.Const.Colors.COLOR_LIGHT_GREEN:Colorize(GetString(KELA_SETTING_ADDON_FOUND))
                     else
                         statusText = missingColor:Colorize(GetString(KELA_SETTING_ADDON_NOT_FOUND))
                     end

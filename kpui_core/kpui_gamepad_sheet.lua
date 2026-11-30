@@ -21,8 +21,8 @@
 --
 -- Call screen:Refresh() when the records change.
 
-local STYLES = kpuiConst.TextStyles
-local COLORS = kpuiConst.Colors
+local STYLES = KelaPadUI.Const.TextStyles
+local COLORS = KelaPadUI.Const.Colors
 
 local ROW_HEIGHT = 36
 local SUB_ROW_HEIGHT = 28
