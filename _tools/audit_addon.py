@@ -198,6 +198,9 @@ DYNAMIC_STRING_PREFIXES = (
     "KELA_TRADING_RESUMEPRICE",
     "KELA_TRADING_RESUMEPRICEDIALOG",
     "KELA_TRADING_DEALRATING",
+    "KELA_GCD_ORIENTATION",  # GCD bar choices, named in the settings and Edit HUD
+    "KELA_GCD_LENGTH",
+    "KELA_GCD_WEAVE",  # made at runtime from KELA_GCD_WEAVE_VALUE
 )
 SETTINGS_FILE = ROOT / "kpui_core" / "kpui_settings_gamepad.lua"
 SETTING_DEF = re.compile(

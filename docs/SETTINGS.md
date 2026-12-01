@@ -299,6 +299,10 @@ separate setting.
 | `7807` | `KELA_SETTING_PANEL_ACTIONBAR_ALWAYS_SHOW` | `false` |
 | `7808` | `KELA_SETTING_PANEL_ACTIONBAR_BAR` (timer progress bar) | `true` |
 | `7809` | `KELA_SETTING_PANEL_ACTIONBAR_HEALTH_RAISE` | `0` (pixels, -100 to 200) |
+| `7810` | `KELA_SETTING_PANEL_ACTIONBAR_GCD_ENABLED` | `false` |
+| `7812` | `KELA_SETTING_PANEL_ACTIONBAR_GCD_ORIENTATION` | `0` (0 = horizontal, 1 = vertical) |
+| `7813` | `KELA_SETTING_PANEL_ACTIONBAR_GCD_LENGTH` | `1` (0-3 = small, medium, large, extra large) |
+| `7814` | `KELA_SETTING_PANEL_ACTIONBAR_GCD_WEAVE_MS` | `300` (ms; 0 = no light attack colour) |
 
 The panel sits below Account-Wide Settings.
 
@@ -420,6 +424,39 @@ The panel sits below Account-Wide Settings.
   whole group moves the parent and the offset stays relative to it, and a health bar the player
   moved on its own (after unchecking Combined Resources) keeps its position.
 - It re-applies on the same HUD manager callbacks as `7806`.
+
+**`7810` (global cooldown bar switch)**
+- Reload-gated. It gates `kpui_features/hud/kpui_gcd_bar.lua`
+  (`KelaPadUI.SetupGCDBar`). Independent of `7801`.
+- The bar is a gamepad status bar (`ZO_GamepadStatusBarMedium`) on a dark
+  track. It drains while the global cooldown runs, and reads the cooldown's
+  length from `GetSlotCooldownInfo` (the slot entry with the global flag), so
+  nothing is hard-coded.
+- It shows only in combat and while the HUD is showing (`ACTION_BAR_FRAGMENT`),
+  so it hides with the ability bar.
+
+**Global cooldown bar place, `7812` orientation, `7813` length**
+- The bar is registered with the game's Edit HUD
+  (`HUD_MANAGER:RegisterGamepadElement`), so the player drags it anywhere. Its
+  default place is centred under the reticle; the place is saved by the game's
+  HUD layout, not by this add-on.
+- Edit HUD offers Orientation, Length and the light attack window as `ENUM`
+  options with `dontSave`: they read and write `7812`, `7813` and `7814`, which the Ability Bar settings show too (named
+  sliders, `valueStringPrefix` `KELA_GCD_ORIENTATION` / `KELA_GCD_LENGTH`). Both
+  apply live (`KELA_ACTIONBAR_SETTINGS_CHANGED`). The bar is anchored by its
+  centre, so a size change keeps it where it was placed.
+- The bar shows half full while Edit HUD is open, and draws on `DT_HIGH`.
+- `7811` (position presets) was used by test builds only and is retired.
+
+**`7814` (light attack window)**
+- The bar turns `ZO_SUCCEEDED_TEXT` for the last `7814` ms of the global
+  cooldown. The game has no light attack event or acceptance window, so this is a
+  cue the player tunes, not a game rule. `0` turns it off.
+- A line on the bar marks where the colour starts, placed against the last global
+  cooldown length the game reported (1000 ms until one is seen).
+- Edit HUD offers it too, in 100 ms steps (the setting's step). Its choice names
+  are string ids `KELA_GCD_WEAVE<ms>`, made at setup from `KELA_GCD_WEAVE_VALUE`,
+  because Edit HUD names a choice with `GetString(prefix, value)`.
 
 ## Screen structure
 
