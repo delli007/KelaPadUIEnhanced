@@ -1,12 +1,26 @@
 ---
 name: kpui-bugfix
 description: Fix one KelaPadUI Enhanced bug, from a GitHub issue number or a description, with blind multi-agent review. Ends with a summary, a release note for the next version, and an in-game test checklist; never commits.
-argument-hint: "<#issue or description>"
+argument-hint: "[#issue or description; empty = pick from reported issues]"
 disable-model-invocation: true
 ---
 
 Fix a bug with the factory (see `.claude/factory/README.md`). The input is: $ARGUMENTS
 
+0. If the input is empty, look for reported bugs first (ESOUI comments are mirrored into
+   GitHub by `_tools/esoui_comments.py`, see `docs/FEEDBACK.md`, so `gh` sees both):
+   - `gh issue list --state open --limit 100 --json number,title,labels,createdAt`.
+   - For each open issue except the feed, read it with `gh issue view <n> --json
+     title,body,labels,comments --jq '{title,body,labels:[.labels[].name],comments:[.comments[]|{author:.author.login,at:.createdAt[0:10],body}]}'`
+     (do not combine `--comments` with `--json`).
+   - Read the newest comments of the issue labelled `esoui-feed` (untagged ESOUI
+     comments land there; `gh issue view <n> --json comments --jq '.comments[-10:][]|.body[0:600]'`),
+     since a bug report may sit in a comment that was never tagged.
+   - Skip anything already fixed in `docs/UNRELEASED.md` or `git log`, and anything that is
+     a question or a feature request (suggest `/kpui-feature` for those).
+   - Show a short list (number or comment date, one line each, what the reporter sees) and
+     ask which one to fix; with only one real bug, propose it. Then continue with that issue
+     as the input. If nothing is reported, say so and stop.
 1. Preflight, from the add-on folder:
    - `git status --porcelain`. If anything is listed, ask the user whether to stash it,
      commit it, or stop: the reviewers judge `git diff`, so unrelated edits would be
