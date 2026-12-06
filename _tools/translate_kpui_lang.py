@@ -71,6 +71,23 @@ BRAND_TOKENS = ("KelaPadUI Enhanced", "KelaPadUI", "ESO+", "USPF")
 # Hand-checked text. Applies to any string, per language, before machine
 # translation; entries that are also ESO client strings need every language.
 OVERRIDES = {
+    # Crafting favorites and Products, and the global cooldown bar: machine translation
+    # read "Showing" as a verb, "bar" as "pole", and "this many" as "many".
+    "Showing": {"de": "Angezeigt", "es": "Mostrando"},
+    "Level <<1>>-<<2>>": {"de": "Stufe <<1>>-<<2>>"},
+    "Negative Effects": {"de": "Negative Effekte", "jp": "マイナス効果", "zh": "负面效果"},
+    "Effect": {"de": "Effekt", "zh": "效果"},
+    "Can make <<1>>": {"de": "Herstellbar: <<1>>", "fr": "Fabricable : <<1>>", "es": "Se pueden hacer: <<1>>", "ru": "Можно создать: <<1>>", "jp": "作成可能: <<1>>", "zh": "可制作：<<1>>"},
+    "Only what I can make now": {"de": "Nur jetzt Herstellbares", "fr": "Seulement ce que je peux fabriquer", "es": "Solo lo que puedo hacer ahora"},
+    "Updated <<1>>": {"fr": "Mis à jour le <<1>>"},
+    "Missing from your bags: <<1>>": {"es": "Falta en tus bolsas: <<1>>"},
+    "No favorites yet. Fill a solvent and at least two reagents, then choose Add to favorites.": {"de": "Noch keine Favoriten. Lege ein Lösungsmittel und mindestens zwei Reagenzien ein und wähle dann Zu Favoriten hinzufügen.", "es": "Aún no hay favoritos. Coloca un solvente y al menos dos reactivos, luego elige Añadir a favoritos."},
+    "No favorites yet. Fill all three runes, then press L3 to save that mix.": {"de": "Noch keine Favoriten. Lege alle drei Runen ein und drücke dann L3, um diese Mischung zu speichern."},
+    "Global cooldown bar orientation": {"fr": "Orientation de la barre de recharge globale"},
+    "Global cooldown bar length": {"fr": "Longueur de la barre de recharge globale"},
+    "Draws the bar across or upright. Move it with <<1>>, which also offers this choice and the length.": {"de": "Zeigt die Leiste waagerecht oder senkrecht an. Verschiebe sie mit <<1>>; dort findest du auch diese Auswahl und die Länge.", "fr": "Affiche la barre à l'horizontale ou à la verticale. Déplacez-la avec <<1>>, qui propose aussi ce choix et la longueur.", "es": "Dibuja la barra en horizontal o en vertical. Muévela con <<1>>, que también ofrece esta opción y la longitud."},
+    "The bar's width when it runs across, or its height when it is upright.": {"de": "Die Breite der Leiste, wenn sie waagerecht ist, oder ihre Höhe, wenn sie senkrecht steht.", "fr": "La largeur de la barre à l'horizontale, ou sa hauteur à la verticale.", "es": "El ancho de la barra en horizontal, o su altura en vertical."},
+    "The bar changes colour this many milliseconds before the global cooldown ends, as a cue to light attack before your next skill. The game does not report when a light attack is accepted, so set this to match your timing. A mark on the bar shows where the colour starts. 0 turns the colour off.": {"de": "Die Leiste wechselt diese Anzahl Millisekunden vor Ende der globalen Abklingzeit die Farbe, als Hinweis auf einen leichten Angriff vor deiner nächsten Fertigkeit. Das Spiel meldet nicht, wann ein leichter Angriff angenommen wird; stelle den Wert daher passend zu deinem Timing ein. Eine Markierung auf der Leiste zeigt, wo die Farbe beginnt. 0 schaltet die Farbe aus.", "es": "La barra cambia de color esta cantidad de milisegundos antes de que termine el enfriamiento global, como señal para un ataque ligero antes de tu siguiente habilidad. El juego no avisa cuando se acepta un ataque ligero, así que ajústalo a tu ritmo. Una marca en la barra muestra dónde empieza el color. 0 desactiva el color."},
     # Ability bar labels: game terms from <code>_client.lua
     # (SI_INTERFACE_OPTIONS_ACTION_BAR*, SI_INTERFACE_OPTIONS_RESOURCE_BARS), kept short.
     "Ability Bar": {"de": "Fähigkeitenleiste", "fr": "Barre de compétences", "ru": "Панель способностей", "jp": "アビリティバー", "es": "Barra de habilidades", "zh": "技能栏"},

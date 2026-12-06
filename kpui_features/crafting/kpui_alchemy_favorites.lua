@@ -96,7 +96,8 @@ local function ProductLinkForCombo(combo, index)
 end
 
 -- Effect traits that make a potion or poison bad, named by their icon files (the icon
--- path is the same in every language; the trait name is not).
+-- path is the same in every language; the trait name is not). Which traits are bad follows
+-- the grouping in PotionMaker (Facit, Khrill and votan).
 local NEGATIVE_TRAIT_ICON_PARTS = { "ravage", "lower", "stun", "reducespeed", "decreasehealing", "trait_dot", "trait_damage", "timidity" }
 
 local function IsNegativeTrait(icon)

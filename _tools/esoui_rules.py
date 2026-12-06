@@ -80,6 +80,7 @@ CREDITED_SOURCES = {
     "CrutchAlerts dungeon test and arena ids": "CrutchAlerts",
     "Raidificator arena ids": "Raidificator",
     "Pithka's Achievement Tracker trial data": "Pithka's Achievement Tracker",
+    "PotionMaker trait grouping": "PotionMaker",
     "UESP antiquity data": "UESP",
     "UESP licence": "CC BY-SA 2.5",
 }
