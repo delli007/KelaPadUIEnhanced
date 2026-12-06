@@ -345,7 +345,7 @@ To check a descriptor at runtime, run this with a dialog on screen and look for
 `trusted = false`:
 
 ```
-/script for g in pairs(KEYBIND_STRIP.keybindGroups) do for i=1,#g do local d=g[i] if type(d)=="table" and d.dialog then d(string.format("descriptor callback trusted = %s", tostring(IsTrustedFunction(d.callback)))) end end end
+/script for g in pairs(KEYBIND_STRIP.keybindGroups) do for i=1,#g do local desc=g[i] if type(desc)=="table" and desc.dialog then d(string.format("descriptor callback trusted = %s", tostring(IsTrustedFunction(desc.callback)))) end end end
 ```
 
 ### Do not wrap core functions with the non-secure hooks
