@@ -183,6 +183,12 @@ INPUT_HOOK_TARGETS = (
     "TryHandlingKeybindDown",
 )
 HOOK_CALLS = ("ZO_PreHook", "ZO_PostHook", "SecurePreHook", "SecurePostHook")
+# The engine's input code calls these every frame (DIRECTIONAL_INPUT:OnUpdate calls a
+# screen's UpdateDirectionalInput, which reads the sticks through private functions).
+# Defining or hooking one in the add-on puts add-on code on that callstack, and the
+# game then refuses the private call ("Attempt to access a private function
+# 'IsKeyDown' from insecure code", every frame). Never define or hook them.
+INPUT_LOOP_NAMES = ("UpdateDirectionalInput",)
 KELA_STRING = re.compile(r"\b(KELA_[A-Z0-9_]+)\b")
 LOCALIZATION_USE = re.compile(
     r"(?:GetString\(\s*[\"']?|(?:text|tooltipText|header|name|stringId)\s*=\s*[\"']?)(KELA_[A-Z0-9_]+)"
@@ -433,6 +439,16 @@ def check_dialog_hooks():
                     "so their buttons stay out of the core dialog keybind pool "
                     "(see docs/DEVELOPMENT_NOTES.md)".format(path.relative_to(ROOT), line_number)
                 )
+            for name in INPUT_LOOP_NAMES:
+                if (re.search(r"\bfunction\s+[A-Za-z0-9_.:]*[.:]" + name + r"\b", line)
+                        or re.search(r"\b" + name + r"\s*=\s*function", line)
+                        or (any(re.search(r"\b" + re.escape(hook) + r"\s*\(", line) for hook in HOOK_CALLS)
+                            and re.search(r"[\"']" + name + r"[\"']", line))):
+                    errors.append(
+                        "INPUT LOOP: {}:{}: {} must not be defined or hooked; the engine calls it "
+                        "every frame and add-on code on that callstack breaks private input calls "
+                        "(see AGENTS.md)".format(path.relative_to(ROOT), line_number, name)
+                    )
             if not any(re.search(r"\b" + re.escape(hook) + r"\s*\(", line) for hook in HOOK_CALLS):
                 continue
             for target in DIALOG_HOOK_TARGETS:

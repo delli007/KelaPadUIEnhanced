@@ -74,6 +74,12 @@ kpui_features/journals/fightstats/kpui_fight_page_group.lua
 kpui_features/journals/fightstats/kpui_fight_page_loadout.lua
 kpui_features/journals/fightstats/kpui_fight_screen.lua
 kpui_features/filters/kpui_reconstruct_search.lua
+kpui_features/crafting/kpui_craft_favorites.lua
+kpui_features/crafting/kpui_craft_product_search.lua
+kpui_features/crafting/kpui_craft_favorite_list.lua
+kpui_features/crafting/kpui_craft_products.lua
+kpui_features/crafting/kpui_alchemy_favorites.lua
+kpui_features/crafting/kpui_enchanting_favorites.lua
 kpui_features/filters/kpui_recipe_filters.lua
 kpui_features/filters/kpui_achievement_filters.lua
 kpui_features/kpui_pa_junk.lua

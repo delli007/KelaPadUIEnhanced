@@ -219,6 +219,12 @@ each one exists because the shortcut it forbids shipped a defect.
   insecure; dialog buttons that fall through to the strip then fail on private
   calls (duel and ready-check accepts raised `CancelTaskbarWindowFlash`). Add a
   keybind button group on the owning scene. The audit fails on these hooks too.
+- Never define or hook `UpdateDirectionalInput` (or anything else the engine calls every
+  frame from its input loop). `DIRECTIONAL_INPUT:OnUpdate` would call the add-on's
+  version, and the game's own stick reading below it then fails on private calls
+  (`IsKeyDown`) every frame. To move focus (for example into a search box), call the
+  screen's own methods from an add-on event or a redraw instead. The audit fails on a
+  definition or hook of it.
 - Register add-on dialogs with `KelaPadUI.RegisterGamepadDialog`
   (`kpui_core/kpui_dialogs.lua`), never `ZO_Dialogs_RegisterCustomDialog`. Core
   `buttons` on an add-on dialog grow the shared dialog keybind pool from add-on
