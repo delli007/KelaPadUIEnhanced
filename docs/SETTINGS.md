@@ -143,6 +143,7 @@ assigning it.
 | `7410` | `KELA_SETTING_PANEL_FEATURES_PA_JUNK` | `true` |
 | `7411` | `KELA_SETTING_PANEL_FEATURES_PS5_BUTTONS` | `false` |
 | `7412` | `KELA_SETTING_PANEL_FEATURES_GAMEPAD_FILTERS` | `true` |
+| `7425` | `KELA_SETTING_PANEL_FEATURES_CRAFT_FAVORITES` | `true` |
 
 `7407` and `7414` are in the Features block but show in the Journals and
 Browsers panel.

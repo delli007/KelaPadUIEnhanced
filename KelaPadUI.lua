@@ -191,9 +191,12 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 		KelaPadUI.SetupAntiquityFilters()
 		KelaPadUI.SetupMenuFilters()
 		KelaPadUI.SetupRecipeFilters()
+		KelaPadUI.SetupAchievementFilters()
+	end
+	-- Alchemy and enchanting favorites and the Products screen; they do not need the filters.
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES) then
 		KelaPadUI.SetupAlchemyFavorites()
 		KelaPadUI.SetupEnchantingFavorites()
-		KelaPadUI.SetupAchievementFilters()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FIXES_BG_U51) then
 		KelaPadUI.SetupBaseGameFixes()

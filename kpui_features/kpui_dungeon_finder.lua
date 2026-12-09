@@ -3,7 +3,9 @@
 
 local KelaPadUI = KelaPadUI
 
-local function KelaGetGoalPledges()
+-- The player's pledge quests in the journal, by dungeon name: { ready, text }.
+-- ready is true once the quest has a tracker override (such as "Ready to turn in").
+local function ScanPledgeQuests()
 	local pledgeQuests = {}
 
 	for i = 1, MAX_JOURNAL_QUESTS do
@@ -14,15 +16,78 @@ local function KelaGetGoalPledges()
 			-- status rather than indexing the table with nil.
 			local trimmedName = KelaPadUI.GetPledgeDungeon and KelaPadUI.GetPledgeDungeon(name) or string.match(name, "^Pledge: (.+)$")
 			if trimmedName then
-				pledgeQuests[trimmedName] = " [|c4DB8FF ACTIVE |r]"
-				if activeStepTrackerOverrideText ~= "" then
-					pledgeQuests[trimmedName] = " [|c66FF66 " .. activeStepTrackerOverrideText .. " |r]" -- " [|c66FF66 READY TO TURN IN |r]"
-				end
+				pledgeQuests[trimmedName] = { ready = activeStepTrackerOverrideText ~= "", text = activeStepTrackerOverrideText }
 			end
 		end
 	end
 
 	return pledgeQuests
+end
+
+local function KelaGetGoalPledges()
+	local pledgeQuests = {}
+	for dungeon, info in pairs(ScanPledgeQuests()) do
+		if info.ready then
+			pledgeQuests[dungeon] = " [|c66FF66 " .. info.text .. " |r]" -- " [|c66FF66 READY TO TURN IN |r]"
+		else
+			pledgeQuests[dungeon] = " [|c4DB8FF ACTIVE |r]"
+		end
+	end
+	return pledgeQuests
+end
+
+-- The journal names a dungeon without its article, the finder may have "The ".
+local function FindPledge(pledges, rawName)
+	if type(rawName) ~= "string" then
+		return nil
+	end
+	if pledges[rawName] then
+		return pledges[rawName]
+	end
+	if string.sub(rawName, 1, 4) == "The " then
+		return pledges[string.sub(rawName, 5)]
+	end
+	return nil
+end
+
+-- Name colors of a dungeon with a pledge in the journal, matching the status colors
+-- above: blue while it is active, green when it is ready to turn in. The unselected
+-- color is the same hue, darker, so the row still reads as part of the list.
+local function PledgeNameColors(ready)
+	local hue = ZO_ColorDef:New(ready and "66FF66" or "4DB8FF")
+	return hue, hue:Lerp(ZO_ColorDef:New(0, 0, 0, 1), 0.35)
+end
+
+-- Colors the dungeon rows that have a pledge in the journal. RefreshView builds and
+-- commits the rows, so this runs after it and redraws the visible ones.
+local function ColorPledgeRows(finder)
+	local list = finder.entryList
+	local NAVIGATION_CATEGORIES = 1 -- the same value the singular-panel hook below uses
+	if not list or finder.navigationMode == NAVIGATION_CATEGORIES or not finder:IsShowing() then
+		return
+	end
+	local pledges = ScanPledgeQuests()
+	if next(pledges) == nil then
+		return
+	end
+	local changed = false
+	for index = 1, list:GetNumEntries() do
+		local entry = list:GetEntryData(index)
+		local location = type(entry) == "table" and entry.data or nil
+		if type(location) == "table" and type(location.GetActivityType) == "function" then
+			local activityType = location:GetActivityType()
+			if activityType == LFG_ACTIVITY_DUNGEON or activityType == LFG_ACTIVITY_MASTER_DUNGEON then
+				local pledge = FindPledge(pledges, location.rawName)
+				if pledge then
+					entry:SetNameColors(PledgeNameColors(pledge.ready))
+					changed = true
+				end
+			end
+		end
+	end
+	if changed then
+		list:RefreshVisible()
+	end
 end
 
 -- Today's pledge rotation for the dashboard: an ordered list of
@@ -181,6 +246,8 @@ local function Add_Enhanced_DungeonFinder_Info()
 		DUNGEON_STATUS_BY_ZONE[v] = GetCompletedQuestInfo(DUNGEON_QUESTS[k])-- ~= "" and 1 or 0 --returns something if completed
 	end
 
+
+	SecurePostHook(ZO_ActivityFinderTemplate_Gamepad, "RefreshView", ColorPledgeRows)
 
 	SecurePostHook(ZO_ActivityFinderTemplate_Gamepad, "RefreshSingularSectionPanel", function( self )
 		local NAVIGATION_MODES = {CATEGORIES = 1,RANDOM_ENTRIES = 2,SPECIFIC_ENTRIES = 3,}

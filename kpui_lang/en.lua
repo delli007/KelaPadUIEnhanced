@@ -239,6 +239,8 @@ do
 	Add("KELA_SETTINGS_FEATURES_MAP_RALLY_TOOLTIP",	"Adds a gamepad keybind for group rally points on the world map.")
 	Add("KELA_SETTINGS_FEATURES_GAMEPAD_FILTERS",		"Additional gamepad filters")
 	Add("KELA_SETTINGS_FEATURES_GAMEPAD_FILTERS_TOOLTIP",	"Enables additional gamepad filters in Antiquities, Achievements, Item Set Collections, transmute reconstruction, and provisioning and furnishing recipe lists.")
+	Add("KELA_SETTINGS_FEATURES_CRAFT_FAVORITES",		"Crafting favorites and Products")
+	Add("KELA_SETTINGS_FEATURES_CRAFT_FAVORITES_TOOLTIP",	"Adds favorites at the provisioning, alchemy, and enchanting stations, and the Products screen at the alchemy and enchanting stations. Provisioning favorites also need Additional gamepad filters.")
 	Add("KELA_SETTINGS_FEATURES_ANTIQUITY_LEADS",	"Antiquity lead details")
 	Add("KELA_SETTINGS_FEATURES_ANTIQUITY_LEADS_TOOLTIP",	"Shows missing lead details in the antiquity journal.")
 	Add("KELA_SETTINGS_FEATURES_MAIN_MENU_SHORTCUTS",	"Main-menu quick access")

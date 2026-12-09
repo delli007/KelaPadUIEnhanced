@@ -61,6 +61,7 @@ KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT = 7421
 KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG = 7422
 KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND = 7423
 KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT = 7424
+KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES = 7425
 -- FIXES AND PATCHES
 KelaPadUI.Setting.PANEL_FIXES 						= 7600
 KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU 			= 7601
@@ -217,6 +218,11 @@ local KELA_SETTINGS_DATA =
             panel = KelaPadUI.Setting.PANEL_FEATURES,
             system = KelaPadUI.Setting.SYSTEM,
             settingId = KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS,
+        },
+        {
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES,
         },
         {
             panel = KelaPadUI.Setting.PANEL_FEATURES,
@@ -629,6 +635,16 @@ local kela_SettingsData =
 				settingId = KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS,
 				text = KELA_SETTINGS_FEATURES_GAMEPAD_FILTERS,
 				tooltipText = KELA_SETTINGS_FEATURES_GAMEPAD_FILTERS_TOOLTIP,
+				requiresReload = true,
+			},
+			[KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES] =
+			{
+				controlType = OPTIONS_CHECKBOX,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES,
+				text = KELA_SETTINGS_FEATURES_CRAFT_FAVORITES,
+				tooltipText = KELA_SETTINGS_FEATURES_CRAFT_FAVORITES_TOOLTIP,
 				requiresReload = true,
 			},
 			[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS] =
@@ -1106,6 +1122,7 @@ local KELA_SETTINGS_DEFAULTS =
 		[KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS] 		= "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY] 		= "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS] = "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES] = "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS] 	= "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS] = "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD] = "true",
