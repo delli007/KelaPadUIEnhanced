@@ -111,7 +111,7 @@ CREDITED_SOURCES = {
 # must be the answer to something the player asked for, or behind a setting.
 CHAT_OUTPUT_ALLOWED = {
     "kpui_core/kpui_diag.lua": "answers /keladiag",
-    "kpui_features/kpui_dungeon_finder.lua": "answers /pledges",
+    "kpui_features/dungeon_finder/kpui_dungeon_finder.lua": "answers /pledges",
     "kpui_features/companion/kpui_companion.lua": "rapport lines, behind the Rapport changes in chat setting (7424)",
     "kpui_features/kpui_chat_tools.lua": "help for the trial-link chat command, shown when the player types an unknown trial",
 }

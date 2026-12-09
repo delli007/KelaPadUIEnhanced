@@ -249,51 +249,50 @@ local function Add_Enhanced_DungeonFinder_Info()
 
 	SecurePostHook(ZO_ActivityFinderTemplate_Gamepad, "RefreshView", ColorPledgeRows)
 
-	SecurePostHook(ZO_ActivityFinderTemplate_Gamepad, "RefreshSingularSectionPanel", function( self )
-		local NAVIGATION_MODES = {CATEGORIES = 1,RANDOM_ENTRIES = 2,SPECIFIC_ENTRIES = 3,}
-		if self.navigationMode ~= NAVIGATION_MODES.CATEGORIES then
-			local currentList = self:GetCurrentList()
-			if currentList then
-				local targetData = currentList:GetTargetData()
-				if targetData then
-					local entryData = targetData.data
-					if not entryData.isRoleSelector and (entryData.activityType==2 or entryData.activityType==3) then
-						local zid = entryData.zoneId
-						if zid then
-							
-							-- Match zone ID to the quest ID and get updated data, if its not stored already
-							if DUNGEON_STATUS_BY_ZONE[zid] == nil or DUNGEON_STATUS_BY_ZONE[zid] == "" then
-								for k, v in pairs(DUNGEON_ZONES) do
-									if v == zid and DUNGEON_STATUS_BY_ZONE[v] == "" or DUNGEON_STATUS_BY_ZONE[v] == nil then
-										DUNGEON_STATUS_BY_ZONE[v] = GetCompletedQuestInfo(DUNGEON_QUESTS[k]) -- ~= "" and 1 or 0 --returns something if completed
-									end
-								end
-							end
-							
-							local spquest = "|c008000COMPLETED|r"
-							if DUNGEON_STATUS_BY_ZONE[zid] == "" or DUNGEON_STATUS_BY_ZONE[zid] == nil then
-								spquest = "|cFF6666INCOMPLETE|r" --RED
-							end
-							local newText = "\n\n"
-							local qText = ""
-							if DUNGEON_STATUS_BY_ZONE[zid] ~= "" then qText = " - " .. DUNGEON_STATUS_BY_ZONE[zid] end
-							newText = newText .. "Skillpoint Quest: " .. spquest .. qText .. "\n"
-							
-							-- Note if this is an active undaunted quest
-							local pledgeQuests = KelaGetGoalPledges()
-							for k, v in pairs(pledgeQuests) do
-								if k == entryData.rawName or "The "..k == entryData.rawName then -- entryData.nameGamepad, entryData.nameKeyboard
-									newText = newText .. "\nPledge Status: " .. v
-								end
-							end
+	-- The dungeon row the finder is showing, or nil for anything else.
+	local function GetShownDungeon(finder)
+		local NAVIGATION_CATEGORIES = 1 -- the same value ColorPledgeRows uses
+		if finder.navigationMode == NAVIGATION_CATEGORIES then
+			return nil
+		end
+		local currentList = finder:GetCurrentList()
+		local targetData = currentList and currentList:GetTargetData()
+		local entryData = targetData and targetData.data
+		if not entryData or entryData.isRoleSelector or not entryData.zoneId then
+			return nil
+		end
+		if entryData.activityType ~= LFG_ACTIVITY_DUNGEON and entryData.activityType ~= LFG_ACTIVITY_MASTER_DUNGEON then
+			return nil
+		end
+		return entryData
+	end
 
-							self.descriptionLabel:SetText(entryData.description .. newText)
-						end
-
-					end
+	-- The skill point quest of a dungeon zone: its completed state is fetched once and kept.
+	local function GetSkillPointStatus(zoneId)
+		if DUNGEON_STATUS_BY_ZONE[zoneId] == nil or DUNGEON_STATUS_BY_ZONE[zoneId] == "" then
+			for k, v in pairs(DUNGEON_ZONES) do
+				if v == zoneId and (DUNGEON_STATUS_BY_ZONE[v] == "" or DUNGEON_STATUS_BY_ZONE[v] == nil) then
+					DUNGEON_STATUS_BY_ZONE[v] = GetCompletedQuestInfo(DUNGEON_QUESTS[k])
 				end
 			end
 		end
+		local questName = DUNGEON_STATUS_BY_ZONE[zoneId]
+		return { done = questName ~= nil and questName ~= "", questName = questName }
+	end
+
+	-- The panel replaces the lines this used to append to the description.
+	SecurePostHook(ZO_ActivityFinderTemplate_Gamepad, "RefreshSingularSectionPanel", function(self)
+		local entryData = GetShownDungeon(self)
+		if not entryData then
+			KelaPadUI.DungeonPanel.Hide(self)
+			return
+		end
+		self.descriptionLabel:SetText(entryData.description)
+		KelaPadUI.DungeonPanel.Show(self, entryData.zoneId,
+		{
+			skillPoint = GetSkillPointStatus(entryData.zoneId),
+			pledge = FindPledge(ScanPledgeQuests(), entryData.rawName),
+		})
 	end)
 
 end

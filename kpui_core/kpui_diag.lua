@@ -392,6 +392,80 @@ local function KelaRunDiagnostics()
 		end
 	end)
 
+	-- Every finder dungeon with what the dungeon finder panel will show: the monster set and its
+	-- head and shoulder pieces, the mask and shoulder style collectibles found by name, the other
+	-- armor sets, and the achievements. Read it to check the style matches by eye.
+	section("dungeon finder data", function()
+		local info = KelaPadUI.DungeonInfo
+		if not info or not LibSets or not LibSets.GetAllDungeonZoneIdData then
+			log("DungeonInfo or LibSets is missing")
+			return
+		end
+		local headCategory = GetOutfitSlotDataCollectibleCategoryId(OUTFIT_SLOT_HEAD)
+		local shoulderCategory = GetOutfitSlotDataCollectibleCategoryId(OUTFIT_SLOT_SHOULDERS)
+		local headCount, shoulderCount = info.CountStyles()
+		log("headCategory=%s (%s) styles=%d | shoulderCategory=%s (%s) styles=%d",
+			tostring(headCategory), tostring(GetCollectibleCategoryNameByCategoryId(headCategory)), headCount,
+			tostring(shoulderCategory), tostring(GetCollectibleCategoryNameByCategoryId(shoulderCategory)), shoulderCount)
+
+		local zones = {}
+		for zoneId, data in pairs(LibSets.GetAllDungeonZoneIdData()) do
+			if type(data) == "table" and not data.isTrial and data.dungeonFinderId then
+				zones[#zones + 1] = zoneId
+			end
+		end
+		table.sort(zones)
+		local function mark(state)
+			if not state then
+				return "none"
+			end
+			return string.format("%s=%s", tostring(state.name or "icon"), state.unlocked and "yes" or "no")
+		end
+		for _, zoneId in ipairs(zones) do
+			local ok, err = pcall(function()
+				local dungeon = info.Get(zoneId)
+				local monster = dungeon.monster
+				log("Z%d|%s|monster=%s", zoneId, tostring(LibSets.GetZoneName(zoneId)),
+					monster and string.format("%s %d/%d pieces=%d", tostring(monster.name),
+						monster.unlocked, monster.total, #monster.pieces) or "none")
+				if dungeon.stylePages then
+					log("  styles|mask=%s|shoulders=%s", mark(dungeon.stylePages.mask), mark(dungeon.stylePages.shoulders))
+					-- A missing style: list the styles that hold the longest word of the set's name.
+					for _, slot in ipairs({ "head", "shoulders" }) do
+						local state = (slot == "head") and dungeon.stylePages.mask or dungeon.stylePages.shoulders
+						if not state and monster then
+							local word = ""
+							for part in string.gmatch(monster.name, "%a+") do
+								if #part > #word then
+									word = part
+								end
+							end
+							local found = info.SearchStyles(slot, word)
+							log("  noStyle|%s|word=%s|candidates=%s", slot, word,
+								#found > 0 and table.concat(found, "; ", 1, math.min(#found, 8)) or "none")
+						end
+					end
+				end
+				local sets = {}
+				for _, set in ipairs(dungeon.sets) do
+					sets[#sets + 1] = string.format("%s %d/%d", tostring(set.name), set.unlocked, set.total)
+				end
+				log("  sets|%s", #sets > 0 and table.concat(sets, "; ") or "none")
+				local main = {}
+				for _, ach in ipairs(dungeon.achievements.main) do
+					main[#main + 1] = string.format("%s:%s=%s", tostring(ach.key), tostring(ach.id), ach.done and "yes" or "no")
+				end
+				log("  achievements|main %s", #main > 0 and table.concat(main, " ") or "none")
+				for _, ach in ipairs(dungeon.achievements.extra) do
+					log("  extra|%s|%s|%s", tostring(ach.id), tostring(ach.name), ach.done and "yes" or "no")
+				end
+			end)
+			if not ok then
+				log("Z%d failed: %s", zoneId, tostring(err))
+			end
+		end
+	end)
+
 	section("recent warnings and errors", function()
 		local entries = LibDebugLogger and LibDebugLogger:GetLog()
 		if not entries then

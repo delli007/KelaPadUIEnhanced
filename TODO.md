@@ -8,7 +8,7 @@ This file tracks open and deferred work. Keep it updated after each refactor pha
   delete each entry from `XML_ALLOWLIST` in `_tools/audit_addon.py` as it goes.
 - Pledge status in the dungeon finder and dashboard matches the English
   "Pledge: " quest-name prefix, so it is blank on DE/FR/RU clients. Match by
-  quest or zone ID instead (`kpui_features/kpui_dungeon_finder.lua`,
+  quest or zone ID instead (`kpui_features/dungeon_finder/kpui_dungeon_finder.lua`,
   `kpui_features/mainmenu/kpui_main_menu_dashboard.lua`).
 - Fight Stats group damage taken: logged dungeon fights had no `G` lines at all,
   as hits on other members carry no unit type. It now matches the target's unit
