@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 -- Additional gamepad Antiquities filters.  Filter the journal's transient list;
 -- the game's category, visibility and lead logic remain authoritative.
 local DIALOG_NAME = "KELA_ANTIQUITY_FILTERS"

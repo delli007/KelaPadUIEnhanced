@@ -22,11 +22,32 @@ Rules (errors; the audit fails on them, so CI and the release workflow do too):
   hooks         a hook on a game object whose class is global goes on the
                 class instead (needs the local esoui-sourcecode copy; skipped
                 without it)
+  xml           an attribute the base game never sets on an element (the
+                schema check the moderator's XSD run makes; needs the local
+                esoui-sourcecode copy, skipped without it)
+  handlers      every function an XML body calls is defined: KelaPadUI.X at the
+                top level of shipped Lua, listed in the manifest before the XML
+                file that calls it; any other name in shipped Lua or the base game
 
 Best practices (warnings; reported, never fatal):
   credits       a code comment that names another add-on as a source while
                 README.md's Credits do not mention it
   keybinds      more than a few keybinds (the game allows 100 in total)
+  slash         SLASH_COMMANDS set when the file loads, not from a function
+  filtered_events  an event with an engine filter registered without one
+                (interface settings), and a bag-filtered inventory callback
+                that still compares the bag id
+  saved         an account-wide saved variable not listed with its reason
+  dds           a texture not DXT5 or DXT3 unless listed with its reason
+  pcall         a file that uses pcall() without a listed reason
+  base_guards   an existence test on a global the base game defines at load
+  unknown_names a ZO_ or SI_ name the base game source and docs do not contain
+  fonts         a font name the base game XML and Lua do not contain
+  local_alias   a file that uses KelaPadUI. without a local alias first
+
+The source-based checks read the local esoui-sourcecode copy and the API
+documentation next to the add-on folder; without them each reports one
+"skipped" warning, as CI does.
 
 Globals are checked by _tools/lua_names.py (one global table, KelaPadUI); the
 report includes its per-file list when Node.js is available.
@@ -45,6 +66,7 @@ import argparse
 import json
 import re
 import shutil
+import struct
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -114,6 +136,93 @@ REGISTER_CALL = re.compile(r"RegisterForEvent\(\s*([^,]+?)\s*,\s*(EVENT_[A-Z0-9_
 FILTER_CALL = re.compile(r"AddFilterForEvent\(\s*([^,]+?)\s*,\s*(EVENT_[A-Z0-9_]+)")
 CHAT_CALL = re.compile(r"(?:^|[^\w.:])d\(|CHAT_SYSTEM:AddMessage\(|CHAT_ROUTER:AddSystemMessage\(")
 CHAT_SEND = re.compile(r"\b(?:StartChatInput|SendChatMessage|ExecuteChatCommand)\b")
+
+# Account-wide saved variables, with the reason each one is shared across
+# characters and servers on purpose (docs/ESOUI_RULES.md, "Settings shared
+# across servers on purpose").
+ACCOUNT_WIDE_SAVED_VARS = {
+    "KelaPadUIEnhanced_SV": "one table for every character on the account; feature toggles and layout are "
+                            "the same on NA, EU and PTS, so one copy is intended",
+}
+
+# Files that use pcall(), with why each call guards a failure the game can
+# really raise. A pcall can hide a bug, so each file is listed here by review.
+PCALL_REASONS = {
+    "KelaPadUI.lua": "the legacy-conflict dialog is shown two seconds after the player is in game, because dialogs "
+                     "are unreliable before the gamepad UI exists (KelaWarnLegacyAddon); the pcall keeps a failed "
+                     "dialog from raising an error",
+    "kpui_core/kpui_diag.lua": "opt-in debug dump (its manifest line is commented out); each section runs on its own "
+                               "so one failing game call does not stop the rest of the report",
+    "kpui_core/kpui_gamepad_browser.lua": "runs one data source call with the refresh guard set (the source can read "
+                                          "another add-on's data); the guard is cleared and the failure logged, not raised",
+    "kpui_core/kpui_gamepad_sheet.lua": "runs a sheet page's Actions and Build functions, which read other "
+                                        "add-ons' data and game calls",
+    "kpui_features/journals/fightstats/kpui_fight_records.lua": "a saved mastery passive id passed to a game call; "
+                                                               "an id from an older save must not stop the screen",
+    "kpui_features/journals/fightstats/kpui_fight_tally.lua": "optional libraries (LibSets, LibGroupCombatStats) and "
+                                                             "fight data from the game; a failure drops one value, not the fight",
+    "kpui_features/journals/kpui_loot_log.lua": "runs inside Loot Log's own refresh loop, which must not receive an "
+                                                "error raised from this add-on",
+    "kpui_features/journals/kpui_raidificator.lua": "reads Raidificator's achievement data, another add-on's function",
+    "kpui_features/kpui_pa_junk.lua": "looks up a base-game inventory slot component, which not every slot type has",
+    "kpui_features/mainmenu/kpui_main_menu_dashboard.lua": "game calls and ZO_TamrielTomeData, whose data can be "
+                                                           "missing for a tome; the refresh run on EVENT_PLAYER_ACTIVATED is wrapped too",
+    "kpui_features/tradinghouse/kpui_tradinghouse_data.lua": "reads MasterMerchant's tooltip stats, another "
+                                                             "add-on's function",
+}
+
+# Textures that stay DXT1 on purpose, with the evidence (kpui_textures/).
+DDS_DXT1_ALLOWED = {
+    "kpui_textures/traded.dds": "a 64x64 icon whose background is transparent: most of its 4x4 blocks use the "
+                                "1-bit transparent index. DXT5 would need every colour block re-encoded, a lossy "
+                                "change, so it stays until the artist decides otherwise",
+}
+
+# Names the add-on uses that are in neither the base game's source nor the API
+# documentation, with the reason the code is still safe.
+UNVERIFIED_GLOBAL_REASONS = {
+    "ZO_BATTLEGROUND_SCOREBOARD_PLAYER_SMALL_ROW_HEIGHT_GAMEPAD": "a probe for an official fix that defines it "
+        "(kpui_basegame_fixes.lua): an undefined global reads as nil, so the probe is safe when the name is absent",
+}
+
+# Start tags in XML: element name and attributes (comments are blanked first).
+XML_TAG = re.compile(r"<([A-Za-z_][\w.-]*)((?:\s+[A-Za-z_][\w:.-]*\s*=\s*(?:\"[^\"]*\"|'[^']*'))*)\s*/?>")
+XML_ATTR = re.compile(r"([A-Za-z_][\w:.-]*)\s*=\s*(?:\"[^\"]*\"|'[^']*')")
+XML_COMMENT = re.compile(r"<!--.*?-->", re.S)
+# An element is compared only once the base game uses it this many times.
+XML_MIN_BASE_TAGS = 20
+# A call written in an XML body, such as <OnInitialized>Name(self)</OnInitialized>.
+XML_HANDLER_CALL = re.compile(r"(?<![\w.:])((?:[A-Za-z_]\w*\.)*[A-Za-z_]\w*)\(\s*self\b")
+# Global names only (no "local"): an XML body can call a global and nothing else.
+# Column 0 only: an indented definition sits inside a block or function body, so it
+# exists only once that body has run, which is too late for an XML handler.
+GLOBAL_FUNCTION = re.compile(r"^function\s+([A-Za-z_][\w.:]*)\s*\(")
+GLOBAL_ASSIGNED = re.compile(r"^([A-Za-z_][\w.]*)\s*=(?!=)")
+
+STRING_LITERAL = re.compile(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'")
+BLOCK_OPEN = re.compile(r"\b(?:function|if|do|repeat)\b")
+BLOCK_CLOSE = re.compile(r"\b(?:end|until)\b")
+SLASH_COMMAND = re.compile(r"\bSLASH_COMMANDS\s*\[")
+
+# Events the engine can filter but that a call without AddFilterForEvent
+# still delivers for every change (interface settings: one event per setting).
+FILTERABLE_EVENTS = {"EVENT_INTERFACE_SETTING_CHANGED"}
+REGISTER_HANDLER = re.compile(r"RegisterForEvent\(\s*([^,]+?)\s*,\s*(EVENT_[A-Z0-9_]+)\s*,\s*([A-Za-z_][\w.]*)\s*\)")
+BAG_FILTER = re.compile(r"AddFilterForEvent\(\s*([^,]+?)\s*,\s*EVENT_INVENTORY_SINGLE_SLOT_UPDATE\s*,\s*REGISTER_FILTER_BAG_ID\b")
+FUNCTION_DEF = re.compile(r"^(\s*)(?:local\s+)?function\s+([A-Za-z_][\w.:]*)\s*\(([^)]*)\)")
+ACCOUNT_WIDE_SAVED = re.compile(r"ZO_SavedVars:NewAccountWide\(\s*[\"']([^\"']+)[\"']")
+PCALL_CALL = re.compile(r"\bpcall\(")
+# A name tested for existence: "if NAME then", "and NAME and", "and NAME ~= nil".
+# A name used as a value, as in "x and NAME or y", is not a test and is not matched.
+GUARD_NAME = re.compile(r"\b(?:if|and)\s+([A-Za-z_]\w*)(?=\s*(?:then\b|and\b|~=|==|$))")
+GAME_PREFIX_NAME = re.compile(r"\b(?:ZO|SI)_[A-Za-z0-9_]+\b")
+NAME_TOKEN = re.compile(r"[A-Za-z_]\w*")
+FONT_XML = re.compile(r"\bfont\s*=\s*\"([^\"]+)\"")
+FONT_LUA = re.compile(r"SetFont\(\s*[\"']([^\"']+)[\"']")
+TOP_LEVEL_DEFINITION = re.compile(r"^(?:function[ \t]+([A-Za-z_]\w*)[ \t]*\(|([A-Za-z_]\w*)[ \t]*=(?!=))", re.M)
+ALIAS_LINE = re.compile(r"^local\s+KelaPadUI\s*=\s*KelaPadUI\s*(?:--.*)?$")
+TABLE_CREATED = re.compile(r"^KelaPadUI\s*=", re.M)
+KELA_TABLE_USE = re.compile(r"\bKelaPadUI\.")
 
 
 @dataclass
@@ -358,6 +467,422 @@ def check_object_hooks() -> list[Finding]:
 
 
 # ---------------------------------------------------------------------------
+# Checks added after the moderator's review of 3.1.0 (ESOUI comment 203107).
+# Each one reproduces a finding of that review, or a class of it.
+# ---------------------------------------------------------------------------
+
+def skipped(rule: str, what: str) -> Finding:
+    return Finding(rule, "warn", "esoui-sourcecode", f"base-game source not found; {what} skipped")
+
+
+def blank_comment(match: re.Match) -> str:
+    """Replace an XML comment with spaces, keeping its line breaks (line numbers stay right)."""
+    return re.sub(r"[^\n]", " ", match.group(0))
+
+
+def code_of(line: str) -> str:
+    """The code part of one Lua line with string contents emptied, so keywords in text do not count."""
+    return STRING_LITERAL.sub('""', strip_comment(line))
+
+
+_xml_cache: dict[str, str] | None = None
+_top_cache: set[str] | None = None
+_names_cache: set[str] | None = None
+_xml_base: tuple[dict[str, int], dict[str, set[str]]] | None = None
+
+
+def base_game_xml() -> dict[str, str]:
+    global _xml_cache
+    if _xml_cache is None:
+        _xml_cache = {}
+        if ESO_SOURCE.exists():
+            for path in ESO_SOURCE.rglob("*.xml"):
+                _xml_cache[path.as_posix()] = read(path)
+    return _xml_cache
+
+
+def base_top_level_names() -> set[str]:
+    """Names the base game UI defines at column 0 of its Lua. They exist before any add-on loads."""
+    global _top_cache
+    if _top_cache is None:
+        _top_cache = set()
+        for text in base_game_sources().values():
+            for match in TOP_LEVEL_DEFINITION.finditer(text):
+                _top_cache.add(match.group(1) or match.group(2))
+    return _top_cache
+
+
+def base_game_names() -> set[str]:
+    """Every identifier in the base game's Lua and XML, and in ESOUIDocumentation.txt."""
+    global _names_cache
+    if _names_cache is None:
+        texts = list(base_game_sources().values()) + list(base_game_xml().values())
+        docs = ESO_SOURCE.parent / "ESOUIDocumentation.txt"
+        if docs.exists():
+            texts.append(read(docs))
+        _names_cache = set()
+        for text in texts:
+            _names_cache.update(match.group(0) for match in NAME_TOKEN.finditer(text))
+    return _names_cache
+
+
+def base_xml_elements() -> tuple[dict[str, int], dict[str, set[str]]]:
+    """Tag count and attribute names for each element name, across the base game's XML."""
+    global _xml_base
+    if _xml_base is None:
+        counts: dict[str, int] = {}
+        attrs: dict[str, set[str]] = {}
+        for text in base_game_xml().values():
+            for match in XML_TAG.finditer(XML_COMMENT.sub(blank_comment, text)):
+                element = match.group(1)
+                counts[element] = counts.get(element, 0) + 1
+                attrs.setdefault(element, set()).update(XML_ATTR.findall(match.group(2)))
+        _xml_base = (counts, attrs)
+    return _xml_base
+
+
+def check_xml_attributes() -> list[Finding]:
+    """An attribute on an element that the base game never sets on it.
+
+    The moderator's XSD run rejects `font` on Control and `horizontalAlignment` on
+    Control. The XSD itself is not in the source copy, so the rule is derived: an
+    element the base game uses at least XML_MIN_BASE_TAGS times, with an attribute
+    that no base-game tag of that element has.
+    """
+    if not ESO_SOURCE.exists():
+        return [skipped("xml", "XML attribute check")]
+    counts, seen = base_xml_elements()
+    findings = []
+    for path in shipped_files(".xml"):
+        clean = XML_COMMENT.sub(blank_comment, read(path))
+        for match in XML_TAG.finditer(clean):
+            element = match.group(1)
+            if counts.get(element, 0) < XML_MIN_BASE_TAGS:
+                continue
+            line = clean.count("\n", 0, match.start()) + 1
+            for attr in XML_ATTR.findall(match.group(2)):
+                if attr not in seen.get(element, set()):
+                    findings.append(Finding("xml", "error", f"{rel(path)}:{line}",
+                                            f"attribute '{attr}' is never set on <{element}> in the base game "
+                                            f"({counts[element]} such tags there), so the XML schema rejects it; "
+                                            "move it to the child that takes it, or drop it"))
+    return findings
+
+
+def manifest_load_order() -> dict[str, int]:
+    """Each file the manifest loads, by its position (commented-out lines are not loaded)."""
+    order: dict[str, int] = {}
+    for line in read(MANIFEST).splitlines():
+        entry = line.strip()
+        if not entry or entry.startswith((";", "#")):
+            continue
+        if entry.lower().endswith((".lua", ".xml")):
+            order.setdefault(entry.replace("\\", "/"), len(order))
+    return order
+
+
+def check_xml_handlers() -> list[Finding]:
+    """Every function an XML body calls must be defined, or the call is nil and does nothing.
+
+    The game creates an XML control, and runs its OnInitialized body, when it reaches the
+    XML file in the manifest, so the Lua file that defines a KelaPadUI handler must be
+    listed before that XML file."""
+    globals_here: set[str] = set()
+    defined_in: dict[str, set[str]] = {}
+    for path in shipped_files(".lua"):
+        for line in read(path).splitlines():
+            code = strip_comment(line)
+            for pattern in (GLOBAL_FUNCTION, GLOBAL_ASSIGNED):
+                match = pattern.match(code)
+                if match:
+                    globals_here.add(match.group(1))
+                    defined_in.setdefault(match.group(1), set()).add(rel(path))
+    load_order = manifest_load_order()
+    base_top = base_top_level_names() if ESO_SOURCE.exists() else None
+    findings = []
+    unverified = []
+    for path in shipped_files(".xml"):
+        clean = XML_COMMENT.sub(blank_comment, read(path))
+        for match in XML_HANDLER_CALL.finditer(clean):
+            name = match.group(1)
+            where = f"{rel(path)}:{clean.count(chr(10), 0, match.start()) + 1}"
+            if name.startswith("KelaPadUI."):
+                if name not in globals_here:
+                    findings.append(Finding("handlers", "error", where,
+                                            f"{name}(self) is called from XML but no shipped file defines it at "
+                                            "the top level; the call would be nil and do nothing"))
+                    continue
+                xml_at = load_order.get(rel(path))
+                lua_at = [load_order[f] for f in defined_in[name] if f in load_order]
+                if xml_at is None:
+                    findings.append(Finding("handlers", "error", where, f"{rel(path)} is not in the manifest"))
+                elif not lua_at:
+                    findings.append(Finding("handlers", "error", where,
+                                            f"{name} is defined only in file(s) the manifest does not load: "
+                                            + ", ".join(sorted(defined_in[name]))))
+                elif min(lua_at) > xml_at:
+                    findings.append(Finding("handlers", "error", where,
+                                            f"{name}(self) runs when {rel(path)} loads, but the manifest lists "
+                                            f"the file that defines it ({', '.join(sorted(defined_in[name]))}) "
+                                            "after it; move the Lua file above the XML file"))
+                continue
+            first = name.split(".")[0]
+            if first in globals_here or (base_top is not None and first in base_top):
+                continue
+            if base_top is None:
+                unverified.append(where)
+            else:
+                findings.append(Finding("handlers", "error", where,
+                                        f"{name}(self) is called from XML but neither the add-on nor the base "
+                                        "game defines it"))
+    if unverified:
+        findings.append(skipped("handlers", f"{len(unverified)} bare XML handler name(s) check"))
+    return findings
+
+
+def check_slash_commands() -> list[Finding]:
+    """SLASH_COMMANDS set at the top level runs when the file loads, not when the add-on does."""
+    findings = []
+    for path in shipped_files(".lua"):
+        depth = 0
+        for number, line in enumerate(read(path).splitlines(), start=1):
+            code = code_of(line)
+            if depth == 0 and SLASH_COMMAND.search(code):
+                findings.append(Finding("slash", "warn", f"{rel(path)}:{number}",
+                                        "SLASH_COMMANDS is set when the file loads; register it from a "
+                                        "KelaPadUI function that KelaPadUI_OnLoaded calls"))
+            depth += len(BLOCK_OPEN.findall(code)) - len(BLOCK_CLOSE.findall(code))
+    return findings
+
+
+def check_unfiltered_events() -> list[Finding]:
+    """Events in FILTERABLE_EVENTS registered without AddFilterForEvent in the same namespace."""
+    findings = []
+    for path in shipped_files(".lua"):
+        lines = [strip_comment(line) for line in read(path).splitlines()]
+        for index, code in enumerate(lines):
+            match = REGISTER_CALL.search(code)
+            if not match or match.group(2) not in FILTERABLE_EVENTS:
+                continue
+            namespace, event = match.group(1), match.group(2)
+            filtered = False
+            for line in lines[index + 1:index + 13]:
+                found = FILTER_CALL.search(line)
+                if found and found.group(1) == namespace and found.group(2) == event:
+                    filtered = True
+            if not filtered:
+                findings.append(Finding("filtered_events", "warn", f"{rel(path)}:{index + 1}",
+                                        f"{event} is registered without AddFilterForEvent, so its callback runs "
+                                        "for every change; filter it by the setting it needs"))
+    return findings
+
+
+def function_body(lines: list[str], name: str) -> tuple[list[str], list[str]] | None:
+    """(parameter names, body lines) of the named function in one file, or None."""
+    for index, code in enumerate(lines):
+        match = FUNCTION_DEF.match(code)
+        if match and match.group(2) == name:
+            params = [p.strip() for p in match.group(3).split(",") if p.strip()]
+            body = []
+            for later in lines[index + 1:]:
+                if later.rstrip() == match.group(1) + "end":
+                    break
+                body.append(later)
+            return params, body
+    return None
+
+
+def check_redundant_bag_checks() -> list[Finding]:
+    """A callback whose every registration is bag-filtered for EVENT_INVENTORY_SINGLE_SLOT_UPDATE
+    but that still compares the bag id itself. A handler that is also registered for
+    another event (trait research: slot locks) is not flagged, because it needs the test."""
+    findings = []
+    for path in shipped_files(".lua"):
+        lines = [strip_comment(line) for line in read(path).splitlines()]
+        handlers: dict[str, list[tuple[int, bool]]] = {}
+        for index, code in enumerate(lines):
+            match = REGISTER_HANDLER.search(code)
+            if not match:
+                continue
+            namespace, event, handler = match.group(1), match.group(2), match.group(3)
+            filtered = False
+            if event == "EVENT_INVENTORY_SINGLE_SLOT_UPDATE":
+                for line in lines[index + 1:index + 13]:
+                    found = BAG_FILTER.search(line)
+                    if found and found.group(1) == namespace:
+                        filtered = True
+            handlers.setdefault(handler, []).append((index, filtered and event == "EVENT_INVENTORY_SINGLE_SLOT_UPDATE"))
+        for handler, regs in handlers.items():
+            if not all(filtered for _, filtered in regs):
+                continue
+            found = function_body(lines, handler)
+            if found is None or len(found[0]) < 2 or found[0][1] == "_":
+                continue
+            bag = found[0][1]
+            compare = re.compile(rf"\b{re.escape(bag)}\s*(?:==|~=)")
+            if any(compare.search(line) for line in found[1]):
+                findings.append(Finding("filtered_events", "warn", f"{rel(path)}:{regs[0][0] + 1}",
+                                        f"{handler} is registered only for EVENT_INVENTORY_SINGLE_SLOT_UPDATE, "
+                                        f"each with REGISTER_FILTER_BAG_ID, yet its body still compares {bag}; "
+                                        "the filter already limits it to that bag"))
+    return findings
+
+
+def check_filtered_events() -> list[Finding]:
+    return check_unfiltered_events() + check_redundant_bag_checks()
+
+
+def check_saved_variables() -> list[Finding]:
+    findings = []
+    for path in shipped_files(".lua"):
+        for number, line in enumerate(read(path).splitlines(), start=1):
+            for match in ACCOUNT_WIDE_SAVED.finditer(strip_comment(line)):
+                name = match.group(1)
+                if name not in ACCOUNT_WIDE_SAVED_VARS:
+                    findings.append(Finding("saved", "warn", f"{rel(path)}:{number}",
+                                            f"ZO_SavedVars:NewAccountWide('{name}') shares its data across every "
+                                            "character and server on the account; list it in ACCOUNT_WIDE_SAVED_VARS "
+                                            "with the reason"))
+    return findings
+
+
+def dds_summary(path: Path) -> tuple[str, int, int, int, int] | None:
+    """(FourCC, width, height, DXT1 blocks using the transparent index, DXT1 block count), or None."""
+    data = path.read_bytes()
+    if len(data) < 128 or data[:4] != b"DDS ":
+        return None
+    height, width = struct.unpack_from("<II", data, 12)
+    fourcc = data[84:88].decode("ascii", "replace")
+    transparent = blocks = 0
+    if fourcc == "DXT1":
+        blocks = ((width + 3) // 4) * ((height + 3) // 4)
+        for block in range(blocks):
+            offset = 128 + block * 8
+            color0, color1 = struct.unpack_from("<HH", data, offset)
+            indices = struct.unpack_from("<I", data, offset + 4)[0]
+            # A DXT1 block with colour0 <= colour1 has a transparent index (3).
+            if color0 <= color1 and any(((indices >> (2 * i)) & 3) == 3 for i in range(16)):
+                transparent += 1
+    return fourcc, width, height, transparent, blocks
+
+
+def check_textures() -> list[Finding]:
+    findings = []
+    for path in shipped_files(".dds"):
+        where = rel(path)
+        info = dds_summary(path)
+        if info is None:
+            findings.append(Finding("dds", "warn", where, "not a DDS file"))
+            continue
+        fourcc, width, height, transparent, blocks = info
+        if fourcc in ("DXT3", "DXT5"):
+            continue
+        if fourcc == "DXT1" and where in DDS_DXT1_ALLOWED:
+            continue
+        if fourcc == "DXT1":
+            message = (f"DXT1 ({width}x{height}); {transparent} of {blocks} blocks use the 1-bit transparent index. "
+                       "ESOUI asks for DXT5 or DXT3; list it in DDS_DXT1_ALLOWED with the evidence if it must stay")
+        else:
+            message = f"{fourcc} ({width}x{height}); ESOUI asks for DXT5 or DXT3"
+        findings.append(Finding("dds", "warn", where, message))
+    return findings
+
+
+def check_pcall() -> list[Finding]:
+    findings = []
+    used = set()
+    for path in shipped_files(".lua"):
+        name = rel(path)
+        hits = [n for n, line in enumerate(read(path).splitlines(), start=1) if PCALL_CALL.search(code_of(line))]
+        if hits:
+            used.add(name)
+        if hits and name not in PCALL_REASONS:
+            findings.append(Finding("pcall", "warn", f"{name}:{hits[0]}",
+                                    f"{len(hits)} pcall() call(s) with no reason on record; list the file in "
+                                    "PCALL_REASONS with why each call guards a real failure, or remove the pcall"))
+    for name in PCALL_REASONS:
+        if name not in used:
+            findings.append(Finding("pcall", "warn", name, "PCALL_REASONS lists a file that no longer uses pcall(); remove it"))
+    return findings
+
+
+def check_base_guards() -> list[Finding]:
+    """`if NAME` / `and NAME` where the base game defines NAME at load: the test is always true."""
+    if not ESO_SOURCE.exists():
+        return [skipped("base_guards", "base-game existence check")]
+    base = base_top_level_names()
+    findings = []
+    for path in shipped_files(".lua"):
+        for number, line in enumerate(read(path).splitlines(), start=1):
+            for match in GUARD_NAME.finditer(code_of(line)):
+                name = match.group(1)
+                if name in base:
+                    findings.append(Finding("base_guards", "warn", f"{rel(path)}:{number}",
+                                            f"{name} is defined at the top level of the base game UI, before any "
+                                            "add-on loads, so this test is always true; remove it and keep the rest"))
+    return findings
+
+
+def check_unknown_names() -> list[Finding]:
+    """ZO_ and SI_ names in the add-on that the base game source and docs never mention."""
+    if not ESO_SOURCE.exists():
+        return [skipped("unknown_names", "ZO_ and SI_ name check")]
+    known = base_game_names()
+    findings = []
+    for path in shipped_files(".lua"):
+        for number, line in enumerate(read(path).splitlines(), start=1):
+            for name in GAME_PREFIX_NAME.findall(code_of(line)):
+                if name not in known and name not in UNVERIFIED_GLOBAL_REASONS:
+                    findings.append(Finding("unknown_names", "warn", f"{rel(path)}:{number}",
+                                            f"{name} is in neither the base game source nor ESOUIDocumentation.txt; "
+                                            "check the name, or list it in UNVERIFIED_GLOBAL_REASONS with the reason"))
+    return findings
+
+
+def check_font_names() -> list[Finding]:
+    """A font named in XML or Lua that the base game does not define falls back to a small default."""
+    if not ESO_SOURCE.exists():
+        return [skipped("fonts", "font name check")]
+    known = base_game_names()
+    findings = []
+
+    def check(where: str, font: str) -> None:
+        name = font.split("|")[0]
+        if name and "$" not in name and " " not in name and name not in known:
+            findings.append(Finding("fonts", "warn", where,
+                                    f"font '{name}' is not in the base game; the text falls back to a small default"))
+
+    for path in shipped_files(".xml"):
+        clean = XML_COMMENT.sub(blank_comment, read(path))
+        for match in FONT_XML.finditer(clean):
+            check(f"{rel(path)}:{clean.count(chr(10), 0, match.start()) + 1}", match.group(1))
+    for path in shipped_files(".lua"):
+        for number, line in enumerate(read(path).splitlines(), start=1):
+            for match in FONT_LUA.finditer(strip_comment(line)):
+                check(f"{rel(path)}:{number}", match.group(1))
+    return findings
+
+
+def check_local_alias() -> list[Finding]:
+    """A file that reads KelaPadUI. needs `local KelaPadUI = KelaPadUI` above its first use."""
+    findings = []
+    for path in shipped_files(".lua"):
+        name = rel(path)
+        if name.startswith("kpui_lang/"):
+            continue
+        lines = read(path).splitlines()
+        uses = [n for n, line in enumerate(lines, start=1) if KELA_TABLE_USE.search(code_of(line))]
+        if not uses or TABLE_CREATED.search("\n".join(lines)):
+            continue
+        alias = next((n for n, line in enumerate(lines, start=1) if ALIAS_LINE.match(line.rstrip())), None)
+        if alias is None or alias > uses[0]:
+            findings.append(Finding("local_alias", "warn", f"{name}:{uses[0]}",
+                                    f"KelaPadUI is used {len(uses)} time(s) with no 'local KelaPadUI = KelaPadUI' "
+                                    "above the first use; add it after the header comment"))
+    return findings
+
+
+# ---------------------------------------------------------------------------
 # Best practices
 # ---------------------------------------------------------------------------
 
@@ -421,6 +946,17 @@ RULE_CHECKS = [
     ("hooks", "Hook classes, not objects, where the class is global", check_object_hooks),
     ("credits", "Credits for every source a comment names", check_credits_hints),
     ("keybinds", "Few keybinds", check_keybinds),
+    ("xml", "XML: attributes the base game never sets on an element (XSD)", check_xml_attributes),
+    ("handlers", "XML handlers: every function an XML body calls is defined", check_xml_handlers),
+    ("slash", "Slash commands registered from a function, not at file load", check_slash_commands),
+    ("filtered_events", "Event filters: interface settings and bag-filtered callbacks", check_filtered_events),
+    ("saved", "Saved variables: account-wide ones are listed with a reason", check_saved_variables),
+    ("dds", "Textures: DDS compression DXT5 or DXT3, or a listed exception", check_textures),
+    ("pcall", "Defensive pcall(): each file that uses one says why", check_pcall),
+    ("base_guards", "Existence checks on base-game globals that always exist", check_base_guards),
+    ("unknown_names", "ZO_ and SI_ names the base game does not define", check_unknown_names),
+    ("fonts", "Font names the base game does not define", check_font_names),
+    ("local_alias", "Local alias for the one global table", check_local_alias),
 ]
 
 
@@ -473,8 +1009,8 @@ def report(findings: list[Finding]) -> str:
         out.append(f"- **{f.level}** `{f.where}`: {f.message}")
     out += ["", "## Globals each file creates", "",
             "From `_tools/lua_names.py --report`. Everything should be a field of `KelaPadUI`;",
-            "the names below are the deliberate exceptions (`kept`: saved variables, XML handlers,",
-            "documented game-name copies).", ""]
+            "the names below are the deliberate exceptions (`kept`: saved variables and the",
+            "documented game-name copy).", ""]
     by_file = globals_by_file()
     if by_file is None:
         out.append("Not available: Node.js is needed for `lua_names.py`.")
@@ -491,6 +1027,14 @@ def report(findings: list[Finding]) -> str:
         out.append(f"- Saved variable `{name}`: {why}.")
     for name, why in CHAT_OUTPUT_ALLOWED.items():
         out.append(f"- Chat output in `{name}`: {why}.")
+    for name, why in ACCOUNT_WIDE_SAVED_VARS.items():
+        out.append(f"- Account-wide saved variable `{name}`: {why}.")
+    for name, why in PCALL_REASONS.items():
+        out.append(f"- pcall() in `{name}`: {why}.")
+    for name, why in DDS_DXT1_ALLOWED.items():
+        out.append(f"- DXT1 texture `{name}`: {why}.")
+    for name, why in UNVERIFIED_GLOBAL_REASONS.items():
+        out.append(f"- Name `{name}` not in the base game sources or docs: {why}.")
     return "\n".join(out) + "\n"
 
 

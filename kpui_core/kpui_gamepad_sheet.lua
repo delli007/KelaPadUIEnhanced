@@ -21,6 +21,8 @@
 --
 -- Call screen:Refresh() when the records change.
 
+local KelaPadUI = KelaPadUI
+
 local STYLES = KelaPadUI.Const.TextStyles
 local COLORS = KelaPadUI.Const.Colors
 

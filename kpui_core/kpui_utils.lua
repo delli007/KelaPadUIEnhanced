@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 local KELA_CLOCK_FORMAT = (GetCVar("Language.2") == "en") and TIME_FORMAT_PRECISION_TWELVE_HOUR or TIME_FORMAT_PRECISION_TWENTY_FOUR_HOUR
 
 -- Text styling helpers.  KelaPadUI.Const.TextStyles is the single source of truth for
@@ -27,7 +29,8 @@ function KelaPadUI.ApplyEntryTextStyle(entryData, style)
 end
 
 --local functions
-function getStyleHeaderLine(styleIndex)
+-- Used by the item tooltip's style line (kpui_info_tooltip.lua).
+function KelaPadUI.GetStyleHeaderLine(styleIndex)
 	local style = zo_strformat("<<1>>", GetItemStyleName(styleIndex))
 	local color
 		if styleIndex >= ITEMSTYLE_RACIAL_BRETON and styleIndex <= ITEMSTYLE_RACIAL_KHAJIIT then

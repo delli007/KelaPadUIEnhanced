@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 -- Additional gamepad recipe filters for provisioning and furnishing plans.
 -- The game's own filter still decides craftability, skills and quest relevance.
 local DIALOG_NAME = "KELA_RECIPE_FILTERS"

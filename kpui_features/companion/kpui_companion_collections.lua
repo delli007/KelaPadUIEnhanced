@@ -6,6 +6,8 @@
 -- when possible and falls back to a snapshot recorded while the companion was
 -- summoned. Empty or not-yet-initialized sections never replace a good snapshot.
 
+local KelaPadUI = KelaPadUI
+
 local COMPANION_COLLECTIONS_EVENT_NAMESPACE = "KelaPadUI_CompanionCollections"
 local COMPANION_SNAPSHOT_VERSION = 1
 local COMPANION_TOOLTIP_STYLE = "companionCollectionsSection"
@@ -580,8 +582,10 @@ local function OnCompanionSlotUpdated(hotbarCategory)
     end
 end
 
-local function OnInventorySlotUpdated(_, bagId)
-    if bagId == BAG_COMPANION_WORN and HasActiveCompanion() then
+-- Registered with REGISTER_FILTER_BAG_ID = BAG_COMPANION_WORN below, so the
+-- engine calls this only for companion gear.
+local function OnInventorySlotUpdated()
+    if HasActiveCompanion() then
         QueueCompanionCapture(300)
     end
 end

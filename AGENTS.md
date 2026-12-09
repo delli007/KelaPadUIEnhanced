@@ -47,9 +47,9 @@ each one exists because the shortcut it forbids shipped a defect.
   `KelaPadUI.Setting.PANEL_*`, `KelaPadUI.Const`), named without the prefix in
   PascalCase. The only other globals are `KelaPadUIEnhanced_SV` (and its old name
   `kpuiSavedVariables`, see below), `SafeAddString`,
-  the `ZO_CRAFTING_TOOLTIP_STYLES` copy, `getStyleHeaderLine`, the handlers
-  the frozen XML calls by name, and the `KELA_*` string IDs; `lua_names.py`
-  fails on any other, and the audit fails when a name that moved into the
+  the `ZO_CRAFTING_TOOLTIP_STYLES` copy, and the `KELA_*` string IDs. The frozen
+  XML bodies call `KelaPadUI` fields (`KelaPadUI.SetsOnInitialize(self)`), not
+  globals; `lua_names.py` fails on any other, and the audit fails when a name that moved into the
   table is used bare again. A field read of a missing member is caught by
   `lua_names.py` too, as is a function over Lua 5.1's 60-upvalue or
   200-local limit.
@@ -327,7 +327,7 @@ each one exists because the shortcut it forbids shipped a defect.
   neither must all work.
 - Guard optional libraries and add-ons (`LibItemLink`, `LibCustomMenu`, `USPF`,
   `LibDebugLogger`, PersonalAssistant).
-- Preserve the five tooltip types, `QUAD1*` styles, `getStyleHeaderLine`, the
+- Preserve the five tooltip types, `QUAD1*` styles, `KelaPadUI.GetStyleHeaderLine`, the
   `ZO_CRAFTING_TOOLTIP_STYLES` copy, the flattened settings list, and the
   KELAPADUI entry directly below Options.
 - `README.bbcode` (the ESOUI listing description) is generated from `README.md`:

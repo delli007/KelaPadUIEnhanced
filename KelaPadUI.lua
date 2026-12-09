@@ -1,5 +1,7 @@
 -- KelaPadUI (the table, with name and displayName) is created in kpui_core/kpui_constants.lua.
 
+local KelaPadUI = KelaPadUI
+
 -- Optional diagnostics channel.  LibDebugLogger writes to the saved variables
 -- file, which is the only way to read add-on output on a gamepad UI where chat
 -- text cannot be copied out.  Nil when the library is not installed.
@@ -166,6 +168,10 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 		return
 	end
 
+	-- Registered first so an error in a later setup call cannot leave /pledges and /pledge dead.
+	-- The legacy-conflict return above skips them on purpose: the add-on does not initialize then.
+	KelaPadUI.RegisterPledgeCommands()
+
 	MigrateSavedVariables()
 	KelaPadUI.InitializeSettings()
 
@@ -245,6 +251,10 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	KelaPadUI.SetupHudPreview()
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK) then
 		KelaPadUI.SetupPAJunk()
+	end
+	-- /keladiag exists only when kpui_diag.lua is enabled (/pledges and /pledge are registered at the top).
+	if KelaPadUI.RegisterDiagnosticsCommand then
+		KelaPadUI.RegisterDiagnosticsCommand()
 	end
 end
 

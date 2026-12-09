@@ -1,5 +1,7 @@
 -- KelaPadUI trading-house and crafting-station hooks.
 
+local KelaPadUI = KelaPadUI
+
 local TradingHouse = KelaPadUI.TradingHouse
 local TRADING_CONTROLS = TradingHouse.TRADING_CONTROLS
 local colors = TradingHouse.colors
@@ -1035,9 +1037,7 @@ function KelaPadUI.SetupTradingHouse()
 			LayoutBankTradingTooltip(control.GetTargetData and control:GetTargetData() or nil)
 		end
 		SecurePostHook(ZO_BankingCommon_Gamepad, "OnCategoryChanged", RefreshBankTradingTooltip)
-		if ZO_GuildBank_Gamepad then
-			SecurePostHook(ZO_GuildBank_Gamepad, "ChangeGuildBank", RefreshBankTradingTooltip)
-		end
+		SecurePostHook(ZO_GuildBank_Gamepad, "ChangeGuildBank", RefreshBankTradingTooltip)
 	end
 
 	SecurePostHook(ZO_GamepadBanking, "OnOpenBank", InstallBankHooks)

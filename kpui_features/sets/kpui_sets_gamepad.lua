@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 local colors = KelaPadUI.Const.Colors
 
 local KELA_LAST_SELECTED_DATA = {}
@@ -7,7 +9,7 @@ local KELA_SETS_FIRST_SHOW = true
 -- SI_ITEM_FORMAT_STR_SET_NAME is a numeric string ID and must not be reassigned.
 SafeAddString(SI_ITEM_FORMAT_STR_SET_NAME, "<<1>> (<<2>>/<<3>>)", 6)
 
--- The sets screen and its scene, set by Kela_Sets_OnInitialize and Kela_Sets:Initialize.
+-- The sets screen and its scene, set by KelaPadUI.SetsOnInitialize and Kela_Sets:Initialize.
 local KELA_SETS, KELA_SETS_SCENE
 
 -- KELA_SETS
@@ -1328,14 +1330,6 @@ end
 
 
 function Kela_Sets_List:SetupKelaListEntry(control, data)
-	-- The row XML asks for ZoFontGamepadCondensed22, which the game does not
-	-- define, so these two columns fell back to a tiny default font. Use the
-	-- font of the neighbouring columns, once per pooled row.
-	if not control.kelaFontsFixed then
-		control.labelObtainableItems:SetFont("ZoFontGamepadCondensed25")
-		control.labelSource:SetFont("ZoFontGamepadCondensed25")
-		control.kelaFontsFixed = true
-	end
     control.labelName:SetText(data.setName)
 	control.labelObtainableItems:SetText(data.setObtainableItems)
 	control.labelSetType:SetText(data.setTypeName)
@@ -2236,12 +2230,12 @@ function Kela_Sets:PerformUpdate()
     ZO_GamepadGenericHeader_Refresh(self.header, self.headerData)
 end
 
--- XML Functions
-function Kela_Sets_OnInitialize(control)
+-- XML Functions: called by name from the <OnInitialized> bodies in the sets XML files.
+function KelaPadUI.SetsOnInitialize(control)
     KELA_SETS = Kela_Sets:New(control)
 	SYSTEMS:RegisterGamepadObject("kelaSets", KELA_SETS)
 end
 
-function Kela_Sets_List_OnInitialize(control)
+function KelaPadUI.SetsListOnInitialize(control)
     KelaPadUI.SetsList = Kela_Sets_List:New(control)
 end

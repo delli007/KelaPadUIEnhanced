@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 -- Session-only gamepad achievement filters.  Keep ESO's earned/unearned mode in
 -- sync while filtering the fresh achievement ID lists before the game builds UI.
 local DIALOG_NAME = "KELA_ACHIEVEMENT_FILTERS"

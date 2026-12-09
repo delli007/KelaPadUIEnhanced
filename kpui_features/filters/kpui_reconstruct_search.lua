@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 -- Set-name search for the gamepad reconstruction and item-set collection books.
 -- Each book owns its query and uses its existing pieceFilters pipeline.
 local DIALOG_NAME = "KELA_RECONSTRUCT_SEARCH"

@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 local KPUI_GamepadTooltip = {}
 local colors = KelaPadUI.Const.Colors
 
@@ -193,7 +195,8 @@ function KPUI_GamepadTooltip:GetTooltipInfo(tooltipType)
     return self.tooltips[tooltipType]
 end
 
-function KPUI_GamepadTooltip_OnInitialized(control, dialogControl)
+-- Called by name from the <OnInitialized> body in kpui_tooltip_gamepad.xml.
+function KelaPadUI.GamepadTooltipOnInitialized(control, dialogControl)
     KelaPadUI.GamepadTooltips = KPUI_GamepadTooltip:New(control, dialogControl)
 end
 

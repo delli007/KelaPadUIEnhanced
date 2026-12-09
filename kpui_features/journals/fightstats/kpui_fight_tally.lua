@@ -29,6 +29,8 @@
 -- detail for that fight (or nil when nothing was running); Merge adds one
 -- detail into another, which is how a battleground match is one entry.
 
+local KelaPadUI = KelaPadUI
+
 local EVENT_NAMESPACE = "KelaPadUI_FightTally"
 
 local MAX_SKILLS = 40

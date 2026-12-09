@@ -2,6 +2,8 @@
 -- Centralizes the former standalone KelaPadUIBuyingData and KelaPadUIListingData add-ons.
 -- Data is stored in the existing KelaPadUIEnhanced_SV file so no additional SavedVariables are needed.
 
+local KelaPadUI = KelaPadUI
+
 -- The saved buying and listing tables are kept on the shared trading-house table
 -- (KelaPadUI.TradingHouse.buyingData and .listingData). This file loads before the
 -- shared module, so it creates the table the same way shared does.

@@ -1,6 +1,6 @@
 # ESOUI rules and best practices: compliance report
 
-Checked on 11/30/2026 against "Please read: Before you release a new/update your
+Checked on 11/30/2026, and again on 12/07/2026 after the moderator's review of 3.1.0 (see the review section below), against "Please read: Before you release a new/update your
 addons (rules & best practice)" (<https://www.esoui.com/forums/showthread.php?t=10790>)
 and the pages it links. The add-on was at 3.0.1 plus the unreleased globals
 namespacing (`dc96600`..`9006115`).
@@ -54,8 +54,8 @@ Rules are marked **R** and best practices **BP**, as the thread does.
 
 **Globals left:**
 - `KelaPadUI` and `KelaPadUIEnhanced_SV` (plus the old `kpuiSavedVariables`, kept only for the move).
-- `SafeAddString`, the `ZO_CRAFTING_TOOLTIP_STYLES` copy and `getStyleHeaderLine`.
-- The XML handler names and the `KELA_*` string ids.
+- `SafeAddString` and the `ZO_CRAFTING_TOOLTIP_STYLES` copy.
+- The `KELA_*` string ids. The XML bodies call `KelaPadUI` fields, so no XML handler is a global (review of 3.1.0 below).
 
 ## Gaps
 
@@ -65,7 +65,7 @@ Rules are marked **R** and best practices **BP**, as the thread does.
 | 2 | Copy of an existing add-on | R | Permission from @rkirgizov is still open, and his pages state no licence. Baertram asked on 11/13; we replied on 11/14 that a private message was sent. | Process |
 | 3 | `DependsOn` minimum version | R | `## DependsOn: LibSets` has no `>=`. The installed LibSets is `AddOnVersion` 9040. | S |
 | 4 | Dependencies at the top of the description | R | LibSets appears only under "Requirements", partway down. Minion users see the top first. | S |
-| 5 | Event filters | BP | Trait research listens to `EVENT_INVENTORY_SINGLE_SLOT_UPDATE` with no filter. Trading history filters by reason but not bag. | S |
+| 5 | Event filters | BP | Fixed (unreleased): trait research, the companion collections and trading history all register `EVENT_INVENTORY_SINGLE_SLOT_UPDATE` with `REGISTER_FILTER_BAG_ID`, and `EVENT_INTERFACE_SETTING_CHANGED` is filtered too. The `filtered_events` check keeps it that way. | Done |
 | 6 | Hook the class, not the object | BP | 18 hooks are on object instances such as `GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS` and `PROVISIONER_MANAGER`. A hook on an instance stops later class hooks by other add-ons from running. | M |
 | 7 | Avoid unneeded polling | BP | The dashboard polls its visibility every second for the whole session. | S |
 | 8 | Unique saved-variable name | BP | `kpuiSavedVariables` is also the original add-on's name. It was kept so upgrades carry over, and both can't run together because of the guard, but the thread asks for a name clearly tied to the add-on. | M (migration) |
@@ -82,6 +82,53 @@ Rules are marked **R** and best practices **BP**, as the thread does.
 - **Group damage taken listener:** it registers `EVENT_COMBAT_EVENT` for six damage results with no unit-type filter. Hits on other group members carry no unit type, so the filter can't be used. It is only registered while Fight Stats records (PvE and battlegrounds), and it does a single table lookup per hit. LibCombat registers the same events.
 - **Fresh table instead of `KelaPadUI = KelaPadUI or {}`:** the thread suggests the latter, but it would merge our table with the original add-on's. A fresh table plus the conflict guard is safer.
 
+## Review of 3.1.0 (ESOUI comment 203107, 12/06/26)
+
+Baertram's automated review of `KelaPadUIEnhanced-3.1.0.zip` (comment 203107,
+12/06/26). He asked that false positives go to him by private message. Each
+finding has one decision:
+
+- **Fixed:** changed in the code. The check in the last column keeps it fixed.
+- **By design:** kept on purpose. The reason is written in the allowlist the
+  check reads, so a new case without a reason still warns.
+- **False positive:** the finding is wrong. The evidence is what to send him.
+
+Base-game evidence comes from the local `esoui-sourcecode` copy (`esoui/`) and
+`ESOUIDocumentation.txt`. The moderator's XSD is not in that copy, so the XML
+rule is derived from the base game's own tags (the `xml` check).
+
+| # | Finding | Decision | Evidence | Change, or the reason it stays | Guard |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Global functions: `Kela_GamepadOptions_OnInitialize`, `KPUI_GamepadTooltip_OnInitialized`, `Kela_Sets_OnInitialize`, `Kela_Sets_List_OnInitialize`, seven `KPUI_*_OnInitialize` | Fixed | The XML `<OnInitialized>` bodies are Lua, so they can call a field. The base game does: `ZO_PopupList.OnControlInitialized(self)` (`esoui/common/zo_popuplist/zo_popuplist.xml:44`). | Each is a field of `KelaPadUI` (`KelaPadUI.SetsOnInitialize`, `KelaPadUI.GamepadTooltipOnInitialized`, and so on). The XML bodies call `KelaPadUI.X(self)`; the handler attribute names are unchanged. | `lua_names` (no global), `handlers` (an XML call with no definition is an error) |
+| 2 | Global function `getStyleHeaderLine` (`kpui_utils.lua`) | Fixed | Its only caller is `kpui_info_tooltip.lua`. No sibling add-on and no base-game file calls it (grep of the add-ons folder and `esoui/`). | Now `KelaPadUI.GetStyleHeaderLine`. The wording that named it as an allowed global in AGENTS.md, TODO.md and DEVELOPMENT_NOTES.md changed to match (a rule change; see "Notes for the user" below). | `lua_names` |
+| 3 | XSD: `horizontalAlignment` on `Control` (`kpui_templates.xml:3`, `kpui_tradinghouse_gamepad.xml:9`) | Fixed | The base game sets `horizontalAlignment` on Label and Button only; none of its 5,560 `Control` tags has it. | Removed from the two `Control` elements. The child Label keeps `LEFT`, so nothing moves. | `xml` |
+| 4 | XSD: `font` on `TopLevelControl` (`kpui_sets_list_gamepad.xml:40`) and on the five header `Control`s (lines 50 to 90) | Fixed | The base game sets `font` on Label, Button, EditBox and a few others, never on `Control` or `TopLevelControl`. The header text font is `ZoFontGamepad27`, from `ZO_GamepadInteractiveFilterHeaderAppearance`. | Removed. Nothing changes on screen. The author's `ZoFontGamepadCondensed27` was never applied, so the header keeps `ZoFontGamepad27`. | `xml` |
+| 5 | Not in the report: the row labels ask for `ZoFontGamepadCondensed22` (`kpui_sets_list_gamepad.xml:21,29`) | Fixed | The font is not in the base game (no hit in the source or the docs). The row code already set `ZoFontGamepadCondensed25` at run time. | The XML names `ZoFontGamepadCondensed25`, and the run-time override is deleted. The final font is the same. | `fonts` |
+| 6 | Unverified global `ZO_BATTLEGROUND_SCOREBOARD_PLAYER_SMALL_ROW_HEIGHT_GAMEPAD` (`kpui_basegame_fixes.lua:293`) | By design | Not in `ESOUIDocumentation.txt` and not in the live base-game source (grep of both). The PTS branch defines it: `esoui/ingame/battleground/battlegroundscoreboard.lua:45` sets `ZO_BATTLEGROUND_SCOREBOARD_PLAYER_SMALL_ROW_HEIGHT_GAMEPAD = 32`, used at line 1197 (`git grep` of `origin/pts`, commit `559f1a7c`, 12.2.0). The code is a probe for that official fix (comment at lines 291-292). An undefined global reads as nil, so the probe is safe while the name is absent from live. | Kept, with the reason in `UNVERIFIED_GLOBAL_REASONS`. Once the fix is live the name is defined and the layout patch switches off. | `unknown_names` (a new unlisted name warns) |
+| 7 | Slash commands not registered from `EVENT_ADD_ON_LOADED`: `/keladiag` (`kpui_diag.lua`), `/pledges` and `/pledge` (`kpui_dungeon_finder.lua`) | Fixed | They were top-level `SLASH_COMMANDS[...]` assignments, so they ran when each file loaded. | `KelaPadUI.RegisterPledgeCommands()` runs every time, so `/pledges` works whatever the dungeon-finder setting is, as before. `KelaPadUI.RegisterDiagnosticsCommand()` is guarded, because `kpui_diag.lua` is opt-in (its manifest line is commented out). Both are called from `KelaPadUI_OnLoaded`. | `slash` |
+| 8 | SavedVariables: `ZO_SavedVars:NewAccountWide('KelaPadUIEnhanced_SV')` ("maybe intended?") | By design | Already recorded above under "Settings shared across servers on purpose". Feature toggles and layout are the same on NA, EU and PTS. | No code change. Listed in `ACCOUNT_WIDE_SAVED_VARS` with the reason. | `saved` |
+| 9 | DXT1 texture `kpui_textures/traded.dds` (64x64) | By design | The header is DXT1. 173 of its 256 blocks use DXT1's 1-bit transparent index (colour0 <= colour1 with index 3), so the icon's background is transparent. DXT5 would re-encode each colour block in four-colour mode, a lossy change, and the repo has no encoder. | Not re-encoded. Listed in `DDS_DXT1_ALLOWED` with the evidence. The artist can decide later. | `dds` |
+| 10 | "Local reference to global missing" for `KelaPadUI` in every file | Fixed | Best practice: a local is cheaper to read on every access than a global. | 63 files start with `local KelaPadUI = KelaPadUI` above their first use. Exempt: `kpui_constants.lua` (creates the table) and `kpui_lang/` (loads before it). The generated data file keeps the line above its generated block, which the generator leaves alone. | `local_alias` |
+| 11 | Defensive `pcall()`: 33 sites in 11 files | By design | Read file by file. Each guards a call into another add-on's data (Loot Log, Raidificator, MasterMerchant, LibSets, LibGroupCombatStats), a game call whose data can be missing (tome data, saved mastery ids), an engine call that can fail, or the one dialog that can fail. Each file's reason is in `PCALL_REASONS`. | None removed. Removing one could turn another add-on's change or a bad saved value into a Lua error during load or inside another add-on's refresh loop. | `pcall` (a new pcall without a reason warns) |
+| 12 | "Unnecessary existence check on documented ESO global" (21 sites in the report) | Fixed for 13 tests; the rest kept, by design | The premise is wrong. None of the global names in the report appears in `ESOUIDocumentation.txt` (all 19 checked). The only `SCENE_MANAGER` hits are the constants `SCENE_MANAGER_MESSAGE_ORIGIN_INGAME`, `_INTERNAL` and `_PREGAME`, which are different names. The test that is never needed is one on a name the base game defines at the top level of its UI source (for example `SCENE_MANAGER` at `esoui/ingame/scenes/ingamescenemanager.lua:688`), which loads before any add-on. | 13 tests on top-level names removed: the 8 sites in the report (`GAMEPAD_RIGHT_TOOLTIP`, `HUD_MANAGER`, `SI_DERIVEDSTATS2`, `ZO_FormatTimeLargestTwo`, `ZO_GROUP_FINDER_MODES`, `SCENE_MANAGER`, `ZO_GuildBank_Gamepad`) and 5 more of the same kind (`SCENE_MANAGER` and `ZO_QUEST_JOURNAL_MODE` in the shortcuts, `ZO_MENU_MAIN_ENTRIES`, `ESO_Dialogs`). Where a test guarded a `return`, its dead fallback went too (`GetTimeText`, `GetPowerName`). Kept: 13 report sites that test an object or a method the base game does not define at top level (for example `COMPANION_SKILLS_DATA_MANAGER`, set in a constructor at `companionskillsdatamanager.lua:8`), and 7 `x and NAME or y` value uses, which are not tests. | `base_guards` (a test on a top-level base name warns) |
+| 13 | Redundant `bagId` check: `kpui_companion_collections.lua` | Fixed | The single registration carries `REGISTER_FILTER_BAG_ID, BAG_COMPANION_WORN`, so the engine calls the callback only for that bag. The base game filters this event the same way (`esoui/ingame/companion/keyboard/companioncharacterwindow_keyboard.lua:102`). | The `bagId` test is removed; the callback checks `HasActiveCompanion()` only. | `filtered_events` (warn) |
+| 14 | Redundant `bagId` check: `kpui_trait_research_gamepad.lua` | False positive | The same callback, `OnInventorySlotChanged`, is also registered without a filter for `EVENT_INVENTORY_SLOT_LOCKED` and `EVENT_INVENTORY_SLOT_UNLOCKED` (lines 1834-1835). Those events pass a `bagId` (`ESOUIDocumentation.txt` lines 27754-27755) and cannot be narrowed to the three bags, so the test is needed for them. | No change. The check does not flag a handler with any unfiltered registration. | `filtered_events` (trait research is not flagged) |
+| 15 | `EVENT_INTERFACE_SETTING_CHANGED` registered without a filter (`kpui_account_settings.lua`) | Fixed; a real bug | The event passes `(settingSystemType, settingId)` (`ESOUIDocumentation.txt` line 28265). The callback read the second value and compared it with the `SETTING_TYPE_*` constants, which are system types, so HUD-editor changes were not reliably captured. | One registration per watched system (six), each with `AddFilterForEvent(..., REGISTER_FILTER_SETTING_SYSTEM_TYPE, <system>)` in one call. The callback only schedules the capture. One release-note bullet in `docs/UNRELEASED.md`. | `filtered_events` (warn) |
+
+**False positives and by-design items for the reply to Baertram (private message):**
+- Item 14: the trait research bag test is needed, because the same callback is also registered unfiltered for the two lock events, which pass a bag id.
+- Item 12: the "documented" premise does not hold. None of the flagged globals is in `ESOUIDocumentation.txt`. They are defined at the top level of the base game's UI source, for example `SCENE_MANAGER` at `esoui/ingame/scenes/ingamescenemanager.lua:688` and `HUD_MANAGER` at `esoui/ingame/hud/hudmanager.lua:516`. The tests that remain are on objects the base game creates later, or on methods.
+- Item 6: the probe for `ZO_BATTLEGROUND_SCOREBOARD_PLAYER_SMALL_ROW_HEIGHT_GAMEPAD` stays. The name is not in the live source or the docs. It is defined on the PTS branch (`esoui/ingame/battleground/battlegroundscoreboard.lua:45`, commit `559f1a7c`, 12.2.0), so the probe is for that official fix.
+- Item 8: the account-wide saved variable is intended (one copy for every character and server on the account).
+- Item 9: `traded.dds` stays DXT1 for its 1-bit transparency (the block count is in the evidence above).
+- Item 11: each `pcall()` site guards a real failure; the reasons are listed per file in `PCALL_REASONS`.
+
+**Noticed while doing this, not changed:**
+- Gap 5 in the Gaps table is out of date: trait research already filters by bag (Status step 5).
+
+**Notes for the user:**
+- AGENTS.md's list of allowed globals no longer names `getStyleHeaderLine` or the XML handlers, because they are now `KelaPadUI` fields. This changes a documented rule; please confirm it.
+
 ## Enforcement
 
 This review is kept up to date by tools, not memory:
@@ -92,7 +139,13 @@ This review is kept up to date by tools, not memory:
   - chat output (`CHAT_OUTPUT_ALLOWED`) and sending chat;
   - LibStub and bundled libraries;
   - filters on high-frequency events;
-  - object hooks on global classes.
+  - object hooks on global classes;
+  - XML attributes the base game never sets on an element (`xml`), and XML calls to handlers nothing defines at the top level of a Lua file, or that the manifest loads after the XML file that calls them (`handlers`);
+  - slash commands set when a file loads (`slash`), filters for interface settings and bag-filtered callbacks (`filtered_events`);
+  - account-wide saved variables (`saved`), DDS formats (`dds`), a `pcall()` with no reason (`pcall`), and the local `KelaPadUI` alias (`local_alias`);
+  - existence tests on base-game globals (`base_guards`), `ZO_`/`SI_` names (`unknown_names`) and font names (`fonts`).
+
+  The last three need the local `esoui-sourcecode` copy. Without it each reports one "skipped" warning, as CI does.
 
   Its errors fail the audit (and with it CI, the release workflow and the factory
   gates). Its warnings, such as a comment naming an uncredited source, show in the
@@ -107,7 +160,7 @@ This review is kept up to date by tools, not memory:
 When the tool first ran, it found the trial and arena achievement data taken
 from Pithka's Achievement Tracker, which had no credit; the Credits now name it.
 
-## Status (11/30/2026)
+## Status (12/07/2026)
 
 | Step | Result |
 | --- | --- |
@@ -120,6 +173,7 @@ from Pithka's Achievement Tracker, which had no credit; the Credits now name it.
 | 7 Dashboard poll | Kept on purpose; see below. |
 | 8 Saved-variable name | Done. The saved variables are `KelaPadUIEnhanced_SV`. The manifest still declares `kpuiSavedVariables`, and `MigrateSavedVariables` in `KelaPadUI.lua` moves that table to the new name on the first load and clears the old one (after the check for the original add-on). |
 | 9 Companion chat line | Done. It is local only (see below), and the new setting `7424`, "Rapport changes in chat", turns it off. |
+| 10 ESOUI review of 3.1.0 (comment 203107) | Done in code. Every finding has a decision in the review section, and `esoui_rules.py` guards each one. The false positives go to Baertram by private message. |
 
 **Step 6, hooks:**
 - Moved to their global classes: `ZO_GamepadTradingHouse_CreateListing` (`Showing`, `Hiding`, `SetListingPrice`) and `ZO_ProvisionerManager` (`GetRecipeListData`).

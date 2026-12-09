@@ -2,7 +2,9 @@
 -- read from SavedVariables/LibDebugLogger.lua on the gamepad UI. Every section
 -- is pcall-wrapped: one missing API or bad quest must not abort the whole dump.
 
-SLASH_COMMANDS["/keladiag"] = function()
+local KelaPadUI = KelaPadUI
+
+local function KelaRunDiagnostics()
 	local L = KelaPadUI.log
 	if not L and LibDebugLogger then
 		L = LibDebugLogger:Create(KelaPadUI.name)
@@ -443,4 +445,9 @@ SLASH_COMMANDS["/keladiag"] = function()
 
 	log("KelaPadUI diagnostics end")
 	d("KelaPadUI diagnostics written to LibDebugLogger.")
+end
+
+-- Called from KelaPadUI_OnLoaded. Only exists when this file is enabled in the manifest.
+function KelaPadUI.RegisterDiagnosticsCommand()
+	SLASH_COMMANDS["/keladiag"] = KelaRunDiagnostics
 end

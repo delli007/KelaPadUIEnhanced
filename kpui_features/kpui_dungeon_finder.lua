@@ -1,6 +1,8 @@
 -- KelaPadUI dungeon-finder and pledge enhancements.
 -- Extracted from KelaPadUI.lua; this is the retained working Undaunted/pledge functionality.
 
+local KelaPadUI = KelaPadUI
+
 local function KelaGetGoalPledges()
 	local pledgeQuests = {}
 
@@ -238,9 +240,8 @@ function KelaPadUI.SetupDungeonFinder()
     Add_Enhanced_DungeonFinder_Info()
 end
 
-SLASH_COMMANDS["/pledges"] = function()
-    KelaShowPledges()
-end
-SLASH_COMMANDS["/pledge"] = function()
-    KelaShowPledges()
+-- Called from KelaPadUI_OnLoaded. The commands work whatever the dungeon-finder setting is.
+function KelaPadUI.RegisterPledgeCommands()
+    SLASH_COMMANDS["/pledges"] = KelaShowPledges
+    SLASH_COMMANDS["/pledge"] = KelaShowPledges
 end

@@ -26,6 +26,8 @@
 -- events and LibCharacterKnowledge are coalesced into a single deferred rebuild,
 -- so overlapping triggers can never rebuild twice.
 
+local KelaPadUI = KelaPadUI
+
 local ADDON_EVENTS = "KelaPadUI_TraitResearch"
 local ADDON_TIMER = "KelaPadUI_TraitResearchTimer"
 local SCENE_NAME = "kelaTraitResearch"

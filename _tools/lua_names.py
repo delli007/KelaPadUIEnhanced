@@ -8,8 +8,9 @@ file, a constant that does not exist.
 
 Everything the add-on shares lives in one global table, KelaPadUI. Any other
 global assignment, at file scope or inside a function, is flagged unless the
-name is in ALLOWED_GLOBALS or XML_HANDLERS: make it local, or a KelaPadUI field
-if other files need it. (The KELA_* string IDs are created by ZO_CreateStringId,
+name is in ALLOWED_GLOBALS: make it local, or a KelaPadUI field if other files
+need it. XML bodies call KelaPadUI fields (for example KelaPadUI.SetsOnInitialize(self)),
+so no XML handler needs a global. (The KELA_* string IDs are created by ZO_CreateStringId,
 not by assignment, so they are not affected.)
 
 A read of KelaPadUI.X (or KelaPadUI.X.Y when every assignment to KelaPadUI.X is
@@ -49,17 +50,9 @@ MANIFEST = ROOT / "KelaPadUIEnhanced.txt"
 # else lives in. KelaPadUIEnhanced_SV is the saved-variables table that ESO creates
 # from the manifest; kpuiSavedVariables is its pre-3.0.2 name, still declared so
 # KelaPadUI.lua can move it on upgrade. SafeAddString and the ZO_CRAFTING_TOOLTIP_STYLES copy are the
-# documented exceptions in AGENTS.md ("Do not own globals the game defines"), and
-# getStyleHeaderLine is kept with them.
+# documented exceptions in AGENTS.md ("Do not own globals the game defines").
 ALLOWED_GLOBALS = {
-    "KelaPadUI", "KelaPadUIEnhanced_SV", "kpuiSavedVariables", "SafeAddString", "ZO_CRAFTING_TOOLTIP_STYLES", "getStyleHeaderLine",
-}
-# Functions the frozen XML files call by name from <OnInitialized>.
-XML_HANDLERS = {
-    "Kela_GamepadOptions_OnInitialize", "Kela_Sets_OnInitialize", "Kela_Sets_List_OnInitialize",
-    "KPUI_GamepadTooltip_OnInitialized", "KPUI_CraftingInfo_OnInitialize", "KPUI_Graph_OnInitialize",
-    "KPUI_ItemTypeGuildStat_OnInitialize", "KPUI_MainInfo_OnInitialize", "KPUI_OtherQualityInfo_OnInitialize",
-    "KPUI_PreviousListings_OnInitialize", "KPUI_ProductMaterialInfo_OnInitialize",
+    "KelaPadUI", "KelaPadUIEnhanced_SV", "kpuiSavedVariables", "SafeAddString", "ZO_CRAFTING_TOOLTIP_STYLES",
 }
 # Lua 5.1 compiler limits per function (LUAI_MAXUPVALUES, LUAI_MAXVARS). Going over
 # either one is a load error in game that the Lua 5.3 syntax check does not catch.
@@ -315,8 +308,8 @@ def addon_globals() -> set[str]:
 
 
 def is_deliberate(name: str) -> bool:
-    """True when a global assignment is allowed (see ALLOWED_GLOBALS and XML_HANDLERS)."""
-    return name in ALLOWED_GLOBALS or name in XML_HANDLERS
+    """True when a global assignment is allowed (see ALLOWED_GLOBALS)."""
+    return name in ALLOWED_GLOBALS
 
 
 def name_report(parsed: dict, declared: set[str]) -> dict:

@@ -24,6 +24,8 @@
 -- "Fights kept" is Fight Stats' own; Combat Metrics' fight history is its own
 -- setting and is never read or changed here.
 
+local KelaPadUI = KelaPadUI
+
 -- Shared by the Fight Stats files; filled in as they load.
 KelaPadUI.FightStats = KelaPadUI.FightStats or {}
 

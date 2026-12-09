@@ -3,6 +3,8 @@
 -- Text uses the same off-white/white palette as the additional companion
 -- information tooltip so the dashboard matches the existing KelaPadUI style.
 
+local KelaPadUI = KelaPadUI
+
 local colors = KelaPadUI.Const.Colors
 local DASHBOARD_COLOR_TITLE = colors.COLOR_WHITE
 local DASHBOARD_COLOR_SECTION = colors.COLOR_GOLD -- colors.COLOR_OFF_WHITE
@@ -63,16 +65,7 @@ local function GetTimeText(seconds)
         return nil
     end
 
-    if ZO_FormatTimeLargestTwo then
-        return ZO_FormatTimeLargestTwo(seconds, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL)
-    end
-
-    local hours = math.floor(seconds / 3600)
-    local minutes = math.floor((seconds % 3600) / 60)
-    if hours > 0 then
-        return string.format("%d:%02d", hours, minutes)
-    end
-    return string.format("%d min", minutes)
+    return ZO_FormatTimeLargestTwo(seconds, TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL)
 end
 
 -- Events and research rows read "level / total - time left".  The count keeps

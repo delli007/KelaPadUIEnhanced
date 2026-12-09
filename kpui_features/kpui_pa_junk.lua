@@ -12,6 +12,8 @@
 -- Everything in this file is optional: without PersonalAssistant installed,
 -- or with PA's custom junk or banking rules disabled, no action is added.
 
+local KelaPadUI = KelaPadUI
+
 local KELA_PA_JUNK_SETTING = KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK
 
 local installed = false
@@ -152,7 +154,7 @@ local function InstallActionDialogHook()
     end
 
     local dialogName = ZO_GAMEPAD_INVENTORY_ACTION_DIALOG
-    local dialogInfo = dialogName and ESO_Dialogs and ESO_Dialogs[dialogName]
+    local dialogInfo = dialogName and ESO_Dialogs[dialogName]
     if not dialogInfo then
         return
     end

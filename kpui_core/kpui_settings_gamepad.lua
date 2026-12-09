@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 -- kela saved variables
 local kpuiSVSettingsDefault = {}
 local kpuiSVSettingsSaved = {}
@@ -1957,7 +1959,8 @@ function Kela_GamepadOptions:InitializeControl(control, selected)
     Kela_Options_UpdateOption(control)
 end
 
-function Kela_GamepadOptions_OnInitialize(control)
+-- Called by name from the <OnInitialized> body in kpui_settings_gamepad.xml.
+function KelaPadUI.GamepadOptionsOnInitialize(control)
     KelaPadUI.Options = Kela_GamepadOptions:New(control)
     SYSTEMS:RegisterGamepadObject("kelaOptions", KelaPadUI.Options)
 end

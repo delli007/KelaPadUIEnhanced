@@ -11,6 +11,8 @@
 -- Moving the combined group in Edit HUD moves the parent, so these offsets stay
 -- relative to wherever the player put it.
 
+local KelaPadUI = KelaPadUI
+
 local NAMESPACE = "KelaPadUIEnhanced_ResourceBars"
 local KELA_OPTIONS_SCENE_NAME = "kela_options_root"
 
@@ -94,10 +96,8 @@ function KelaPadUI.SetupResourceBars()
 		end
 	end
 
-	if HUD_MANAGER then
-		HUD_MANAGER:RegisterCallback("PropagateSettings", Apply)
-		HUD_MANAGER:RegisterCallback("OffsetsChanged", Apply)
-	end
+	HUD_MANAGER:RegisterCallback("PropagateSettings", Apply)
+	HUD_MANAGER:RegisterCallback("OffsetsChanged", Apply)
 	EVENT_MANAGER:RegisterForEvent(NAMESPACE, EVENT_PLAYER_ACTIVATED, Apply)
 	-- Fired by the shift slider, so the bars move while the menu is open.
 	CALLBACK_MANAGER:RegisterCallback("KELA_ACTIONBAR_SETTINGS_CHANGED", Apply)

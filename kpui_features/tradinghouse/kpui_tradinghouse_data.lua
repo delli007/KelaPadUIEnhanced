@@ -1,5 +1,7 @@
 -- KelaPadUI TTC/ATT/Master Merchant trading-data helpers.
 
+local KelaPadUI = KelaPadUI
+
 local TradingHouse = KelaPadUI.TradingHouse
 local colors = TradingHouse.colors
 

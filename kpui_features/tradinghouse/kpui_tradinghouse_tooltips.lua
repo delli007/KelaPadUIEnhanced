@@ -1,5 +1,7 @@
 -- KelaPadUI trading-house tooltip layouts.
 
+local KelaPadUI = KelaPadUI
+
 local TradingHouse = KelaPadUI.TradingHouse
 local TRADING_CONTROLS = TradingHouse.TRADING_CONTROLS
 local colors = TradingHouse.colors

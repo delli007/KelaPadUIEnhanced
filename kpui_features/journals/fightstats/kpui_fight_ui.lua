@@ -2,6 +2,8 @@
 -- offense against the caps, and the sheet sections more than one page draws.
 -- Everything is handed to the pages through KelaPadUI.FightStats.UI.
 
+local KelaPadUI = KelaPadUI
+
 local KIND_MATCH = KelaPadUI.FightStats.KIND_MATCH
 local CONTENT_BATTLEGROUND = KelaPadUI.FightStats.CONTENT_BATTLEGROUND
 local CONTENT_NAMES = KelaPadUI.FightStats.CONTENT_NAMES
@@ -470,10 +472,7 @@ local MIN_KIND_SHARE = 0.05
 
 -- The game's name for the combined weapon and spell damage stat.
 local function GetPowerName()
-	if SI_DERIVEDSTATS2 then
-		return GetString(SI_DERIVEDSTATS2)
-	end
-	return GetStatName(STAT_POWER)
+	return GetString(SI_DERIVEDSTATS2)
 end
 
 -- Returns false when there is nothing tallied (a fight saved before this).

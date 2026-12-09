@@ -92,7 +92,7 @@ styles through `ZO_ColorDef:Colorize`.
   `KPUI_GAMEPAD_RIGHT_TOOLTIP`, `KPUI_GAMEPAD_TRADING_TOOLTIP`,
   `KPUI_GAMEPAD_COMPARE_TOOLTIP`, `KPUI_GAMEPAD_COMPARE_TOOLTIP2`, and
   `KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP`.
-- Keep the `QUAD1*` styles and `getStyleHeaderLine`.
+- Keep the `QUAD1*` styles and `KelaPadUI.GetStyleHeaderLine`.
 - Keep the `ZO_CRAFTING_TOOLTIP_STYLES` copy; core reads that table directly.
 - Keep the `SafeAddString` override for `SI_ITEM_FORMAT_STR_SET_NAME`; do not
   assign to the `SI_*` constant directly.

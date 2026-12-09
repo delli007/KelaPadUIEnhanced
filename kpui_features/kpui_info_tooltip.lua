@@ -1,3 +1,5 @@
+local KelaPadUI = KelaPadUI
+
 local colors = KelaPadUI.Const.Colors	
 
 ------------------------------------------------------------------------------
@@ -27,7 +29,7 @@ function KelaPadUI.ReplaceTooltips (tooltip)
 				local specializedItemTypeText = ZO_GetSpecializedItemTypeText(itemType, specializedItemType) 
 				local armorType = GetItemLinkArmorType(itemLink)
 				local weaponType = GetItemLinkWeaponType(itemLink) 			
-				local styleColor, styleText = getStyleHeaderLine(itemStyle)
+				local styleColor, styleText = KelaPadUI.GetStyleHeaderLine(itemStyle)
 				if itemType == ITEMTYPE_ARMOR and weaponType == WEAPONTYPE_NONE then 
 					lineText = GetString("SI_EQUIPTYPE", equipType).." ("..GetString("SI_ARMORTYPE", armorType).." - "..styleColor:Colorize(styleText)..")"
 				elseif weaponType ~= WEAPONTYPE_NONE then 
