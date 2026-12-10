@@ -21,6 +21,51 @@ This file tracks open and deferred work. Keep it updated after each refactor pha
   leave out its appearance options (hide helm, costume, mount), which are per
   character on purpose (`kpui_features/kpui_account_settings.lua`).
 
+## After the 3.2 release (found by the independent reviews)
+
+Waiting on the user:
+- Resource bar base anchor (`kpui_resource_bars.lua`): the game's default anchor is captured once
+  at load. Check in game that a bar returns to the same place after the shift setting goes back
+  to 0, and after switching between gamepad and keyboard mode.
+- Stale group-member unit ids (`kpui_fight_tally.lua`, `memberUnits`): a reused unit id on an enemy
+  could count its damage as a member's. The user is logging a group trial (`sv_inspect.py --log`).
+
+Not changed on purpose or not verifiable here:
+- Dashboard scroll parenting (`kpui_main_menu_dashboard.lua`): rows hang off the scroll control, not
+  its scroll child. Revisit only if scrolling fails when the dashboard overflows.
+
+Release-time work:
+- Locale spacing: 14 to 15 strings per language lose leading or trailing spaces, and
+  `translate_kpui_lang.py` does not compare edge spaces. Fix the check, correct the strings, pin
+  `zh` `KELA_SETS_DIALOG_WTB` ("World Bank", should mean "want to buy"). Two locale-only orphan IDs
+  (`KELA_TRADING_TRADING_NOTEFFECTLOTS`, `KELA_TRADING_TRADING_PAGES`) go at the same time.
+- First CI run: check that cloning `esoui/esoui` to `~/esoui-sourcecode` and `lua_names.py --all`
+  pass on the runner.
+- Reply to the ESOUI moderator (BBCode, see the session notes): add that trade history, companion
+  progress and the reset time are now per server.
+- Release chores from AGENTS.md: translations, `changelog.txt`, `README.md`/`README.bbcode`,
+  versions, `python _tools/esoui_rules.py --report`.
+
+Smaller items:
+- `listingData.guildsTable` is written at every load and never read.
+- English-only text still in code: `kpui_data/kpui_data.lua` CompanionData rows, " in guild " in
+  `kpui_tradinghouse_shared.lua`, the sets screen keybind names.
+- Replaced tooltip methods differ from the game on purpose (see `REPLACED_BASE_METHODS`): enchant
+  suppression styles, and the style line ignores `GetItemLinkShowItemStyleInTooltip`.
+- Tooltip dispatcher (`kpui_tooltip_gamepad.lua`): the `__index` returns a layout function for any
+  unknown name, so a typo fails silently. List the names.
+- `ZO_TOOLTIP_STYLES` is edited in place (`kpui_tooltip_styles.lua`); decide whether to copy it.
+- Fight Stats: duplicated damage-mix code with an unguarded division; `kpui_fight_ui.lua:354` and
+  `kpui_fight_tally.lua:540` silent fallbacks.
+- Products search (`kpui_craft_product_search.lua`): no cap on probes for a very large bag.
+- Dungeon info: an early call caches an empty result; the "The" strip is English only.
+- Sets screen: dialog callbacks and `dialogDropdowns` grow on every row setup (`kpui_sets_gamepad.lua`
+  lines near 838 and 915); `pairs()` order drives some visible text; concatenated phrases.
+- Trading history: `RemoveFromListingTable` is O(sales x listings) on login.
+- Companion: the live gear read for the active companion should replace a cached snapshot even when
+  empty (design decision).
+- Remaining LOW items of the deep reviews are in `.factory/review-deep-a.md` and the session notes.
+
 ## Candidate enhancements
 
 - Additional price providers: optional Master Merchant, LibPrice or ESO-Hub adapters behind capability checks and source labels.

@@ -904,7 +904,7 @@ def main():
     # ESOUI's rules for every upload (https://www.esoui.com/forums/showthread.php?t=10790).
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import esoui_rules
-    esoui_errors = esoui_rules.audit_errors()
+    esoui_errors, esoui_skipped = esoui_rules.audit_result()
     errors.extend(esoui_errors)
 
     print("Manifest entries:", len(entries))
@@ -923,6 +923,8 @@ def main():
             )
         )
     print("ESOUI rules: {}".format("{} violation(s)".format(len(esoui_errors)) if esoui_errors else "clean"))
+    if esoui_skipped:
+        print("  NOT CHECKED (the base-game UI source was not found): {}".format(", ".join(esoui_skipped)))
     if libsets_info["available"]:
         print(
             "LibSets version: {} (API {})".format(

@@ -132,7 +132,7 @@ function KelaPadUI.LayoutProvisionerTradingTooltip(tooltip, recipeListIndex, rec
 	LayoutStationTradingTooltip("provisioner", tooltip, itemLink, icon, selectedData and selectedData.stackCount, selectedData)
 end
 
-function ZO_Tooltip:LayoutSmithingCreationTooltip(tooltip, itemLink)
+function KelaPadUI.TooltipLayouts.LayoutSmithingCreationTooltip(tooltip, itemLink)
 
 	tooltip.scrollTooltip:ResetToTop()
 	tooltip.tip:ClearLines()
@@ -210,7 +210,7 @@ function ZO_Tooltip:LayoutSmithingCreationTooltip(tooltip, itemLink)
 
 end
 
-function ZO_Tooltip:LayoutSmithingTradingTooltip(tooltip, itemBagId, itemSlotIndex, craftingSkillType, itemUniqueId, selectedData)
+function KelaPadUI.TooltipLayouts.LayoutSmithingTradingTooltip(tooltip, itemBagId, itemSlotIndex, craftingSkillType, itemUniqueId, selectedData)
 
 	tooltip.scrollTooltip:ResetToTop()
 	tooltip.tip:ClearLines()
@@ -381,7 +381,7 @@ function ZO_Tooltip:LayoutSmithingTradingTooltip(tooltip, itemBagId, itemSlotInd
 	
 end
 
-function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, tooltipType, parentControl, leftAnchor, offsetX, offsetY, itemUniqueId)
+function KelaPadUI.TooltipLayouts.LayoutTradingTooltip(self, currentScene, itemLink, selectedData, tooltipType, parentControl, leftAnchor, offsetX, offsetY, itemUniqueId)
 
 
 	KelaPadUI.TradingHouseSelectedData = selectedData
@@ -395,7 +395,7 @@ function ZO_Tooltip:LayoutTradingTooltip(currentScene, itemLink, selectedData, t
 	end
 	
 	local currentSceneName = SCENE_MANAGER:GetCurrentScene():GetName()
-	if currentSceneName ~= "tradingHousePreview_Gamepad" and not ITEM_PREVIEW_KEYBOARD:IsInteractionCameraPreviewEnabled() then
+	if currentSceneName ~= "tradingHousePreview_Gamepad" and not ITEM_PREVIEW_GAMEPAD:IsInteractionCameraPreviewEnabled() then
 
 		if offsetX == nil then offsetX = 0 end
 		if offsetY == nil then offsetY = 0 end

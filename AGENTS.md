@@ -32,6 +32,9 @@ each one exists because the shortcut it forbids shipped a defect.
   add-ons are sibling folders (`..\LibSets`, `..\ArkadiusTradeTools`,
   `..\TamrielTradeCentre`). `LibSets.GetSetItemId(setId, isNoESOSetId,
   equipType)` once received the equip type as the second argument for years.
+  `LibSets.GetDungeonZoneData(zoneId)` returns nothing for any zone in LibSets
+  9040 (its helper passes a boolean to `select`); read
+  `LibSets.GetAllDungeonZoneIdData()[zoneId]` instead.
 - **Before deleting "dead" code, grep the whole add-on for the name**, including
   after `..` concatenation and inside other features. `GetATTPriceStats` looked
   unused inside trading but the item tooltip called it.
@@ -153,7 +156,11 @@ each one exists because the shortcut it forbids shipped a defect.
   left and a sortable core gamepad table on the right for any data source,
   with `SearchFilter` / `ChoiceFilter` / `ToggleFilter` builders; the Loot Log,
   Collectibles Tracker, Raidificator, and Character Knowledge screens use it),
-  `KelaPadUI.GetDailyResetBoundary` and `KelaPadUI.GetPledgeDungeon` (dashboard), and the
+  `KelaPadUI.GetDailyResetBoundary` and `KelaPadUI.GetPledgeDungeon` (dashboard),
+  `KelaPadUI.DungeonInfo.Get(zoneId)` and `KelaPadUI.DungeonPanel`
+  (`kpui_features/dungeon_finder/`: a dungeon's monster set, style pages, armor
+  sets and achievements from LibSets and the game's collections, and the pooled
+  Lua-control block the dungeon finder shows them in), and the
   trading-house helpers exported on `KelaPadUI.TradingHouse` in
   `kpui_tradinghouse_shared.lua`.
 - Prefer registering hooks and scene callbacks in `KelaPadUI.Setup*()` functions;
@@ -170,9 +177,15 @@ each one exists because the shortcut it forbids shipped a defect.
   only for a fix that cannot be expressed in Lua. A new reusable virtual
   template belongs in `kpui_core/kpui_templates.xml` and is the only allowed
   XML addition; the audit fails on any other XML file.
-- XML is parsed before Lua and always loads, so a settings-gated feature still
-  creates its controls and global names when disabled. Lua setup can be gated,
-  and its failures surface as Lua errors instead of a client log line.
+- XML controls are always created when their file loads, so a settings-gated
+  feature still creates its controls and global names when disabled. Lua setup
+  can be gated, and its failures surface as Lua errors instead of a client log
+  line.
+- An XML body that calls Lua (`KelaPadUI.SetsOnInitialize(self)`) runs when the
+  game creates that control, so the Lua file that defines the function is
+  listed above the XML file in the manifest. The audit checks the definition
+  (column 0 of a shipped file) and the order. Use only attributes the base game
+  sets on that element; the moderator's XSD run rejects the rest (audit `xml`).
 
 ## Adding a feature or setting
 
@@ -205,8 +218,25 @@ each one exists because the shortcut it forbids shipped a defect.
 ## Hooks and core safety
 
 - Use `SecurePostHook` for core functions; ESO has no `SecurePreHook`.
-  `ZO_PreHook` / `ZO_PostHook` are only for add-on-owned or pure data/UI
-  functions.
+  `ZO_PreHook` / `ZO_PostHook` are only for add-on-owned functions.
+- Never replace a base-game method (a `ZO_PreHook` that returns true, or a copy
+  of its body). A replacement does not follow the game when the game changes the
+  method, and the next update raises Lua errors or drops the new behavior. Let
+  the game's method run and adjust its result in a `SecurePostHook`, and add a
+  second callback (`list:SetOnSelectedDataChangedCallback` adds one; do not call
+  `RemoveAllOnSelectedDataChangedCallbacks`) instead of copying a callback. A
+  pre-hook is allowed only to filter data on its way in, or to block a call that
+  is itself a base-game bug, with the original running in every other case. The
+  tooltip methods this add-on replaces on purpose (`kpui_info_tooltip.lua`) are
+  listed in `REPLACED_BASE_METHODS` with a fingerprint of the base body they were
+  reconciled with, and the `replaced` check warns when the game changes one.
+  Add-on layout functions go in `KelaPadUI.TooltipLayouts`, never on `ZO_Tooltip`.
+  Each file that uses `ZO_PreHook` is listed in `PREHOOK_REASONS` in
+  `_tools/esoui_rules.py` with why a post-hook cannot do the job (audit
+  `prehooks`, an error), and the reason is documented where the hook is.
+- A class that the game declares `local` (`ZO_GamepadTradingHouse_BrowseResults`)
+  is `nil` as a global: hook its object. `lua_names.py` reports the undefined
+  name.
 - Never hook `ZO_Dialogs_ShowDialog`, `ZO_Dialogs_ShowGamepadDialog`,
   `ZO_Dialogs_ShowPlatformDialog`, `ZO_Dialogs_ButtonKeybindPressed`, or
   `ZO_GamepadTradingHouse_Dialogs_DisplayConfirmationDialog`. It poisons the
@@ -245,6 +275,9 @@ each one exists because the shortcut it forbids shipped a defect.
 - Keep the `addonName ~= KelaPadUI.name` filter on `EVENT_ADD_ON_LOADED` and
   unregister one-shot events. Do not read player or character state at add-on
   load; it runs before `EVENT_PLAYER_ACTIVATED`.
+- Data that differs between servers (trade history, companion progress, the learned reset time)
+  goes through `KelaPadUI.GetServerSaved()` / `GetServerSavedTable`, never a top-level key of
+  the account-wide table (see `docs/DEVELOPMENT_NOTES.md`, "Saved data per server").
 - Saved-variable writes persist on `/reloadui` or logout, not immediately.
   `KELA_SETTINGS_DEFAULTS` is shared; never mutate it. Stored strings are
   length-capped, and the profile-less account bucket is shared across NA, EU,
@@ -387,6 +420,31 @@ practices, shown in the factory gates for reviewers.
     `EVENT_INVENTORY_SINGLE_SLOT_UPDATE`, `EVENT_POWER_UPDATE`) with
     `AddFilterForEvent`, all filters in one call per namespace.
   - A filter takes one value, so one registration per bag or result.
+  - `EVENT_INTERFACE_SETTING_CHANGED` also takes a filter (the setting type).
+    A callback with a bag filter does not compare the bag id again, unless the
+    same callback is registered for other events that pass a bag id.
+- **Slash commands.** Register `SLASH_COMMANDS` entries inside a function that
+  `KelaPadUI_OnLoaded` calls (`KelaPadUI.RegisterPledgeCommands`), never when a
+  file loads (audit `slash`).
+- **Local alias.** Every file that uses `KelaPadUI.` starts with
+  `local KelaPadUI = KelaPadUI` (audit `local_alias`).
+- **Existence tests.** Do not test a global the base game defines at the top
+  level of its UI (`if SCENE_MANAGER then`): it always exists, and the
+  moderator's report lists each one (audit `base_guards`). Guards on optional
+  add-ons and libraries, and on methods of objects, stay. The names must exist:
+  a `ZO_`/`SI_` name or font the base game and the API documentation do not
+  contain is a typo (audits `unknown_names`, `fonts`); a deliberate probe for a
+  newer game version is listed in `UNVERIFIED_GLOBAL_REASONS` with its reason.
+- **`pcall`.** Wrap a call only when it can really raise in normal play (a
+  saved id passed to a game call, another add-on's function). A missing add-on
+  is a nil check, not a `pcall`. Log or return the failure, never swallow it,
+  and keep the wrapped call small. Every file with a `pcall` has a reason in
+  `PCALL_REASONS` in `_tools/esoui_rules.py` (audit `pcall`).
+- **Textures.** DDS files are DXT5 or DXT3; a DXT1 file needs a listed reason
+  (audit `dds`).
+- **Saved variables.** `NewAccountWide` data is shared across NA, EU and PTS;
+  each account-wide saved variable is listed in `ACCOUNT_WIDE_SAVED_VARS`
+  with why (audit `saved`).
 - **Hooks.**
   - Hook a class, not the object, when the class is global in the base game
     (`ZO_GamepadTradingHouse_CreateListing`, not
@@ -397,13 +455,21 @@ practices, shown in the factory gates for reviewers.
   `DependsOn` or `OptionalDependsOn`.
 - **Polling.** No polling where an event or a callback will do. The dashboard's
   one-second check is the documented exception: a callback in the main menu's
-  hide path tainted Tamriel Tomes.
+  hide path tainted Tamriel Tomes. The other one is the trait research page's
+  15-second timer: no event fires when a research timer runs out, so the page
+  re-reads the countdowns and rebuilds when one has passed; it exists only while
+  the page is showing (registered on `SCENE_SHOWING`, removed on `SCENE_HIDING`).
 - **Before a release,** run `python _tools/esoui_rules.py --report` and read the
   warnings. The report has the same shape as the moderator's: findings, then
   the globals each file creates.
 - **An ESOUI moderator's or user's report** (globals, rules, credits) goes into
   `docs/ESOUI_RULES.md` as a gap with a plan. Make it a check in
-  `esoui_rules.py` when a script can find it, so it cannot come back.
+  `esoui_rules.py` when a script can find it, so it cannot come back. His
+  review is an automated scan of the release zip (global functions, XSD
+  errors, unknown globals, slash commands, saved variables, DDS format, the
+  local alias, `pcall`, existence tests, event filters). A finding that is a
+  false positive is recorded in `docs/ESOUI_RULES.md` with its evidence; he
+  asks for those by private message.
 
 ## Agent factory
 

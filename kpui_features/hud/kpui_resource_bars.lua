@@ -41,7 +41,7 @@ local BARS =
 }
 
 local baseAnchors = {}
--- The offset last applied to each bar, so a bar is only touched while it has
+-- Whether an offset is applied to each bar now, so a bar is only touched while it has
 -- one to apply or to take back.
 local appliedOffsets = {}
 
@@ -67,16 +67,17 @@ end
 local function Apply()
 	for _, bar in ipairs(BARS) do
 		local offsetX, offsetY = bar.offset()
-		local key = offsetX .. ":" .. offsetY
+		-- Compared as numbers: direction * 0 and -0 are negative zero, whose text is "-0".
+		local hasOffset = offsetX ~= 0 or offsetY ~= 0
 		-- Nothing to do when no offset is set and none was applied before.
 		local control = _G[bar.controlName]
-		if control and (key ~= "0:0" or appliedOffsets[bar.controlName]) and not IsMovedInHudEditor(control) then
+		if control and (hasOffset or appliedOffsets[bar.controlName]) and not IsMovedInHudEditor(control) then
 			local base = CaptureBaseAnchor(bar, control)
 			if base then
 				-- One anchor only: the HUD manager asserts a single anchor.
 				control:ClearAnchors()
 				control:SetAnchor(base.point, base.relativeTo, base.relativePoint, base.offsetX + offsetX, base.offsetY + offsetY)
-				appliedOffsets[bar.controlName] = key ~= "0:0" and key or nil
+				appliedOffsets[bar.controlName] = hasOffset or nil
 			end
 		end
 	end

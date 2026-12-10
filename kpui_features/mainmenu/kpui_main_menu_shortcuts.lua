@@ -369,6 +369,28 @@ local function ApplyQuickAccessSubmenu(selectedIndex)
     end
 end
 
+-- The rebuild is not done from inside the core hook or scene callback that noticed the need:
+-- that code runs inside the menu's own call chain, and add-on work there has tainted other
+-- screens (the dashboard notes record Tamriel Tomes). It runs from a timer one frame later
+-- instead, and checks again then, so a stale request does nothing.
+local applyScheduled = false
+local scheduledIndex = nil
+local function ScheduleQuickAccessApply(selectedIndex)
+    scheduledIndex = selectedIndex or scheduledIndex
+    if applyScheduled then
+        return
+    end
+    applyScheduled = true
+    zo_callLater(function()
+        applyScheduled = false
+        local index = scheduledIndex
+        scheduledIndex = nil
+        if quickAccessOpen and not applyingQuickAccess and not IsQuickAccessSubmenuShowing() then
+            ApplyQuickAccessSubmenu(index)
+        end
+    end, 0)
+end
+
 IsQuickAccessSubmenuShowing = function()
     local manager = MAIN_MENU_GAMEPAD
     local targetData = manager and manager.subList and manager.subList.GetTargetData and manager.subList:GetTargetData()
@@ -410,7 +432,7 @@ local function OnMainMenuRefreshPost()
     end
 
     if not IsQuickAccessSubmenuShowing() then
-        ApplyQuickAccessSubmenu(quickAccessSelectedIndex)
+        ScheduleQuickAccessApply(quickAccessSelectedIndex)
     end
 end
 
@@ -430,12 +452,12 @@ local function OnPlayerSubmenuStateChange(_, newState)
         if quickAccessOpen and not IsQuickAccessSubmenuShowing() then
             -- Run after the main menu's own callback has built the sublist for
             -- whichever main-list entry was selected.
-            ApplyQuickAccessSubmenu()
+            ScheduleQuickAccessApply()
         end
     elseif newState == SCENE_SHOWN then
         -- Safety net if the main menu rebuilds its submenu after our callback.
         if quickAccessOpen and not IsQuickAccessSubmenuShowing() then
-            ApplyQuickAccessSubmenu()
+            ScheduleQuickAccessApply()
         end
     elseif newState == SCENE_HIDING then
         quickAccessOpen = false

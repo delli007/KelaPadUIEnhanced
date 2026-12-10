@@ -9,48 +9,49 @@ Settings are stored in the `KelaPadUIEnhanced_SV` saved variable. The add-on use
 the account-wide table under `settingsAccountWide` and keeps three views in
 memory:
 
-| Global | Role |
+| Local in `kpui_settings_gamepad.lua` | Role |
 | --- | --- |
 | `kpuiSVSettingsDefault` | Defaults created by `ZO_SavedVars`. |
-| `kpuiSVSettingsSaved` | Last saved account-wide values. |
+| `kpuiSVSettingsSaved` | Last saved account-wide values (its own copy, not the defaults table). |
 | `kpuiSVSettingsCurrent` | Working copy changed by the UI. |
 
-`KelaInitializeSettings()` creates the saved-variable store with version `0.52`,
-rebuilds it when the stored version does not match, and then calls
+They are file-local; nothing outside that file reads them.
+`KelaPadUI.InitializeSettings()` creates the saved-variable store with version
+`0.52`, rebuilds it when the stored version does not match, and then calls
 `ApplyMissingSettingDefaults()` on all three views. Missing values are filled
 from `KELA_SETTINGS_DEFAULTS` without overwriting user choices.
 
 Changes are held in `kpuiSVSettingsCurrent`. The root settings scene saves them
 when it is hidden. The reset dialogs either restore the last saved values or
 load defaults. Do not write settings directly into the saved-variable table from
-feature code; use `KelaSetSetting()`.
+feature code; use `KelaPadUI.SetSetting()`.
 
 ## Reading and writing
 
 ```lua
-KelaGetSetting_Bool(SETTING_TYPE_KELA, KELA_SETTING_PANEL_FEATURES_COMPANION)
-KelaGetSetting_Number(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_ATT_PERIOD)
-KelaSetSetting(SETTING_TYPE_KELA, KELA_SETTING_PANEL_TRADE_ATT_PERIOD, "20", true)
+KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_COMPANION)
+KelaPadUI.GetSettingNumber(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD)
+KelaPadUI.SetSetting(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD, "20", true)
 ```
 
-- `KelaGetSetting_Bool` accepts booleans, `"true"`/`"t"`/`"1"`/`"y"`, and
+- `KelaPadUI.GetSettingBool` accepts booleans, `"true"`/`"t"`/`"1"`/`"y"`, and
   numbers greater than zero.
-- `KelaGetSetting_Number` converts string values with `tonumber`.
-- `KelaSetSetting` stores strings. The third argument is the value; the fourth
+- `KelaPadUI.GetSettingNumber` converts string values with `tonumber`.
+- `KelaPadUI.SetSetting` stores strings. The third argument is the value; the fourth
   saves immediately when true.
 - The ATT analysis period has a side effect: changing it calls
-  `KelaUpdateGuildATTStat()`.
+  `KelaPadUI.RequestGuildATTStatUpdate()`, which recomputes once the value settles.
 
 ## Setting ID allocation
 
-`SETTING_TYPE_KELA = 7000` is the add-on's private system id. Every setting ID
+`KelaPadUI.Setting.SYSTEM = 7000` is the add-on's private system id. Every setting ID
 lives inside it and is stored in `KelaPadUIEnhanced_SV.settingsAccountWide`; the
 numbers are never passed to the ZOS `GetSetting`/`SetSetting` API. They only need
 to be unique within this add-on and stable across releases.
 
 | Range | Purpose |
 | --- | --- |
-| `7000` | `SETTING_TYPE_KELA` (system id, not a setting) |
+| `7000` | `KelaPadUI.Setting.SYSTEM` (system id, not a setting) |
 | `7001`-`7299` | Reserved buffer; do not allocate |
 | `7300`-`7399` | Core panels (Journals and Browsers, Fight Stats) |
 | `7400`-`7499` | Feature toggles |
@@ -71,13 +72,13 @@ assigning it.
 
 | ID | Constant | Default |
 | --- | --- | --- |
-| `7304` | `KELA_SETTING_PANEL_JOURNALS` (panel) | - |
-| `7301` | `KELA_SETTING_PANEL_SETS_ENABLED` | `true` |
-| `7303` | `KELA_SETTING_PANEL_TRAIT_RESEARCH_ENABLED` | `true` |
-| `7414` | `KELA_SETTING_PANEL_FEATURES_CHARACTER_KNOWLEDGE` | `true` |
-| `7415` | `KELA_SETTING_PANEL_FEATURES_LOOT_LOG` | `true` |
-| `7416` | `KELA_SETTING_PANEL_FEATURES_COLLECTIBLES_TRACKER` | `true` |
-| `7417` | `KELA_SETTING_PANEL_FEATURES_RAIDIFICATOR` | `true` |
+| `7304` | `KelaPadUI.Setting.PANEL_JOURNALS` (panel) | - |
+| `7301` | `KelaPadUI.Setting.PANEL_SETS_ENABLED` | `true` |
+| `7303` | `KelaPadUI.Setting.PANEL_TRAIT_RESEARCH_ENABLED` | `true` |
+| `7414` | `KelaPadUI.Setting.PANEL_FEATURES_CHARACTER_KNOWLEDGE` | `true` |
+| `7415` | `KelaPadUI.Setting.PANEL_FEATURES_LOOT_LOG` | `true` |
+| `7416` | `KelaPadUI.Setting.PANEL_FEATURES_COLLECTIBLES_TRACKER` | `true` |
+| `7417` | `KelaPadUI.Setting.PANEL_FEATURES_RAIDIFICATOR` | `true` |
 
 - One panel for the menu screens: the sets browser, the trait research matrix,
   Character Knowledge, Loot Log, Collectibles Tracker, and Raidificator.
@@ -94,13 +95,13 @@ assigning it.
 
 | ID | Constant | Default |
 | --- | --- | --- |
-| `7305` | `KELA_SETTING_PANEL_FIGHT_STATS` (panel) | - |
-| `7418` | `KELA_SETTING_PANEL_FEATURES_FIGHT_STATS` | `true` |
-| `7419` | `KELA_SETTING_PANEL_FIGHT_STATS_PVE` | `true` |
-| `7423` | `KELA_SETTING_PANEL_FIGHT_STATS_OVERLAND` | `false` |
-| `7420` | `KELA_SETTING_PANEL_FIGHT_STATS_BATTLEGROUNDS` | `true` |
-| `7421` | `KELA_SETTING_PANEL_FIGHT_STATS_KEPT` | `10` (fights, 1-40) |
-| `7422` | `KELA_SETTING_PANEL_FIGHT_STATS_LOG` | `false` |
+| `7305` | `KelaPadUI.Setting.PANEL_FIGHT_STATS` (panel) | - |
+| `7418` | `KelaPadUI.Setting.PANEL_FEATURES_FIGHT_STATS` | `true` |
+| `7419` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_PVE` | `true` |
+| `7423` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND` | `false` |
+| `7420` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS` | `true` |
+| `7421` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT` | `10` (fights, 1-40) |
+| `7422` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG` | `false` |
 
 - Its own panel, after Journals and Browsers. The settings keep the
   feature-block IDs they shipped with (they were on the Journals panel), so
@@ -131,19 +132,19 @@ assigning it.
 
 | ID | Constant | Default |
 | --- | --- | --- |
-| `7400` | `KELA_SETTING_PANEL_FEATURES` (panel) | - |
-| `7401` | `KELA_SETTING_PANEL_FEATURES_COMPANION` | `true` |
+| `7400` | `KelaPadUI.Setting.PANEL_FEATURES` (panel) | - |
+| `7401` | `KelaPadUI.Setting.PANEL_FEATURES_COMPANION` | `true` |
 | `7424` | `KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT` | `true` |
-| `7402` | `KELA_SETTING_PANEL_FEATURES_DUNGEON_FINDER` | `true` |
-| `7403` | `KELA_SETTING_PANEL_FEATURES_CHAT_TOOLS` | `true` |
-| `7404` | `KELA_SETTING_PANEL_FEATURES_MAP_RALLY` | `true` |
-| `7406` | `KELA_SETTING_PANEL_FEATURES_ANTIQUITY_LEADS` | `true` |
-| `7408` | `KELA_SETTING_PANEL_FEATURES_MAIN_MENU_SHORTCUTS` | `true` |
-| `7409` | `KELA_SETTING_PANEL_FEATURES_MAIN_MENU_DASHBOARD` | `true` |
-| `7410` | `KELA_SETTING_PANEL_FEATURES_PA_JUNK` | `true` |
-| `7411` | `KELA_SETTING_PANEL_FEATURES_PS5_BUTTONS` | `false` |
-| `7412` | `KELA_SETTING_PANEL_FEATURES_GAMEPAD_FILTERS` | `true` |
-| `7425` | `KELA_SETTING_PANEL_FEATURES_CRAFT_FAVORITES` | `true` |
+| `7402` | `KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER` | `true` |
+| `7403` | `KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS` | `true` |
+| `7404` | `KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY` | `true` |
+| `7406` | `KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS` | `true` |
+| `7408` | `KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS` | `true` |
+| `7409` | `KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD` | `true` |
+| `7410` | `KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK` | `true` |
+| `7411` | `KelaPadUI.Setting.PANEL_FEATURES_PS5_BUTTONS` | `false` |
+| `7412` | `KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS` | `true` |
+| `7425` | `KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES` | `true` |
 
 `7407` and `7414` are in the Features block but show in the Journals and
 Browsers panel.
@@ -172,9 +173,9 @@ filters, achievement filters, and future filters.
 
 | ID | Constant | Default |
 | --- | --- | --- |
-| `7600` | `KELA_SETTING_PANEL_FIXES` (panel) | - |
-| `7601` | `KELA_SETTING_PANEL_FIXES_GROUP_MENU` | `true` |
-| `7413` | `KELA_SETTING_PANEL_FIXES_BG_U51` | `true` |
+| `7600` | `KelaPadUI.Setting.PANEL_FIXES` (panel) | - |
+| `7601` | `KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU` | `true` |
+| `7413` | `KelaPadUI.Setting.PANEL_FIXES_BG_U51` | `true` |
 
 Fixes and Patches sits directly below Features in the settings list. Both toggles
 are reload-gated.
@@ -196,8 +197,8 @@ Activity Finder Battleground entry that unlocks as soon as its data loads. The
 module mirrors fixes ZOS is preparing and is deliberately standalone; once a game
 update ships them, delete the module, its manifest line, and this setting ID.
 `7413` keeps the number it shipped with inside the Features panel, so existing
-saved values survive the move. The constant was renamed from
-`KELA_SETTING_PANEL_FEATURES_BASE_GAME_FIXES`; the label and tooltip keep their
+saved values survive the move. The constant is `KelaPadUI.Setting.PANEL_FIXES_BG_U51`; it was first named
+`PANEL_FEATURES_BASE_GAME_FIXES`, and the label and tooltip keep their
 `KELA_SETTINGS_FEATURES_BASE_GAME_FIXES*` string IDs so the generated
 translations continue to apply.
 
@@ -205,12 +206,12 @@ translations continue to apply.
 
 | ID | Constant | Default |
 | --- | --- | --- |
-| `7700` | `KELA_SETTING_PANEL_ACCOUNT` (panel) | - |
-| `7701` | `KELA_SETTING_PANEL_ACCOUNT_SYNC_COMBAT` | `false` |
-| `7702` | `KELA_SETTING_PANEL_ACCOUNT_SYNC_CAMERA` | `false` |
-| `7703` | `KELA_SETTING_PANEL_ACCOUNT_SYNC_INTERFACE` | `false` |
-| `7704` | `KELA_SETTING_PANEL_ACCOUNT_SYNC_NAMEPLATES` | `false` |
-| `7705` | `KELA_SETTING_PANEL_ACCOUNT_SYNC_SOCIAL` | `false` |
+| `7700` | `KelaPadUI.Setting.PANEL_ACCOUNT` (panel) | - |
+| `7701` | `KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_COMBAT` | `false` |
+| `7702` | `KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_CAMERA` | `false` |
+| `7703` | `KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_INTERFACE` | `false` |
+| `7704` | `KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_NAMEPLATES` | `false` |
+| `7705` | `KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_SOCIAL` | `false` |
 
 The rows are listed in the game's Options order (Camera, Interface, Nameplates,
 Social, Combat) and built by `KelaAccountSyncRow`, which labels each one with the
@@ -263,47 +264,46 @@ that are per character on purpose (Gameplay appearance options).
 The Companion information toggle (`7401`) also gates the extra details in the
 gamepad Collections > Allies > Companions tooltip
 (`kpui_features/companion/kpui_companion_collections.lua`). That module stores build
-snapshots account-wide in `KelaPadUIEnhanced_SV.companionSnapshots.builds` and
-rapport snapshots per character in
-`KelaPadUIEnhanced_SV.companionSnapshots.rapport[characterId]`; it adds no
+snapshots per server in `KelaPadUIEnhanced_SV.servers[world].companionSnapshots.builds` and
+rapport snapshots per character in `...companionSnapshots.rapport[characterId]`; it adds no
 separate setting.
 
 ### Trading Interface
 
 | ID | Constant | Default |
 | --- | --- | --- |
-| `7500` | `KELA_SETTING_PANEL_TRADE` (panel) | - |
-| `7501` | `KELA_SETTING_PANEL_TRADE_ENABLED` | `true` |
-| `7502` | `KELA_SETTING_PANEL_TRADE_ATT_PERIOD` | `15` |
-| `7504` | `KELA_SETTING_PANEL_TRADE_TOOLTIP_TRADINGHOUSE` | `true` |
-| `7505` | `KELA_SETTING_PANEL_TRADE_TOOLTIP_BANK` | `true` |
-| `7506` | `KELA_SETTING_PANEL_TRADE_TOOLTIP_STORE` | `true` |
-| `7507` | `KELA_SETTING_PANEL_TRADE_TOOLTIP_CRAFTING` | `true` |
-| `7508` | `KELA_SETTING_PANEL_TRADE_TOOLTIP_GUILDSTAT` | `true` |
-| `7509` | `KELA_SETTING_PANEL_TRADE_TOOLTIP_ATTINFO` | `true` |
-| `7510` | `KELA_SETTING_PANEL_TRADE_TOOLTIP_LISTINGS` | `true` |
-| `7511` | `KELA_SETTING_PANEL_TRADE_TOOLTIP_QUALITY` | `true` |
-| `7512` | `KELA_SETTING_PANEL_TRADE_TOOLTIP_PRODUCTION` | `true` |
-| `7513` | `KELA_SETTING_PANEL_TRADE_TOOLTIP_COMPONENTS` | `true` |
+| `7500` | `KelaPadUI.Setting.PANEL_TRADE` (panel) | - |
+| `7501` | `KelaPadUI.Setting.PANEL_TRADE_ENABLED` | `true` |
+| `7502` | `KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD` | `15` |
+| `7504` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE` | `true` |
+| `7505` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_BANK` | `true` |
+| `7506` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_STORE` | `true` |
+| `7507` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING` | `true` |
+| `7508` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_GUILDSTAT` | `true` |
+| `7509` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO` | `true` |
+| `7510` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_LISTINGS` | `true` |
+| `7511` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY` | `true` |
+| `7512` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_PRODUCTION` | `true` |
+| `7513` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_COMPONENTS` | `true` |
 
 ### Ability Bar
 
 | ID | Constant | Default |
 | --- | --- | --- |
-| `7800` | `KELA_SETTING_PANEL_ACTIONBAR` (panel) | - |
-| `7801` | `KELA_SETTING_PANEL_ACTIONBAR_ENABLED` | `false` |
-| `7802` | `KELA_SETTING_PANEL_ACTIONBAR_STACKS` | `true` |
-| `7803` | `KELA_SETTING_PANEL_ACTIONBAR_EXPIRY_WARNING` | `3` (seconds, 0 = off) |
-| `7804` | `KELA_SETTING_PANEL_ACTIONBAR_RAISE` | `10` (pixels, 0-40) |
-| `7805` | `KELA_SETTING_PANEL_ACTIONBAR_SECONDS` (timer numbers) | `false` |
-| `7806` | `KELA_SETTING_PANEL_ACTIONBAR_RESOURCE_SHIFT` | `0` (pixels) |
-| `7807` | `KELA_SETTING_PANEL_ACTIONBAR_ALWAYS_SHOW` | `false` |
-| `7808` | `KELA_SETTING_PANEL_ACTIONBAR_BAR` (timer progress bar) | `true` |
-| `7809` | `KELA_SETTING_PANEL_ACTIONBAR_HEALTH_RAISE` | `0` (pixels, -100 to 200) |
-| `7810` | `KELA_SETTING_PANEL_ACTIONBAR_GCD_ENABLED` | `false` |
-| `7812` | `KELA_SETTING_PANEL_ACTIONBAR_GCD_ORIENTATION` | `0` (0 = horizontal, 1 = vertical) |
-| `7813` | `KELA_SETTING_PANEL_ACTIONBAR_GCD_LENGTH` | `1` (0-3 = small, medium, large, extra large) |
-| `7814` | `KELA_SETTING_PANEL_ACTIONBAR_GCD_WEAVE_MS` | `300` (ms; 0 = no light attack colour) |
+| `7800` | `KelaPadUI.Setting.PANEL_ACTIONBAR` (panel) | - |
+| `7801` | `KelaPadUI.Setting.PANEL_ACTIONBAR_ENABLED` | `false` |
+| `7802` | `KelaPadUI.Setting.PANEL_ACTIONBAR_STACKS` | `true` |
+| `7803` | `KelaPadUI.Setting.PANEL_ACTIONBAR_EXPIRY_WARNING` | `3` (seconds, 0 = off) |
+| `7804` | `KelaPadUI.Setting.PANEL_ACTIONBAR_RAISE` | `10` (pixels, 0-40) |
+| `7805` | `KelaPadUI.Setting.PANEL_ACTIONBAR_SECONDS` (timer numbers) | `false` |
+| `7806` | `KelaPadUI.Setting.PANEL_ACTIONBAR_RESOURCE_SHIFT` | `0` (pixels) |
+| `7807` | `KelaPadUI.Setting.PANEL_ACTIONBAR_ALWAYS_SHOW` | `false` |
+| `7808` | `KelaPadUI.Setting.PANEL_ACTIONBAR_BAR` (timer progress bar) | `true` |
+| `7809` | `KelaPadUI.Setting.PANEL_ACTIONBAR_HEALTH_RAISE` | `0` (pixels, -100 to 200) |
+| `7810` | `KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ENABLED` | `false` |
+| `7812` | `KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ORIENTATION` | `0` (0 = horizontal, 1 = vertical) |
+| `7813` | `KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_LENGTH` | `1` (0-3 = small, medium, large, extra large) |
+| `7814` | `KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_WEAVE_MS` | `300` (ms; 0 = no light attack colour) |
 
 The panel sits below Account-Wide Settings.
 
@@ -463,19 +463,19 @@ The panel sits below Account-Wide Settings.
 
 The settings scene is `kela_options_root`. It contains one gamepad parametric
 list, `self.optionsList`, created from the screen's main list. There is no
-category list and no `kela_options_panel` scene.
+category list and no separate options panel scene.
 
 `KELA_SETTINGS_CATEGORY_ORDER` controls the display order:
 
 ```lua
 local KELA_SETTINGS_CATEGORY_ORDER =
 {
-    KELA_SETTING_PANEL_FEATURES,
-    KELA_SETTING_PANEL_FIXES,
-    KELA_SETTING_PANEL_ACCOUNT,
-    KELA_SETTING_PANEL_ACTIONBAR,
-    KELA_SETTING_PANEL_JOURNALS,
-    KELA_SETTING_PANEL_TRADE,
+    KelaPadUI.Setting.PANEL_FEATURES,
+    KelaPadUI.Setting.PANEL_FIXES,
+    KelaPadUI.Setting.PANEL_ACCOUNT,
+    KelaPadUI.Setting.PANEL_ACTIONBAR,
+    KelaPadUI.Setting.PANEL_JOURNALS,
+    KelaPadUI.Setting.PANEL_TRADE,
 }
 ```
 
@@ -510,15 +510,15 @@ checkboxes, opens color pickers, or invokes callbacks.
    `KELA_SETTINGS_DATA[panel]` in the desired position. Add `header` only when a
    section heading is needed.
 3. **Add control metadata.** Add the control entry to
-   `kela_SettingsData[panel][SETTING_TYPE_KELA][settingId]` with:
+   `kela_SettingsData[panel][KelaPadUI.Setting.SYSTEM][settingId]` with:
    - `controlType`;
    - `system`, `panel`, and `settingId`;
    - `text` and `tooltipText`;
    - optional `visible`, `enabled`, `requiresReload`, `requiresText`,
      `addons`, and dependency flags.
 4. **Add a default.** Add the value to `KELA_SETTINGS_DEFAULTS` as a string.
-5. **Add English text.** Add every new `KELA_*` string to `kpui_lang/en.lua`;
-   it is the add-on's only locale file.
+5. **Add English text.** Add every new `KELA_*` string to `kpui_lang/en.lua`
+   only; the other locale files are regenerated at release time (see AGENTS.md).
 6. **Gate load-time code.** If the setting is checked once during
    `KelaPadUI_OnLoaded()`, add the check to the bootstrap and set
    `requiresReload = true`.
@@ -530,12 +530,12 @@ checkboxes, opens color pickers, or invokes callbacks.
 ### Checkbox example
 
 ```lua
-[KELA_SETTING_PANEL_FEATURES_NEW] =
+[KelaPadUI.Setting.PANEL_FEATURES_NEW] =
 {
     controlType = OPTIONS_CHECKBOX,
-    system = SETTING_TYPE_KELA,
-    panel = KELA_SETTING_PANEL_FEATURES,
-    settingId = KELA_SETTING_PANEL_FEATURES_NEW,
+    system = KelaPadUI.Setting.SYSTEM,
+    panel = KelaPadUI.Setting.PANEL_FEATURES,
+    settingId = KelaPadUI.Setting.PANEL_FEATURES_NEW,
     text = KELA_SETTINGS_FEATURES_NEW,
     tooltipText = KELA_SETTINGS_FEATURES_NEW_TOOLTIP,
     requiresReload = true,

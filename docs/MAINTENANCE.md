@@ -567,7 +567,7 @@ Use these measurements if a future performance regression is reported:
   that take at least 2 ms:
 
   ```lua
-  /script local f=ZO_Tooltip.LayoutTradingTooltip; ZO_Tooltip.LayoutTradingTooltip=function(self,...) local t=GetFrameTimeMilliseconds(); local r=f(self,...); local e=GetFrameTimeMilliseconds()-t; if e>=2 then d(string.format("Kela trading tooltip: %d ms",e)) end; return r end
+  /script local f=KelaPadUI.TooltipLayouts.LayoutTradingTooltip; KelaPadUI.TooltipLayouts.LayoutTradingTooltip=function(self,...) local t=GetFrameTimeMilliseconds(); local r=f(self,...); local e=GetFrameTimeMilliseconds()-t; if e>=2 then d(string.format("Kela trading tooltip: %d ms",e)) end; return r end
   ```
 
   `/reloadui` removes the wrapper.

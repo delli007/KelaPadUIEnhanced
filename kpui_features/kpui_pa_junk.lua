@@ -71,8 +71,8 @@ local function GetItemBagAndSlot(inventorySlot)
     end
 
     if type(inventorySlot.GetType) == "function" then
-        local ok, buttonPart = pcall(ZO_InventorySlot_GetInventorySlotComponents, inventorySlot)
-        if ok and buttonPart then
+        local buttonPart = ZO_InventorySlot_GetInventorySlotComponents(inventorySlot)
+        if buttonPart then
             return buttonPart.bagId, buttonPart.slotIndex
         end
     end

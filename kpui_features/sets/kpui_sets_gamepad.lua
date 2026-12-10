@@ -407,7 +407,7 @@ function Kela_Sets_List:CreateMapPinRows(dialog)
 			
 				local wayshrineNodeId = data.setWayshrines[i]
 				local zoneID = LibSets.GetWayshrinesZoneId(wayshrineNodeId)
-				local mapIndex = GetMapIndexByZoneId(zoneID)
+				local mapIndex = zoneID and GetMapIndexByZoneId(zoneID)
 				if mapIndex and currentID ~= wayshrineNodeId then 
 					local alliance = KelaPadUI.GetAlliance(zoneID)
 					local icon = GetAllianceSymbolIcon(alliance)
@@ -689,34 +689,34 @@ function Kela_Sets_List:BuildSetsObtainableItemsData(dialog)
 	for _, val in pairs(setTableSortKeys["weapon"]) do
 		for weaponType, setItemId in pairs(setWeaponTable) do
 			local equipSlot = setTableEquipTypeSlot["weapon"][weaponType]
-			if gotEntry == addEntries(val, equipSlot, weaponType, setItemId, self.setsObtainableWeaponData) then gotWeapon = true end
+			if addEntries(val, equipSlot, weaponType, setItemId, self.setsObtainableWeaponData) then gotWeapon = true end
 		end
 		for itemType, setItemId in pairs(setUniqueWeaponTable) do
 			local equipSlot = setTableEquipTypeSlot["weapon"][itemType]
-			if gotEntry == addEntries(val, equipSlot, itemType, setItemId, self.setsObtainableUniqueData) then gotUnique = true end
+			if addEntries(val, equipSlot, itemType, setItemId, self.setsObtainableUniqueData) then gotUnique = true end
 		end
 	end
 
 	for _, val in pairs(setTableSortKeys["armor"]) do
 		for armorType, setItemId in pairs(setLightArmorTable) do
 			local equipSlot = setTableEquipTypeSlot["armor"][armorType]
-			if gotEntry == addEntries(val, equipSlot, armorType, setItemId, self.setsObtainableLightArmorData) then gotLightArmor = true end
+			if addEntries(val, equipSlot, armorType, setItemId, self.setsObtainableLightArmorData) then gotLightArmor = true end
 		end
 		for armorType, setItemId in pairs(setMediumArmorTable) do
 			local equipSlot = setTableEquipTypeSlot["armor"][armorType]
-			if gotEntry == addEntries(val, equipSlot, armorType, setItemId, self.setsObtainableMediumArmorData) then gotMediumArmor = true end
+			if addEntries(val, equipSlot, armorType, setItemId, self.setsObtainableMediumArmorData) then gotMediumArmor = true end
 		end
 		for armorType, setItemId in pairs(setHeavyArmorTable) do
 			local equipSlot = setTableEquipTypeSlot["armor"][armorType]
-			if gotEntry == addEntries(val, equipSlot, armorType, setItemId, self.setsObtainableHeavyArmorData) then gotHeavyArmor = true end
+			if addEntries(val, equipSlot, armorType, setItemId, self.setsObtainableHeavyArmorData) then gotHeavyArmor = true end
 		end
 		for armorType, setItemId in pairs(setJewelryTable) do
 			local equipSlot = setTableEquipTypeSlot["armor"][armorType]
-			if gotEntry == addEntries(val, equipSlot, armorType, setItemId, self.setsObtainableJewelryData) then gotJewelry = true end
+			if addEntries(val, equipSlot, armorType, setItemId, self.setsObtainableJewelryData) then gotJewelry = true end
 		end
 		for itemType, setItemId in pairs(setUniqueArmorTable) do
 			local equipSlot = setTableEquipTypeSlot["armor"][itemType]
-			if gotEntry == addEntries(val, equipSlot, itemType, setItemId, self.setsObtainableUniqueData) then gotUnique = true end
+			if addEntries(val, equipSlot, itemType, setItemId, self.setsObtainableUniqueData) then gotUnique = true end
 		end
 	end
 
@@ -1509,7 +1509,9 @@ function Kela_Sets_List:SetMasterSetsList()
 				local setDLCID = setData.dlcId
 				local setDLCName = LibSets.GetDLCName(setDLCID)
 				local setSource = setData.setType
-				local setName = setData[LIBSETS_TABLEKEY_SETNAMES][LibSets.clientLang]
+				-- LibSets lists a name only for the languages it has one for: fall back to English, then the id.
+				local setNames = setData[LIBSETS_TABLEKEY_SETNAMES]
+				local setName = setNames and (setNames[LibSets.clientLang] or setNames["en"]) or ("[" .. tostring(setID) .. "]")
 				local setTraits = setData.traitsNeeded
 				local setVeteran = setData.veteran
 				local setWayshrines = setData.wayshrines
@@ -1636,8 +1638,11 @@ function Kela_Sets_List:SetMasterSetsList()
 					local count = 0
 					for i, ID in pairs(setDropMechanic) do
 						count = count + 1
+						-- LibSets has no name for a drop mechanic it does not know in this language: skip it.
 						local tooltipMechanic, tooltipMechanicFull = LibSets.GetDropMechanicName(ID)
-						if count == 1 then
+						if tooltipMechanic == nil then
+							count = count - 1
+						elseif count == 1 then
 							DMText = tooltipMechanic
 							DMTextFull = colors.COLOR_BROWN:Colorize(tostring(count)..".  "..tostring(tooltipMechanicFull))
 						else

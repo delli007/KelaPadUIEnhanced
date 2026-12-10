@@ -16,7 +16,12 @@ ESOUI asks every upload to follow its rules and best practices
 (<https://www.esoui.com/forums/showthread.php?t=10790>; see AGENTS.md "ESOUI
 rules" and `docs/ESOUI_RULES.md`). The audit fails on the rule errors
 `_tools/esoui_rules.py` finds, so CI and the release workflow block a release that
-breaks one. Before tagging, also read the best-practice warnings:
+breaks one. CI and the release workflow clone the game's UI source (the `live`
+branch of `esoui/esoui`) to `~/esoui-sourcecode` first, so the source-based rules (hooks,
+XML attributes, handlers, names, fonts) run there too, then run
+`python _tools/lua_names.py --all`, which parses every file as Lua 5.1 (the audit's own
+Lua check is 5.3). When the source is missing the audit prints `NOT CHECKED` with the rules
+it skipped. Before tagging, also read the best-practice warnings:
 
 ```powershell
 python _tools\esoui_rules.py --report --out .factory\esoui-report.md

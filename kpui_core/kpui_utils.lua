@@ -57,6 +57,51 @@ function KelaPadUI.GetTableCopy(t)
 	end
 	return t2
 end
+-- Data that belongs to one megaserver (NA, EU, PTS) is kept under KelaPadUIEnhanced_SV.servers[world],
+-- not at the top of the account-wide saved variables, which every server shares: trade history and
+-- guilds, companion progress and the daily reset time all differ between servers. Character ids are
+-- unique across the account, so data keyed by character id does not need this.
+function KelaPadUI.GetServerSaved()
+	if type(KelaPadUIEnhanced_SV) ~= "table" then
+		KelaPadUIEnhanced_SV = {}
+	end
+	local servers = KelaPadUIEnhanced_SV.servers
+	if type(servers) ~= "table" then
+		servers = {}
+		KelaPadUIEnhanced_SV.servers = servers
+	end
+	local world = GetWorldName()
+	if type(world) ~= "string" or world == "" then
+		world = "unknown"
+	end
+	local server = servers[world]
+	if type(server) ~= "table" then
+		server = {}
+		servers[world] = server
+	end
+	return server
+end
+
+-- One table of the current server's data. legacyKey is where the data was kept before it was
+-- per server: the table found there moves to the server the player is on the first time it is
+-- asked for (the data was recorded on the server the player used, and the first load after this
+-- change is on one), and the old key is cleared.
+function KelaPadUI.GetServerSavedTable(key, legacyKey)
+	local server = KelaPadUI.GetServerSaved()
+	local value = server[key]
+	if type(value) ~= "table" then
+		local legacy = legacyKey and KelaPadUIEnhanced_SV[legacyKey]
+		if type(legacy) == "table" then
+			value = legacy
+			KelaPadUIEnhanced_SV[legacyKey] = nil
+		else
+			value = {}
+		end
+		server[key] = value
+	end
+	return value
+end
+
 function KelaPadUI.SetValueIfNil(tab, name, defaultValue)
 	if tab[name] == nil then
 		tab[name] = defaultValue

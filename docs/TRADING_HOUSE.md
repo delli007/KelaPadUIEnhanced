@@ -81,9 +81,9 @@ modules. `KelaPadUIEnhanced.txt` loads them in this order after the trading hist
 - `kpui_tradinghouse_hooks.lua` - `KelaSetupCraftingStation()` and
   `KelaSetupTradingHouse()`, including the copied confirmation dialogs and
   history writes.
-- `kpui_tradinghouse_tooltips.lua` - the `ZO_Tooltip:Layout*` replacements for
-  enchanting, alchemy, provisioning, smithing creation, smithing, and general
-  trading tooltips.
+- `kpui_tradinghouse_tooltips.lua` - the `KelaPadUI.TooltipLayouts.Layout*`
+  functions (kept off the game's `ZO_Tooltip` class) for the trading, smithing
+  creation and smithing result tooltips.
 - `kpui_tradinghouse_data.lua` - TTC/ATT price, sales, deal-rating, and guild
   information helpers.
 - `kpui_tradinghouse_controls.lua` - the custom `KPUI_*` control initialization
@@ -128,10 +128,11 @@ currently inactive until that decoration is restored from a dialog-owned
 
 ### `kpui_features/tradinghouse/kpui_trading_history.lua`
 
-- Owns `KelaPadUIEnhanced_SV.buyingData` and `KelaPadUIEnhanced_SV.listingData`.
+- Owns the current server's `buyingData` and `listingData` (see "Saved data per server" in
+  `docs/DEVELOPMENT_NOTES.md`).
 - Tracks purchased items and player listings.
 - Reconstructs sales from ATT when available and records sold/recalled results.
-- Builds `KELA_ATT_GUILD_STAT`, the guild/category statistics used by the tooltip when ATT is available.
+- Builds `KelaPadUI.ATTGuildStat`, the guild/category statistics used by the tooltip when ATT is available.
 - Runs retention cleanup when trading history is initialized.
 
 ### `KelaSetupCraftingStation()`
@@ -196,9 +197,9 @@ Trading history lives in the existing `KelaPadUIEnhanced_SV` file:
 
 | Table | Contents |
 | --- | --- |
-| `KelaPadUIEnhanced_SV.buyingData.buyingTable` | Purchases keyed by item unique ID. |
-| `KelaPadUIEnhanced_SV.listingData.listingTable` | Listings keyed by listing timestamp. |
-| `KelaPadUIEnhanced_SV.listingData.guildsTable` | Known guild names and listing state. |
+| `KelaPadUIEnhanced_SV.servers[world].buyingData.buyingTable` | Purchases keyed by item unique ID. |
+| `KelaPadUIEnhanced_SV.servers[world].listingData.listingTable` | Listings keyed by listing timestamp. |
+| `KelaPadUIEnhanced_SV.servers[world].listingData.guildsTable` | Known guild names and listing state. |
 
 - Buying history is retained for 30 days.
 - Listing history is retained for 30 days.
@@ -211,7 +212,7 @@ Do not store history in new top-level saved variables. Keeping it under
 
 ## Guild statistics
 
-`KelaUpdateGuildATTStat()` rebuilds `KELA_ATT_GUILD_STAT` from ATT sales whose
+`KelaPadUI.RequestGuildATTStatUpdate()` schedules a rebuild of `KelaPadUI.ATTGuildStat` from ATT sales whose
 timestamps fall inside the configured analysis period. Sales are grouped by:
 
 - trade category, using the `KELA_TRADE_CATEGORY_*` constants and

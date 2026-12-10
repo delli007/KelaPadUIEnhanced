@@ -120,9 +120,9 @@ styles through `ZO_ColorDef:Colorize`.
 - Level, XP, slotted skills, ultimate, equipped gear, and the passive perk are
   account-wide, but the game only exposes them for the summoned companion.
   Rapport is per character and is also active-only.
-- Store builds in
-  `KelaPadUIEnhanced_SV.companionSnapshots.builds[companionId]` and rapport in
-  `KelaPadUIEnhanced_SV.companionSnapshots.rapport[characterId][companionId]`.
+- Store builds in the current server's `companionSnapshots.builds[companionId]` and rapport in
+  `companionSnapshots.rapport[characterId][companionId]` (`KelaPadUI.GetServerSavedTable`). Store
+  ability ids, never names: names follow the client language and are looked up when drawn.
 - Merge only sections that are ready. Never write an empty skills or gear table
   over a good snapshot, and never fabricate missing values. Rows read from a
   cache are labeled as recorded while summoned.
@@ -423,3 +423,15 @@ feature plus the shared tooltip path.
 - `docs/main_menu_notes.md` - removed pause-menu notes and restoration guidance.
 - `TODO.md` - open work, completed cleanup history, and rated enhancement
   candidates with implementation touchpoints and controller-glyph notes.
+
+## Saved data per server
+
+`KelaPadUIEnhanced_SV` is account-wide, so NA, EU and PTS share it. Anything that differs between
+servers is kept under `KelaPadUIEnhanced_SV.servers[GetWorldName()]` and read through
+`KelaPadUI.GetServerSaved()` (the server's table) or `KelaPadUI.GetServerSavedTable(key, legacyKey)`
+(one table of it; `legacyKey` is where it used to be kept, and what is found there moves to the
+server the player is on the first time it is asked for). Today that is trade history (`buyingData`,
+`listingData`, guilds), companion progress and the learned daily reset time of day. Data keyed by
+character id (trait research, daily trackers, Products lists, rapport) needs no server key, because
+character ids are unique across the account. Settings, crafting favorites and Fight Stats history
+are meant to be shared. Do not add a top-level key for something that is server specific.

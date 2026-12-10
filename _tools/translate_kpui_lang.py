@@ -45,6 +45,20 @@ CAMPAIGN = ("de", "fr", "ru", "jp", "es", "zh")
 BACKEND_CODES = {"jp": "ja", "zh": "zh-CN"}
 
 
+def keep_edge_spaces(source: str, translated: str) -> str:
+    """Give the translation the source's leading and trailing spaces.
+
+    Code concatenates around these strings ("Bought: " + name), and the
+    translation service trims them. A whitespace-only result is a separator
+    chosen for that language and is left alone.
+    """
+    if not translated.strip():
+        return translated
+    lead = source[: len(source) - len(source.lstrip())]
+    trail = source[len(source.rstrip()):]
+    return lead + translated.strip() + trail
+
+
 def backend_code(target: str) -> str:
     return BACKEND_CODES.get(target, target)
 
@@ -71,6 +85,10 @@ BRAND_TOKENS = ("KelaPadUI Enhanced", "KelaPadUI", "ESO+", "USPF")
 # Hand-checked text. Applies to any string, per language, before machine
 # translation; entries that are also ESO client strings need every language.
 OVERRIDES = {
+    # Release 3.2: machine translation read "p." as a page number and "WTB" as a bank.
+    "<<1>> / <<2>>, p. <<3>>": {"zh": "<<1>> / <<2>>，第 <<3>> 页"},
+    "WTB: ": {"de": "WTB: ", "fr": "WTB : ", "es": "WTB: ", "ru": "WTB: ", "jp": "WTB: ", "zh": "求购： "},
+    "The original KelaPadUI add-on is still installed and both use the same settings file. Delete the KelaPadUI, KelaPadUIBuyingData and KelaPadUIListingData folders from your AddOns folder, then reload the UI. Your settings are kept; the buying and listing history recorded by the old companion add-ons is not imported.": {"de": "Das ursprüngliche Add-on KelaPadUI ist noch installiert und beide verwenden dieselbe Einstellungsdatei. Löschen Sie die Ordner KelaPadUI, KelaPadUIBuyingData und KelaPadUIListingData aus Ihrem AddOns-Ordner und laden Sie dann die Benutzeroberfläche neu. Ihre Einstellungen bleiben erhalten; der von den alten Begleit-Add-ons aufgezeichnete Kauf- und Listungsverlauf wird nicht importiert."},
     # Crafting favorites and Products, and the global cooldown bar: machine translation
     # read "Showing" as a verb, "bar" as "pole", and "this many" as "many".
     "Showing": {"de": "Angezeigt", "es": "Mostrando"},
@@ -902,7 +920,7 @@ def build_translations(entries, targets, official, backend, cache, force):
                 stats[target]["official"] += 1
                 continue
             translated, kind = translate_text(backend, cache, target, text, force)
-            results[target][text] = translated
+            results[target][text] = keep_edge_spaces(text, translated)
             if kind == "cache":
                 stats[target]["cache"] += 1
             elif kind == "fallback":

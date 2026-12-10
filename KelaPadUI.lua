@@ -53,7 +53,11 @@ local function KelaShowLegacyConflictDialog()
 			},
 		},
 	})
-	pcall(ZO_Dialogs_ShowGamepadDialog, "KELA_LEGACY_ADDON_CONFLICT")
+	-- A failure here must not break the rest of the UI, but it must not vanish either.
+	local ok, err = pcall(ZO_Dialogs_ShowGamepadDialog, "KELA_LEGACY_ADDON_CONFLICT")
+	if not ok and ownLog then
+		ownLog:Error("Could not show the original-add-on notice: %s", tostring(err))
+	end
 end
 
 local function KelaWarnLegacyAddon()

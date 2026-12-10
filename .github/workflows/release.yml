@@ -45,8 +45,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y lua5.3
 
+      # The audit's base-game rules (hooks, XML attributes, handlers, names, fonts) and lua_names read
+      # the game's UI source from ~/esoui-sourcecode (three folders above the checkout). Without it
+      # they are skipped, and the audit says so.
+      - name: Get the base-game UI source
+        run: git clone --depth 1 --branch live https://github.com/esoui/esoui.git "$HOME/esoui-sourcecode"
+
       - name: Static audit
         run: python _tools/audit_addon.py
+
+      # Parses every Lua file as Lua 5.1 (what ESO runs; the audit's Lua 5.3 check accepts goto,
+      # bitwise operators and //), and finds undefined names, stray globals and 5.1 limits.
+      - name: Lua 5.1 parse and names
+        run: python _tools/lua_names.py --all
 
       - name: Build add-on zip
         run: python _tools/package_addon.py --notes dist/notes.md --esoui-changelog dist/esoui-changelog.txt

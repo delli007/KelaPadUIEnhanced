@@ -25,6 +25,9 @@ Rules (errors; the audit fails on them, so CI and the release workflow do too):
   xml           an attribute the base game never sets on an element (the
                 schema check the moderator's XSD run makes; needs the local
                 esoui-sourcecode copy, skipped without it)
+  prehooks      every file that uses ZO_PreHook says why it is needed (a pre-hook
+                that returns true skips the game's own method, which breaks when
+                the game changes it; a post-hook cannot)
   handlers      every function an XML body calls is defined: KelaPadUI.X at the
                 top level of shipped Lua, listed in the manifest before the XML
                 file that calls it; any other name in shipped Lua or the base game
@@ -40,6 +43,8 @@ Best practices (warnings; reported, never fatal):
   saved         an account-wide saved variable not listed with its reason
   dds           a texture not DXT5 or DXT3 unless listed with its reason
   pcall         a file that uses pcall() without a listed reason
+  replaced      a base-game tooltip method this add-on replaces whose body in the game has
+                changed since the replacement was last reconciled with it
   base_guards   an existence test on a global the base game defines at load
   unknown_names a ZO_ or SI_ name the base game source and docs do not contain
   fonts         a font name the base game XML and Lua do not contain
@@ -145,30 +150,86 @@ ACCOUNT_WIDE_SAVED_VARS = {
                             "the same on NA, EU and PTS, so one copy is intended",
 }
 
+# Base-game methods this add-on replaces on purpose (kpui_features/kpui_info_tooltip.lua). A
+# replacement does not follow the game when the game changes the method, so each one is recorded
+# with a fingerprint (sha1 of the whitespace-normalised body, first 12 characters) of the base body
+# it was last reconciled with. The `replaced` check warns when the game's body no longer matches:
+# compare the new base method with the replacement, port what changed, then update the fingerprint.
+# "why" is the reason a post-hook cannot do it; "gaps" is what the replacement knowingly does
+# differently from the base method.
+REPLACED_BASE_METHODS = {
+    "AddTypeSlotUniqueLine": {
+        "file": "publicallingames/tooltip/itemtooltips.lua", "sha": "30f557218746",
+        "why": "the add-on puts item type, armor weight and style on one line; a post-hook cannot remove the lines "
+               "the base method adds",
+        "gaps": "the base shows the style only when the item says so (GetItemLinkShowItemStyleInTooltip)",
+    },
+    "AddItemValue": {
+        "file": "publicallingames/tooltip/itemtooltips.lua", "sha": "deed7828cb5b",
+        "why": "the value line moves into the add-on's trading line under the title (AddItemTitle); the base line "
+               "would show it twice",
+        "gaps": "the base value section (valueStatsSection) is not added at all",
+    },
+    "AddPoisonInfo": {
+        "file": "publicallingames/tooltip/itemtooltips.lua", "sha": "9ddfe0a5f6ed",
+        "why": "the add-on lays the poison count and name out as one line in its own style",
+        "gaps": "the base poisonCountSection and equippedPoisonSection styles are not used",
+    },
+    "AddEnchant": {
+        "file": "publicallingames/tooltip/itemtooltips.lua", "sha": "8a219b609403",
+        "why": "the add-on shows the enchant as one line with an icon and the diff as its own section",
+        "gaps": "the base itemBonusSuppressedSection and itemBonusSuppressedDescription styles for a suppressed "
+                "enchant are not used (the suppression values are still returned to the caller)",
+    },
+}
+
+# Files that use ZO_PreHook, with why a post-hook cannot do the job. A pre-hook that returns
+# true replaces the game's method for that call, and the replacement does not follow the
+# game when it changes. Each use here only filters data on its way in, or blocks a call that
+# is itself a base-game bug, and the original runs in every other case.
+PREHOOK_REASONS = {
+    "kpui_features/filters/kpui_achievement_filters.lua": "filters the achievement ids and category rows the "
+                                                          "achievements screen is assembling: AddAchievements has "
+                                                          "its id list trimmed before it reads it, and AddEntry is "
+                                                          "skipped for a category with no matching achievement (hooked "
+                                                          "on the list's class, acting only for this screen's list); "
+                                                          "the game's list, chains and selection still run",
+    "kpui_features/filters/kpui_antiquityfilters_gamepad.lua": "trims the scroll data of the antiquity journal list "
+                                                               "before CommitScrollList draws it; the hook returns "
+                                                               "nothing, so the original always runs",
+    "kpui_features/filters/kpui_recipe_filters.lua": "DoesRecipePassFilter (hooked on ZO_SharedProvisioner, acting only "
+                                                     "for the gamepad screen) is a pure data predicate: returning "
+                                                     "true rejects one recipe and otherwise the game's own predicate runs; "
+                                                     "the AddEntry hook only puts a star before a favorite's name "
+                                                     "and never skips the original",
+    "kpui_features/fixes/kpui_group_menu_fix.lua": "UpdateMenuList is blocked while the group scene is not showing: "
+                                                    "the game (and LibGroupSocket) calls it for a closed menu, which "
+                                                    "leaves the group panel over the HUD (the full analysis is at the "
+                                                    "top of the file); the original runs whenever the scene shows",
+}
+
 # Files that use pcall(), with why each call guards a failure the game can
 # really raise. A pcall can hide a bug, so each file is listed here by review.
 PCALL_REASONS = {
     "KelaPadUI.lua": "the legacy-conflict dialog is shown two seconds after the player is in game, because dialogs "
                      "are unreliable before the gamepad UI exists (KelaWarnLegacyAddon); the pcall keeps a failed "
-                     "dialog from raising an error",
+                     "dialog from raising an error, and the failure is written to the debug log",
     "kpui_core/kpui_diag.lua": "opt-in debug dump (its manifest line is commented out); each section runs on its own "
                                "so one failing game call does not stop the rest of the report",
     "kpui_core/kpui_gamepad_browser.lua": "runs one data source call with the refresh guard set (the source can read "
                                           "another add-on's data); the guard is cleared and the failure logged, not raised",
-    "kpui_core/kpui_gamepad_sheet.lua": "runs a sheet page's Actions and Build functions, which read other "
-                                        "add-ons' data and game calls",
-    "kpui_features/journals/fightstats/kpui_fight_records.lua": "a saved mastery passive id passed to a game call; "
-                                                               "an id from an older save must not stop the screen",
-    "kpui_features/journals/fightstats/kpui_fight_tally.lua": "optional libraries (LibSets, LibGroupCombatStats) and "
-                                                             "fight data from the game; a failure drops one value, not the fight",
+    "kpui_core/kpui_gamepad_sheet.lua": "runs a sheet page's Actions and Build functions: the pages are written per "
+                                        "data source (Fight Stats, the journals), and a failing page must not close "
+                                        "the screen or repeat an error on every redraw; both failures are logged",
+    "kpui_features/journals/fightstats/kpui_fight_tally.lua": "BuildDetail assembles a whole saved fight from many "
+                                                             "counters and the group data of other players; a failure "
+                                                             "drops that one record and is logged, not raised",
     "kpui_features/journals/kpui_loot_log.lua": "runs inside Loot Log's own refresh loop, which must not receive an "
                                                 "error raised from this add-on",
     "kpui_features/journals/kpui_raidificator.lua": "reads Raidificator's achievement data, another add-on's function",
-    "kpui_features/kpui_pa_junk.lua": "looks up a base-game inventory slot component, which not every slot type has",
-    "kpui_features/mainmenu/kpui_main_menu_dashboard.lua": "game calls and ZO_TamrielTomeData, whose data can be "
-                                                           "missing for a tome; the refresh run on EVENT_PLAYER_ACTIVATED is wrapped too",
-    "kpui_features/tradinghouse/kpui_tradinghouse_data.lua": "reads MasterMerchant's tooltip stats, another "
-                                                             "add-on's function",
+    "kpui_features/tradinghouse/kpui_tradinghouse_data.lua": "calls MasterMerchant's tooltip stats, another add-on's "
+                                                             "function that runs for every item tooltip; a failure "
+                                                             "inside it must not break the tooltip",
 }
 
 # Textures that stay DXT1 on purpose, with the evidence (kpui_textures/).
@@ -212,6 +273,7 @@ BAG_FILTER = re.compile(r"AddFilterForEvent\(\s*([^,]+?)\s*,\s*EVENT_INVENTORY_S
 FUNCTION_DEF = re.compile(r"^(\s*)(?:local\s+)?function\s+([A-Za-z_][\w.:]*)\s*\(([^)]*)\)")
 ACCOUNT_WIDE_SAVED = re.compile(r"ZO_SavedVars:NewAccountWide\(\s*[\"']([^\"']+)[\"']")
 PCALL_CALL = re.compile(r"\bpcall\(")
+PREHOOK_CALL = re.compile(r"\bZO_PreHook\(")
 # A name tested for existence: "if NAME then", "and NAME and", "and NAME ~= nil".
 # A name used as a value, as in "x and NAME or y", is not a test and is not matched.
 GUARD_NAME = re.compile(r"\b(?:if|and)\s+([A-Za-z_]\w*)(?=\s*(?:then\b|and\b|~=|==|$))")
@@ -788,6 +850,54 @@ def check_textures() -> list[Finding]:
     return findings
 
 
+def check_prehooks() -> list[Finding]:
+    """ZO_PreHook can skip a base-game method; each file that uses it must say why it is needed."""
+    findings = []
+    used = set()
+    for path in shipped_files(".lua"):
+        name = rel(path)
+        hits = [n for n, line in enumerate(read(path).splitlines(), start=1) if PREHOOK_CALL.search(code_of(line))]
+        if hits:
+            used.add(name)
+        if hits and name not in PREHOOK_REASONS:
+            findings.append(Finding("prehooks", "error", f"{name}:{hits[0]}",
+                                    f"{len(hits)} ZO_PreHook() call(s) with no reason on record. A pre-hook that returns "
+                                    "true replaces the game's method and breaks when the game changes it: use "
+                                    "SecurePostHook, or list the file in PREHOOK_REASONS with why that is not possible"))
+    for name in PREHOOK_REASONS:
+        if name not in used:
+            findings.append(Finding("prehooks", "error", name,
+                                    "PREHOOK_REASONS lists a file that no longer uses ZO_PreHook(); remove it"))
+    return findings
+
+
+def check_replaced_methods() -> list[Finding]:
+    """A base-game method this add-on replaces has changed in the game: the replacement is out of date."""
+    if not ESO_SOURCE.exists():
+        return [skipped("replaced", "replaced base-game method check")]
+    import hashlib
+    findings = []
+    texts: dict[str, str] = {}
+    for name, info in REPLACED_BASE_METHODS.items():
+        path = info["file"]
+        if path not in texts:
+            file = ESO_SOURCE / path
+            texts[path] = read(file) if file.exists() else ""
+        match = re.search(r"^function ZO_Tooltip:%s\(.*?\n(?=end\n)" % re.escape(name), texts[path], re.S | re.M)
+        if not match:
+            findings.append(Finding("replaced", "warn", f"{path}",
+                                    f"ZO_Tooltip:{name} is gone from the base game; the replacement of it in "
+                                    "kpui_info_tooltip.lua may no longer be needed"))
+            continue
+        digest = hashlib.sha1(re.sub(r"\s+", " ", match.group(0)).strip().encode("utf-8")).hexdigest()[:12]
+        if digest != info["sha"]:
+            findings.append(Finding("replaced", "warn", "kpui_features/kpui_info_tooltip.lua",
+                                    f"ZO_Tooltip:{name} changed in the base game ({path}; fingerprint {digest}, "
+                                    f"reconciled with {info['sha']}). Compare it with the replacement, port what "
+                                    "changed, then update REPLACED_BASE_METHODS"))
+    return findings
+
+
 def check_pcall() -> list[Finding]:
     findings = []
     used = set()
@@ -948,11 +1058,13 @@ RULE_CHECKS = [
     ("keybinds", "Few keybinds", check_keybinds),
     ("xml", "XML: attributes the base game never sets on an element (XSD)", check_xml_attributes),
     ("handlers", "XML handlers: every function an XML body calls is defined", check_xml_handlers),
+    ("prehooks", "ZO_PreHook: each file that uses one says why a post-hook cannot", check_prehooks),
     ("slash", "Slash commands registered from a function, not at file load", check_slash_commands),
     ("filtered_events", "Event filters: interface settings and bag-filtered callbacks", check_filtered_events),
     ("saved", "Saved variables: account-wide ones are listed with a reason", check_saved_variables),
     ("dds", "Textures: DDS compression DXT5 or DXT3, or a listed exception", check_textures),
     ("pcall", "Defensive pcall(): each file that uses one says why", check_pcall),
+    ("replaced", "Replaced base-game tooltip methods still match the game", check_replaced_methods),
     ("base_guards", "Existence checks on base-game globals that always exist", check_base_guards),
     ("unknown_names", "ZO_ and SI_ names the base game does not define", check_unknown_names),
     ("fonts", "Font names the base game does not define", check_font_names),
@@ -967,9 +1079,20 @@ def run_checks() -> list[Finding]:
     return findings
 
 
+def audit_result() -> tuple[list[str], list[str]]:
+    """Hard rule failures as audit error lines, and the checks that could not run.
+
+    A check that needs the base-game source is skipped, with a warning, when that source is
+    missing. The audit must say so: "clean" is not the same as "not checked"."""
+    findings = run_checks()
+    errors = ["ESOUI " + f.line() for f in findings if f.level == "error"]
+    skipped = sorted({f.rule for f in findings if f.level == "warn" and "base-game source not found" in f.message})
+    return errors, skipped
+
+
 def audit_errors() -> list[str]:
     """Hard rule failures as audit error lines (used by _tools/audit_addon.py)."""
-    return ["ESOUI " + f.line() for f in run_checks() if f.level == "error"]
+    return audit_result()[0]
 
 
 # ---------------------------------------------------------------------------
@@ -1029,6 +1152,10 @@ def report(findings: list[Finding]) -> str:
         out.append(f"- Chat output in `{name}`: {why}.")
     for name, why in ACCOUNT_WIDE_SAVED_VARS.items():
         out.append(f"- Account-wide saved variable `{name}`: {why}.")
+    for name, info in REPLACED_BASE_METHODS.items():
+        out.append(f"- Replaced base method `ZO_Tooltip:{name}`: {info['why']}. Differs from the base: {info['gaps']}.")
+    for name, why in PREHOOK_REASONS.items():
+        out.append(f"- ZO_PreHook() in `{name}`: {why}.")
     for name, why in PCALL_REASONS.items():
         out.append(f"- pcall() in `{name}`: {why}.")
     for name, why in DDS_DXT1_ALLOWED.items():

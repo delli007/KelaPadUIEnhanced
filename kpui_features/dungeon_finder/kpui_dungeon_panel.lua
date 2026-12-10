@@ -207,10 +207,11 @@ local function StatusStrip(panel, y, width, status)
 	if status.pledge then
 		local color = status.pledge.ready and Colors.COLOR_LIGHT_GREEN or Colors.COLOR_LIGHT_BLUE
 		local text = status.pledge.ready and status.pledge.text or GetString(KELA_DUNGEON_PLEDGE_ACTIVE)
-		local h = PlaceText(panel, x, y, half - 20, GetString(KELA_DUNGEON_PLEDGE), FONT_BODY, Colors.COLOR_WHITE)
-		-- The state sits after its label, in the state's color.
-		local labelWidth = 110
-		PlaceText(panel, x + labelWidth, y, half - labelWidth - 20, text, FONT_VALUE, color)
+		local h, label = PlaceText(panel, x, y, half - 20, GetString(KELA_DUNGEON_PLEDGE), FONT_BODY, Colors.COLOR_WHITE)
+		-- The state sits after its label, in the state's color, at the label's own width (a
+		-- translation can be longer than English).
+		local labelWidth = math.ceil(label:GetTextWidth()) + 14
+		PlaceText(panel, x + labelWidth, y, math.max(half - labelWidth - 20, 40), text, FONT_VALUE, color)
 		rowHeight = math.max(rowHeight, h)
 	end
 	return y + rowHeight + SECTION_GAP

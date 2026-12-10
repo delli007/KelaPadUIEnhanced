@@ -16,12 +16,7 @@ local function KelaRunDiagnostics()
 	end
 
 	local function log(fmt, ...)
-		local ok, message = pcall(string.format, fmt, ...)
-		if ok then
-			L:Info(message)
-		else
-			L:Error("FORMAT ERROR: %s | %s", tostring(fmt), tostring(message))
-		end
+		L:Info(string.format(fmt, ...))
 	end
 
 	local function section(name, fn)
@@ -38,25 +33,22 @@ local function KelaRunDiagnostics()
 		if type(seconds) ~= "number" or seconds <= 0 then
 			return tostring(seconds)
 		end
-		local ok, text = pcall(os.date, "!%Y-%m-%d %H:%M UTC", seconds)
-		if ok and text then
-			return text
+		-- os.date raises for a time outside its range (year 2100 here), so check it first.
+		if seconds >= 4102444800 then
+			return tostring(seconds)
 		end
-		return tostring(seconds)
+		return os.date("!%Y-%m-%d %H:%M UTC", seconds)
 	end
 
 	local function LogDailyResetBounds(savedKey, state)
 		local now = GetTimeStamp and GetTimeStamp() or 0
 		local timedReset = nil
 		if GetTimedActivityTypeResetTimeS and TIMED_ACTIVITY_TYPE_DAILY then
-			local ok, resetTime = pcall(GetTimedActivityTypeResetTimeS, TIMED_ACTIVITY_TYPE_DAILY)
-			if ok then
-				timedReset = resetTime
-			end
+			timedReset = GetTimedActivityTypeResetTimeS(TIMED_ACTIVITY_TYPE_DAILY)
 		end
 		local remaining = GetTimeUntilNextDailyLoginRewardClaimS and GetTimeUntilNextDailyLoginRewardClaimS() or nil
 
-		local learned = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyResetOffset or nil
+		local learned = KelaPadUI.GetServerSaved().dailyResetOffset
 		local learnedText = type(learned) == "number"
 			and string.format("yes(%02d:%02d UTC)", math.floor(learned / 3600), math.floor((learned % 3600) / 60))
 			or "no"
@@ -114,8 +106,8 @@ local function KelaRunDiagnostics()
 		local parts = {}
 		for _, feature in ipairs(features) do
 			local name, settingId = feature[1], feature[2]
-			local ok, enabled = pcall(KelaPadUI.GetSettingBool, KelaPadUI.Setting.SYSTEM, settingId)
-			parts[#parts + 1] = string.format("%s=%s", name, ok and tostring(enabled) or "ERROR")
+			local enabled = KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, settingId)
+			parts[#parts + 1] = string.format("%s=%s", name, tostring(enabled))
 		end
 		table.sort(parts)
 		log("%s", table.concat(parts, " | "))
@@ -152,8 +144,7 @@ local function KelaRunDiagnostics()
 			if type(GetLFGCooldownTimeRemainingSeconds) ~= "function" or not cooldownType then
 				return "n/a"
 			end
-			local ok, remaining = pcall(GetLFGCooldownTimeRemainingSeconds, cooldownType)
-			return ok and tostring(remaining) or ("ERROR:" .. tostring(remaining))
+			return tostring(GetLFGCooldownTimeRemainingSeconds(cooldownType))
 		end
 		log("lfgCooldownApi=%s | dungeon=%s | battleground=%s",
 			tostring(type(GetLFGCooldownTimeRemainingSeconds) == "function"),

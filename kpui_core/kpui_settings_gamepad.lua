@@ -1221,7 +1221,8 @@ function KelaPadUI.InitializeSettings()
 	local sv = ZO_SavedVars:NewAccountWide('KelaPadUIEnhanced_SV', 0.52, nil, KELA_SETTINGS_DEFAULTS)
 	if not KelaPadUIEnhanced_SV["settingsAccountWide"] or next(KelaPadUIEnhanced_SV["settingsAccountWide"]) == nil or KelaPadUIEnhanced_SV["settingsAccountWide"]["version"] ~= KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]["version"] then
         KelaPadUIEnhanced_SV["settingsAccountWide"] = nil
-        KelaPadUIEnhanced_SV["settingsAccountWide"] = KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]
+        -- A copy: the saved view must not be the same table as the defaults view.
+        KelaPadUIEnhanced_SV["settingsAccountWide"] = KelaPadUI.GetTableCopy(KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"])
     end
 	
 	kpuiSVSettingsDefault 	= KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]

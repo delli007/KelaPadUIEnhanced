@@ -259,7 +259,13 @@ function KelaPadUI.SetupAchievementFilters()
         end
         return false
     end)
-    ZO_PreHook(screen.itemList, "AddEntry", function(_, _, data)
+    -- AddEntry belongs to the game's list class (the screen's list is an instance of it: the
+    -- metatable of an instance is its class), so it is hooked on that class and only acts for this
+    -- screen's list.
+    ZO_PreHook(getmetatable(screen.itemList), "AddEntry", function(list, _, data)
+        if list ~= screen.itemList then
+            return false
+        end
         if HasFilters() and not screen.visibleCategoryId and data and data.categoryIndex and not data.achievementId then
             return not CategoryHasMatches(data.categoryIndex)
         end

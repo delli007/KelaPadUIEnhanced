@@ -292,9 +292,11 @@ function KelaPadUI.SetupRecipeFilters()
         PrepareRecipeQueues(screen, manager, craftingType)
     end)
     -- This is a pure data predicate.  Returning true from the pre-hook rejects
-    -- an entry; otherwise the game's own predicate still runs unchanged.
-    ZO_PreHook(screen, "DoesRecipePassFilter", function(_, specialType, _, _, _, _, _, _, _, _, resultItemId)
-        if not GAMEPAD_PROVISIONER_CREATION_SCENE:IsShowing() then
+    -- an entry; otherwise the game's own predicate still runs unchanged.  The method is
+    -- defined on ZO_SharedProvisioner, which the keyboard provisioner shares, so it is
+    -- hooked on the class (other add-ons' class hooks still run) and only acts for this screen.
+    ZO_PreHook(ZO_SharedProvisioner, "DoesRecipePassFilter", function(provisioner, specialType, _, _, _, _, _, _, _, _, resultItemId)
+        if provisioner ~= screen or not GAMEPAD_PROVISIONER_CREATION_SCENE:IsShowing() then
             return false
         end
         local queue = queues[resultItemId]
@@ -374,7 +376,7 @@ function KelaPadUI.SetupRecipeFilters()
             return
         end
         zo_callLater(function()
-            if not GAMEPAD_DIALOG_SHOWING and GAMEPAD_PROVISIONER_CREATION_SCENE:IsShowing()
+            if not ZO_GenericGamepadDialog_IsShowing() and GAMEPAD_PROVISIONER_CREATION_SCENE:IsShowing()
                 and screen.recipeList and screen.recipeList:IsActive() then
                 if KEYBIND_STRIP:HasKeybindButtonGroup(screen.mainKeybindStripDescriptor) then
                     KEYBIND_STRIP:UpdateKeybindButtonGroup(screen.mainKeybindStripDescriptor)

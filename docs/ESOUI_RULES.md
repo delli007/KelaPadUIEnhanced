@@ -109,7 +109,7 @@ rule is derived from the base game's own tags (the `xml` check).
 | 8 | SavedVariables: `ZO_SavedVars:NewAccountWide('KelaPadUIEnhanced_SV')` ("maybe intended?") | By design | Already recorded above under "Settings shared across servers on purpose". Feature toggles and layout are the same on NA, EU and PTS. | No code change. Listed in `ACCOUNT_WIDE_SAVED_VARS` with the reason. | `saved` |
 | 9 | DXT1 texture `kpui_textures/traded.dds` (64x64) | By design | The header is DXT1. 173 of its 256 blocks use DXT1's 1-bit transparent index (colour0 <= colour1 with index 3), so the icon's background is transparent. DXT5 would re-encode each colour block in four-colour mode, a lossy change, and the repo has no encoder. | Not re-encoded. Listed in `DDS_DXT1_ALLOWED` with the evidence. The artist can decide later. | `dds` |
 | 10 | "Local reference to global missing" for `KelaPadUI` in every file | Fixed | Best practice: a local is cheaper to read on every access than a global. | 63 files start with `local KelaPadUI = KelaPadUI` above their first use. Exempt: `kpui_constants.lua` (creates the table) and `kpui_lang/` (loads before it). The generated data file keeps the line above its generated block, which the generator leaves alone. | `local_alias` |
-| 11 | Defensive `pcall()`: 33 sites in 11 files | By design | Read file by file. Each guards a call into another add-on's data (Loot Log, Raidificator, MasterMerchant, LibSets, LibGroupCombatStats), a game call whose data can be missing (tome data, saved mastery ids), an engine call that can fail, or the one dialog that can fail. Each file's reason is in `PCALL_REASONS`. | None removed. Removing one could turn another add-on's change or a bad saved value into a Lua error during load or inside another add-on's refresh loop. | `pcall` (a new pcall without a reason warns) |
+| 11 | Defensive `pcall()`: 34 sites in 11 files | Fixed for 21; 13 kept by design | Each site was read on its own (calls checked against the game API documentation, the base-game source and the other add-ons' source). 20 wrapped a call that cannot raise with the arguments it gets, so the `pcall` only hid bugs: they were removed, along with the existence tests on documented game functions next to them. The `os.date` call in the diagnostics file, which can raise for a huge time value, got a range check instead. | The 13 left guard a real failure: another add-on's function (Loot Log's refresh loop, Raidificator, MasterMerchant's tooltip call), a page or source function that must not close its screen (each logged), a whole-fight builder (logged), the one dialog, and the opt-in diagnostics dump. Each file's reason is in `PCALL_REASONS`. | `pcall` (a new pcall without a reason warns) |
 | 12 | "Unnecessary existence check on documented ESO global" (21 sites in the report) | Fixed for 13 tests; the rest kept, by design | The premise is wrong. None of the global names in the report appears in `ESOUIDocumentation.txt` (all 19 checked). The only `SCENE_MANAGER` hits are the constants `SCENE_MANAGER_MESSAGE_ORIGIN_INGAME`, `_INTERNAL` and `_PREGAME`, which are different names. The test that is never needed is one on a name the base game defines at the top level of its UI source (for example `SCENE_MANAGER` at `esoui/ingame/scenes/ingamescenemanager.lua:688`), which loads before any add-on. | 13 tests on top-level names removed: the 8 sites in the report (`GAMEPAD_RIGHT_TOOLTIP`, `HUD_MANAGER`, `SI_DERIVEDSTATS2`, `ZO_FormatTimeLargestTwo`, `ZO_GROUP_FINDER_MODES`, `SCENE_MANAGER`, `ZO_GuildBank_Gamepad`) and 5 more of the same kind (`SCENE_MANAGER` and `ZO_QUEST_JOURNAL_MODE` in the shortcuts, `ZO_MENU_MAIN_ENTRIES`, `ESO_Dialogs`). Where a test guarded a `return`, its dead fallback went too (`GetTimeText`, `GetPowerName`). Kept: 13 report sites that test an object or a method the base game does not define at top level (for example `COMPANION_SKILLS_DATA_MANAGER`, set in a constructor at `companionskillsdatamanager.lua:8`), and 7 `x and NAME or y` value uses, which are not tests. | `base_guards` (a test on a top-level base name warns) |
 | 13 | Redundant `bagId` check: `kpui_companion_collections.lua` | Fixed | The single registration carries `REGISTER_FILTER_BAG_ID, BAG_COMPANION_WORN`, so the engine calls the callback only for that bag. The base game filters this event the same way (`esoui/ingame/companion/keyboard/companioncharacterwindow_keyboard.lua:102`). | The `bagId` test is removed; the callback checks `HasActiveCompanion()` only. | `filtered_events` (warn) |
 | 14 | Redundant `bagId` check: `kpui_trait_research_gamepad.lua` | False positive | The same callback, `OnInventorySlotChanged`, is also registered without a filter for `EVENT_INVENTORY_SLOT_LOCKED` and `EVENT_INVENTORY_SLOT_UNLOCKED` (lines 1834-1835). Those events pass a `bagId` (`ESOUIDocumentation.txt` lines 27754-27755) and cannot be narrowed to the three bags, so the test is needed for them. | No change. The check does not flag a handler with any unfiltered registration. | `filtered_events` (trait research is not flagged) |
@@ -121,13 +121,26 @@ rule is derived from the base game's own tags (the `xml` check).
 - Item 6: the probe for `ZO_BATTLEGROUND_SCOREBOARD_PLAYER_SMALL_ROW_HEIGHT_GAMEPAD` stays. The name is not in the live source or the docs. It is defined on the PTS branch (`esoui/ingame/battleground/battlegroundscoreboard.lua:45`, commit `559f1a7c`, 12.2.0), so the probe is for that official fix.
 - Item 8: the account-wide saved variable is intended (one copy for every character and server on the account).
 - Item 9: `traded.dds` stays DXT1 for its 1-bit transparency (the block count is in the evidence above).
-- Item 11: each `pcall()` site guards a real failure; the reasons are listed per file in `PCALL_REASONS`.
+- Item 11: the 13 remaining `pcall()` sites each guard a real failure; the reasons are listed per file in `PCALL_REASONS`.
 
 **Noticed while doing this, not changed:**
 - Gap 5 in the Gaps table is out of date: trait research already filters by bag (Status step 5).
 
 **Notes for the user:**
 - AGENTS.md's list of allowed globals no longer names `getStyleHeaderLine` or the XML handlers, because they are now `KelaPadUI` fields. This changes a documented rule; please confirm it.
+
+## Replaced base-game methods (kept on purpose)
+
+`kpui_features/kpui_info_tooltip.lua` replaces four methods of the game's `ZO_Tooltip` on the two
+gamepad item tooltips (the instances, not the class): `AddTypeSlotUniqueLine`, `AddItemValue`,
+`AddPoisonInfo` and `AddEnchant`. `AddItemTitle` is wrapped (it calls the game's method). A post-hook
+cannot do this, because it cannot remove the lines the game's method adds, and the item tooltip layout
+is the add-on's main feature. Each replacement keeps the game's signature. The reason and the known
+differences from the game's method are in `REPLACED_BASE_METHODS` (`_tools/esoui_rules.py`) together
+with a fingerprint of the base body each one was last reconciled with; the `replaced` check warns when
+the game changes one, so a game update cannot leave a stale copy unnoticed. The add-on's own layout
+functions (`LayoutSetTooltip`, `LayoutTradingTooltip` and the others) live in
+`KelaPadUI.TooltipLayouts`, not on the game's `ZO_Tooltip` class.
 
 ## Enforcement
 

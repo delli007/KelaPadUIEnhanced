@@ -14,15 +14,7 @@
  "kpui_features/sets/kpui_sets_gamepad.lua": {
   "undefined": [
    "NOT_EQUIPPED",
-   "NO_CREATOR_NAME",
-   "gotEntry"
-  ],
-  "globals": []
- },
- "kpui_features/tradinghouse/kpui_trading_history.lua": {
-  "undefined": [
-   "kpuiSavedVariablesBuyingData",
-   "kpuiSavedVariablesListingData"
+   "NO_CREATOR_NAME"
   ],
   "globals": []
  },
