@@ -42,10 +42,10 @@ local function IsPACustomJunkEnabled(junk)
 end
 
 local function IsGamepadInventory()
-    if ZO_IsConsoleOrGameCoreUI and ZO_IsConsoleOrGameCoreUI() then
+    if ZO_IsConsoleOrGameCoreUI() then
         return true
     end
-    return IsInGamepadPreferredMode and IsInGamepadPreferredMode() or false
+    return IsInGamepadPreferredMode() or false
 end
 
 -- PA's own keybind strip handles these bags, so match that scope.

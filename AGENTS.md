@@ -421,20 +421,29 @@ practices, shown in the factory gates for reviewers.
     `AddFilterForEvent`, all filters in one call per namespace.
   - A filter takes one value, so one registration per bag or result.
   - `EVENT_INTERFACE_SETTING_CHANGED` also takes a filter (the setting type).
-    A callback with a bag filter does not compare the bag id again, unless the
-    same callback is registered for other events that pass a bag id.
+    A callback with a bag filter does not compare the bag id again.
+  - One callback is never registered both with and without a filter: filter
+    every registration (the lock events take `REGISTER_FILTER_BAG_ID` too) or
+    give each event its own callback that calls the shared part (audit
+    `filtered_events`).
 - **Slash commands.** Register `SLASH_COMMANDS` entries inside a function that
   `KelaPadUI_OnLoaded` calls (`KelaPadUI.RegisterPledgeCommands`), never when a
   file loads (audit `slash`).
 - **Local alias.** Every file that uses `KelaPadUI.` starts with
   `local KelaPadUI = KelaPadUI` (audit `local_alias`).
-- **Existence tests.** Do not test a global the base game defines at the top
-  level of its UI (`if SCENE_MANAGER then`): it always exists, and the
-  moderator's report lists each one (audit `base_guards`). Guards on optional
-  add-ons and libraries, and on methods of objects, stay. The names must exist:
-  a `ZO_`/`SI_` name or font the base game and the API documentation do not
-  contain is a typo (audits `unknown_names`, `fonts`); a deliberate probe for a
-  newer game version is listed in `UNVERIFIED_GLOBAL_REASONS` with its reason.
+- **Existence tests.** Never assume; check it exists and test only what can
+  really be missing. Verify a name in the game source and `ESOUIDocumentation.txt`,
+  or in game with `/script d(NAME)` (open the scene first: the game creates many
+  objects on first use). A test on an API function or constant from the docs, on
+  a global the base game defines at the top level of its UI (`if SCENE_MANAGER
+  then`, `X and X(...)`, `type(X) == "function"`, `not X`), or on a name nothing
+  defines is dead code, and the moderator lists each one (audits `base_guards`,
+  `guards`). Guards on optional add-ons and libraries, on objects the base game
+  builds inside a function (managers, scenes), and on methods stay. A ZO_/SI_
+  name or font the base game does not contain is a typo (audits `unknown_names`,
+  `fonts`); a deliberate probe, or an add-on that is not installed here, is
+  listed in `UNVERIFIED_GLOBAL_REASONS` with its reason. If you cannot verify a
+  name, ask the author to check it in game instead of adding a guard.
 - **`pcall`.** Wrap a call only when it can really raise in normal play (a
   saved id passed to a game call, another add-on's function). A missing add-on
   is a nil check, not a `pcall`. Log or return the failure, never swallow it,

@@ -90,7 +90,7 @@ end
 -- daily reward state has to come from the cooldown API itself: a remaining time
 -- means today's reward was already granted.
 local function GetRewardCooldownText(cooldownType)
-    if not cooldownType or not GetLFGCooldownTimeRemainingSeconds then
+    if not cooldownType then
         return nil
     end
 
@@ -197,7 +197,7 @@ end
 -- values for diagnostics, and the seconds remaining.
 local function ComputeResetBoundary(now)
     if not now or now <= 0 then
-        now = GetTimeStamp and GetTimeStamp() or 0
+        now = GetTimeStamp()
     end
 
     local timedReset = 0
@@ -254,7 +254,7 @@ local function ResolveDailyBoundary(storedBoundary, freshBoundary, now)
 end
 
 local function GetCurrentDailyPeriod()
-    local now = GetTimeStamp and GetTimeStamp() or 0
+    local now = GetTimeStamp()
     local boundary = ComputeResetBoundary(now)
     local resolved = ResolveDailyBoundary(dailyResetKey, boundary, now)
     dailyResetKey = resolved
@@ -265,9 +265,7 @@ end
 -- run before a character is fully loaded, so a missing id returns nil rather
 -- than a junk entry.
 local function GetCharacterKey()
-    local characterId = (GetCurrentCharacterId and GetCurrentCharacterId())
-        or (GetUnitName and GetUnitName("player"))
-        or nil
+    local characterId = GetCurrentCharacterId() or GetUnitName("player")
     if not characterId or characterId == "" or characterId == 0 then
         return nil
     end
@@ -313,7 +311,7 @@ local function GetDailyState(savedKey, now, freshBoundary)
 end
 
 local function IsDailyQuest(questId)
-    if not questId or questId == 0 or not GetQuestRepeatableType then
+    if not questId or questId == 0 then
         return false
     end
     return GetQuestRepeatableType(questId) == QUEST_REPEAT_DAILY
@@ -324,7 +322,7 @@ local function IsDailyCraftingWritQuest(questId)
         return false
     end
 
-    local questType = GetQuestType and GetQuestType(questId)
+    local questType = GetQuestType(questId)
     if questType == QUEST_TYPE_CRAFTING then
         return true
     end
@@ -341,7 +339,7 @@ local function IsDailyUndauntedPledgeQuest(questId)
         return false
     end
 
-    local questType = GetQuestType and GetQuestType(questId)
+    local questType = GetQuestType(questId)
     if questType == QUEST_TYPE_UNDAUNTED_PLEDGE then
         return true
     end
@@ -354,7 +352,7 @@ local function IsDailyArchiveQuest(questId)
     if not IsDailyQuest(questId) then
         return false
     end
-    return GetQuestZoneId and GetQuestZoneId(questId) == ARCHIVE_ZONE_ID
+    return GetQuestZoneId(questId) == ARCHIVE_ZONE_ID
 end
 
 -- One journal pass collects all three rows.  GetJournalQuestInfo already
@@ -376,7 +374,7 @@ local function ScanJournalDailyQuests()
         elseif completed then
             if questType == QUEST_TYPE_CRAFTING then
                 if GetJournalQuestRepeatType(i) == QUEST_REPEAT_DAILY then
-                    local questId = GetJournalQuestId and GetJournalQuestId(i)
+                    local questId = GetJournalQuestId(i)
                     if questId and questId ~= 0 then
                         data.writIds[questId] = true
                     end
@@ -384,7 +382,7 @@ local function ScanJournalDailyQuests()
                 end
             elseif GetJournalQuestRepeatType(i) == QUEST_REPEAT_DAILY
                 and GetJournalQuestZoneStoryZoneId(i) == ARCHIVE_ZONE_ID then
-                local questId = GetJournalQuestId and GetJournalQuestId(i)
+                local questId = GetJournalQuestId(i)
                 if questId and questId ~= 0 then
                     data.archiveIds[questId] = true
                 end
@@ -528,7 +526,7 @@ local function GetDailyResetText()
     if not seconds then
         -- Live countdown without re-resolving the stored period.
         local boundary = ComputeResetBoundary()
-        local now = GetTimeStamp and GetTimeStamp() or 0
+        local now = GetTimeStamp()
         seconds = math.max(0, boundary - now)
     end
 
@@ -628,7 +626,7 @@ local function GetTamrielTomesText()
     if type(GetActiveTamrielTomeSeasonEndTimeS) == "function" then
         local endTimeS = GetActiveTamrielTomeSeasonEndTimeS()
         if type(endTimeS) == "number" and endTimeS > 0 then
-            local now = GetTimeStamp and GetTimeStamp() or 0
+            local now = GetTimeStamp()
             secondsRemaining = math.max(0, endTimeS - now)
         end
     end
@@ -737,21 +735,13 @@ local function RefreshEvents(events)
 end
 
 local function GetESOPlusText()
-    if not IsESOPlusSubscriber then
-        return nil
-    end
-
     local active = IsESOPlusSubscriber() and true or false
     return GetString(active and SI_YES or SI_NO), active and colors.COLOR_LIGHT_GREEN or nil
 end
 
 local function GetLevelText()
-    if not GetUnitLevel then
-        return nil
-    end
-
     local level = GetUnitLevel("player") or 0
-    local maxLevel = GetMaxLevel and GetMaxLevel() or nil
+    local maxLevel = GetMaxLevel()
     if maxLevel and maxLevel > 0 and level >= maxLevel then
         return tostring(level), colors.COLOR_LIGHT_GREEN
     end
@@ -759,29 +749,14 @@ local function GetLevelText()
 end
 
 local function GetChampionPointText()
-    if not GetUnitChampionPoints then
-        return nil
-    end
-
     local points = GetUnitChampionPoints("player") or 0
     local color = points >= MAX_CHAMPION_POINTS and colors.COLOR_LIGHT_GREEN or nil
     return string.format("%d / %d", points, MAX_CHAMPION_POINTS), color
 end
 
 local function GetPvPRankText()
-    if not GetUnitAvARank then
-        return nil
-    end
-
     local rank = GetUnitAvARank("player") or 0
-    local name = nil
-    if GetAvARankName then
-        local gender = 1
-        if GetUnitGender then
-            gender = GetUnitGender("player") or gender
-        end
-        name = GetAvARankName(gender, rank)
-    end
+    local name = GetAvARankName(GetUnitGender("player") or 1, rank)
 
     local color = rank >= MAX_PVP_RANK and colors.COLOR_LIGHT_GREEN or nil
     if name and name ~= "" then
@@ -895,10 +870,6 @@ local function CountAcquiredSkyShards(total)
 end
 
 local function GetSkyshardText()
-    if not GetNumSkyshards or not GetSkyshardId or not GetSkyshardDiscoveryStatus then
-        return nil
-    end
-
     local total = GetNumSkyshards() or 0
     if total <= 0 then
         return nil
@@ -921,16 +892,12 @@ local function GetSkyshardText()
 end
 
 local function GetBagText(bagId)
-    if not GetNumBagUsedSlots or not GetBagSize then
-        return nil
-    end
-
     local used = GetNumBagUsedSlots(bagId) or 0
     local size = GetBagSize(bagId) or 0
     -- ESO Plus doubles the bank's capacity
     if bagId == BAG_BANK then
         used = used + (GetNumBagUsedSlots(BAG_SUBSCRIBER_BANK) or 0)
-        if IsESOPlusSubscriber and IsESOPlusSubscriber() then
+        if IsESOPlusSubscriber() then
             size = size + (GetBagSize(BAG_SUBSCRIBER_BANK) or 0) --size = size * 2
         end
     end
@@ -948,17 +915,13 @@ local function GetBagText(bagId)
 end
 
 local function GetTransmuteMax()
-    if IsESOPlusSubscriber and IsESOPlusSubscriber() then
+    if IsESOPlusSubscriber() then
         return 3000
     end
     return 1500
 end
 
 local function GetTransmuteText()
-    if not GetCurrencyAmount or not CURT_TRANSMUTE_CRYSTALS or not CURRENCY_LOCATION_ACCOUNT then
-        return nil
-    end
-
     local amount = GetCurrencyAmount(CURT_TRANSMUTE_CRYSTALS, CURRENCY_LOCATION_ACCOUNT) or 0
     local maxAmount = GetTransmuteMax()
     if not maxAmount then
@@ -989,7 +952,7 @@ local RESEARCH_CRAFTS =
 local researchSummary = nil
 
 local function RefreshResearchSummary()
-    local now = GetTimeStamp and GetTimeStamp() or 0
+    local now = GetTimeStamp()
     local researched, total = 0, 0
     local nextCompletionAt
 
@@ -1031,7 +994,7 @@ local function GetResearchText()
 
     local secondsRemaining
     if researchSummary.nextCompletionAt then
-        local now = GetTimeStamp and GetTimeStamp() or 0
+        local now = GetTimeStamp()
         secondsRemaining = math.max(0, researchSummary.nextCompletionAt - now)
     end
 
@@ -1211,7 +1174,7 @@ local function OnDailyQuestRemoved(eventCode, isCompleted, journalIndex, questNa
         return
     end
 
-    local now = GetTimeStamp and GetTimeStamp() or 0
+    local now = GetTimeStamp()
     local boundary = ComputeResetBoundary(now)
 
     local changed = false
@@ -1247,7 +1210,7 @@ local function OnDailyQuestRemoved(eventCode, isCompleted, journalIndex, questNa
 end
 
 local function UpdateDailyResetRow()
-    local now = GetTimeStamp and GetTimeStamp() or 0
+    local now = GetTimeStamp()
     local boundary = ComputeResetBoundary(now)
     local resolved, stale = ResolveDailyBoundary(dailyResetKey, boundary, now)
     if stale or resolved ~= dailyResetKey then
@@ -1272,7 +1235,7 @@ end
 -- Per-minute update for the visible rows.  A research completion changes the
 -- researched count, not just the clock, so that case rebuilds every row.
 local function UpdateCountdowns()
-    local now = GetTimeStamp and GetTimeStamp() or 0
+    local now = GetTimeStamp()
     if researchSummary and researchSummary.nextCompletionAt and researchSummary.nextCompletionAt <= now then
         RefreshDashboard()
         return

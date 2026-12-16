@@ -109,7 +109,7 @@ local function BuildAntiquitySetLeadTooltipText(setData)
 end
 
 local function ShowRightTooltip(text)
-    if not GAMEPAD_TOOLTIPS or not GAMEPAD_RIGHT_TOOLTIP then
+    if not GAMEPAD_TOOLTIPS then
         return false
     end
     GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(GAMEPAD_RIGHT_TOOLTIP, text)
@@ -138,7 +138,6 @@ end
 
 function KelaPadUI.SetupAntiquityLeadInfo()
     if kelaAntiquityLeadSetupDone then return end
-    if not ZO_AntiquityJournalListGamepad then return end
 
     kelaAntiquityLeadSetupDone = true
 

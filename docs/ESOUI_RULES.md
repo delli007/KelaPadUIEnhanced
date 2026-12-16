@@ -1,6 +1,6 @@
 # ESOUI rules and best practices: compliance report
 
-Checked on 11/30/2026, and again on 12/07/2026 after the moderator's review of 3.1.0 (see the review section below), against "Please read: Before you release a new/update your
+Checked on 11/30/2026, again on 12/07/2026 after the moderator's review of 3.1.0, and on 12/15/2026 after his private-message follow-up (see the review sections below), against "Please read: Before you release a new/update your
 addons (rules & best practice)" (<https://www.esoui.com/forums/showthread.php?t=10790>)
 and the pages it links. The add-on was at 3.0.1 plus the unreleased globals
 namespacing (`dc96600`..`9006115`).
@@ -65,7 +65,7 @@ Rules are marked **R** and best practices **BP**, as the thread does.
 | 2 | Copy of an existing add-on | R | Permission from @rkirgizov is still open, and his pages state no licence. Baertram asked on 11/13; we replied on 11/14 that a private message was sent. | Process |
 | 3 | `DependsOn` minimum version | R | `## DependsOn: LibSets` has no `>=`. The installed LibSets is `AddOnVersion` 9040. | S |
 | 4 | Dependencies at the top of the description | R | LibSets appears only under "Requirements", partway down. Minion users see the top first. | S |
-| 5 | Event filters | BP | Fixed (unreleased): trait research, the companion collections and trading history all register `EVENT_INVENTORY_SINGLE_SLOT_UPDATE` with `REGISTER_FILTER_BAG_ID`, and `EVENT_INTERFACE_SETTING_CHANGED` is filtered too. The `filtered_events` check keeps it that way. | Done |
+| 5 | Event filters | BP | Fixed (3.2.0): trait research, the companion collections and trading history all register `EVENT_INVENTORY_SINGLE_SLOT_UPDATE` with `REGISTER_FILTER_BAG_ID`, and `EVENT_INTERFACE_SETTING_CHANGED` is filtered too. The `filtered_events` check keeps it that way. | Done |
 | 6 | Hook the class, not the object | BP | 18 hooks are on object instances such as `GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS` and `PROVISIONER_MANAGER`. A hook on an instance stops later class hooks by other add-ons from running. | M |
 | 7 | Avoid unneeded polling | BP | The dashboard polls its visibility every second for the whole session. | S |
 | 8 | Unique saved-variable name | BP | `kpuiSavedVariables` is also the original add-on's name. It was kept so upgrades carry over, and both can't run together because of the guard, but the thread asks for a name clearly tied to the add-on. | M (migration) |
@@ -110,13 +110,13 @@ rule is derived from the base game's own tags (the `xml` check).
 | 9 | DXT1 texture `kpui_textures/traded.dds` (64x64) | By design | The header is DXT1. 173 of its 256 blocks use DXT1's 1-bit transparent index (colour0 <= colour1 with index 3), so the icon's background is transparent. DXT5 would re-encode each colour block in four-colour mode, a lossy change, and the repo has no encoder. | Not re-encoded. Listed in `DDS_DXT1_ALLOWED` with the evidence. The artist can decide later. | `dds` |
 | 10 | "Local reference to global missing" for `KelaPadUI` in every file | Fixed | Best practice: a local is cheaper to read on every access than a global. | 63 files start with `local KelaPadUI = KelaPadUI` above their first use. Exempt: `kpui_constants.lua` (creates the table) and `kpui_lang/` (loads before it). The generated data file keeps the line above its generated block, which the generator leaves alone. | `local_alias` |
 | 11 | Defensive `pcall()`: 34 sites in 11 files | Fixed for 21; 13 kept by design | Each site was read on its own (calls checked against the game API documentation, the base-game source and the other add-ons' source). 20 wrapped a call that cannot raise with the arguments it gets, so the `pcall` only hid bugs: they were removed, along with the existence tests on documented game functions next to them. The `os.date` call in the diagnostics file, which can raise for a huge time value, got a range check instead. | The 13 left guard a real failure: another add-on's function (Loot Log's refresh loop, Raidificator, MasterMerchant's tooltip call), a page or source function that must not close its screen (each logged), a whole-fight builder (logged), the one dialog, and the opt-in diagnostics dump. Each file's reason is in `PCALL_REASONS`. | `pcall` (a new pcall without a reason warns) |
-| 12 | "Unnecessary existence check on documented ESO global" (21 sites in the report) | Fixed for 13 tests; the rest kept, by design | The premise is wrong. None of the global names in the report appears in `ESOUIDocumentation.txt` (all 19 checked). The only `SCENE_MANAGER` hits are the constants `SCENE_MANAGER_MESSAGE_ORIGIN_INGAME`, `_INTERNAL` and `_PREGAME`, which are different names. The test that is never needed is one on a name the base game defines at the top level of its UI source (for example `SCENE_MANAGER` at `esoui/ingame/scenes/ingamescenemanager.lua:688`), which loads before any add-on. | 13 tests on top-level names removed: the 8 sites in the report (`GAMEPAD_RIGHT_TOOLTIP`, `HUD_MANAGER`, `SI_DERIVEDSTATS2`, `ZO_FormatTimeLargestTwo`, `ZO_GROUP_FINDER_MODES`, `SCENE_MANAGER`, `ZO_GuildBank_Gamepad`) and 5 more of the same kind (`SCENE_MANAGER` and `ZO_QUEST_JOURNAL_MODE` in the shortcuts, `ZO_MENU_MAIN_ENTRIES`, `ESO_Dialogs`). Where a test guarded a `return`, its dead fallback went too (`GetTimeText`, `GetPowerName`). Kept: 13 report sites that test an object or a method the base game does not define at top level (for example `COMPANION_SKILLS_DATA_MANAGER`, set in a constructor at `companionskillsdatamanager.lua:8`), and 7 `x and NAME or y` value uses, which are not tests. | `base_guards` (a test on a top-level base name warns) |
+| 12 | "Unnecessary existence check on documented ESO global" (21 sites in the report) | Fixed for 13 tests; the rest kept, by design | The premise is wrong. None of the global names in the report appears in `ESOUIDocumentation.txt` (all 19 checked). The only `SCENE_MANAGER` hits are the constants `SCENE_MANAGER_MESSAGE_ORIGIN_INGAME`, `_INTERNAL` and `_PREGAME`, which are different names. The test that is never needed is one on a name the base game defines at the top level of its UI source (for example `SCENE_MANAGER` at `esoui/ingame/scenes/ingamescenemanager.lua:688`), which loads before any add-on. | 13 tests on top-level names removed: the 8 sites in the report (`GAMEPAD_RIGHT_TOOLTIP`, `HUD_MANAGER`, `SI_DERIVEDSTATS2`, `ZO_FormatTimeLargestTwo`, `ZO_GROUP_FINDER_MODES`, `SCENE_MANAGER`, `ZO_GuildBank_Gamepad`) and 5 more of the same kind (`SCENE_MANAGER` and `ZO_QUEST_JOURNAL_MODE` in the shortcuts, `ZO_MENU_MAIN_ENTRIES`, `ESO_Dialogs`). Where a test guarded a `return`, its dead fallback went too (`GetTimeText`, `GetPowerName`). Kept: 13 report sites that test an object or a method the base game does not define at top level (for example `COMPANION_SKILLS_DATA_MANAGER`, set in a constructor at `companionskillsdatamanager.lua:8`), and 7 `x and NAME or y` value uses, which are not tests. | `base_guards` (a test on a top-level base name warns); after the follow-up below, `guards` (error) |
 | 13 | Redundant `bagId` check: `kpui_companion_collections.lua` | Fixed | The single registration carries `REGISTER_FILTER_BAG_ID, BAG_COMPANION_WORN`, so the engine calls the callback only for that bag. The base game filters this event the same way (`esoui/ingame/companion/keyboard/companioncharacterwindow_keyboard.lua:102`). | The `bagId` test is removed; the callback checks `HasActiveCompanion()` only. | `filtered_events` (warn) |
-| 14 | Redundant `bagId` check: `kpui_trait_research_gamepad.lua` | False positive | The same callback, `OnInventorySlotChanged`, is also registered without a filter for `EVENT_INVENTORY_SLOT_LOCKED` and `EVENT_INVENTORY_SLOT_UNLOCKED` (lines 1834-1835). Those events pass a `bagId` (`ESOUIDocumentation.txt` lines 27754-27755) and cannot be narrowed to the three bags, so the test is needed for them. | No change. The check does not flag a handler with any unfiltered registration. | `filtered_events` (trait research is not flagged) |
+| 14 | Redundant `bagId` check: `kpui_trait_research_gamepad.lua` | Fixed after Baertram's follow-up (first answered as a false positive) | The same callback, `OnInventorySlotChanged`, is also registered without a filter for `EVENT_INVENTORY_SLOT_LOCKED` and `EVENT_INVENTORY_SLOT_UNLOCKED` (lines 1834-1835). Those events pass a `bagId` (`ESOUIDocumentation.txt` lines 27754-27755) and cannot be narrowed to the three bags, so the test is needed for them. | Baertram's reply: one callback for filtered and unfiltered events is the problem. The base game filters the lock events by bag too (`companioncharacterwindow_keyboard.lua:105,108`), so the add-on now registers all three events per bag with `REGISTER_FILTER_BAG_ID`, and the callback compares nothing. | `filtered_events` (error: one callback registered both with and without a filter) |
 | 15 | `EVENT_INTERFACE_SETTING_CHANGED` registered without a filter (`kpui_account_settings.lua`) | Fixed; a real bug | The event passes `(settingSystemType, settingId)` (`ESOUIDocumentation.txt` line 28265). The callback read the second value and compared it with the `SETTING_TYPE_*` constants, which are system types, so HUD-editor changes were not reliably captured. | One registration per watched system (six), each with `AddFilterForEvent(..., REGISTER_FILTER_SETTING_SYSTEM_TYPE, <system>)` in one call. The callback only schedules the capture. One release-note bullet in `docs/UNRELEASED.md`. | `filtered_events` (warn) |
 
 **False positives and by-design items for the reply to Baertram (private message):**
-- Item 14: the trait research bag test is needed, because the same callback is also registered unfiltered for the two lock events, which pass a bag id.
+- Item 14 is no longer a false positive: see the follow-up below.
 - Item 12: the "documented" premise does not hold. None of the flagged globals is in `ESOUIDocumentation.txt`. They are defined at the top level of the base game's UI source, for example `SCENE_MANAGER` at `esoui/ingame/scenes/ingamescenemanager.lua:688` and `HUD_MANAGER` at `esoui/ingame/hud/hudmanager.lua:516`. The tests that remain are on objects the base game creates later, or on methods.
 - Item 6: the probe for `ZO_BATTLEGROUND_SCOREBOARD_PLAYER_SMALL_ROW_HEIGHT_GAMEPAD` stays. The name is not in the live source or the docs. It is defined on the PTS branch (`esoui/ingame/battleground/battlegroundscoreboard.lua:45`, commit `559f1a7c`, 12.2.0), so the probe is for that official fix.
 - Item 8: the account-wide saved variable is intended (one copy for every character and server on the account).
@@ -124,10 +124,27 @@ rule is derived from the base game's own tags (the `xml` check).
 - Item 11: the 13 remaining `pcall()` sites each guard a real failure; the reasons are listed per file in `PCALL_REASONS`.
 
 **Noticed while doing this, not changed:**
-- Gap 5 in the Gaps table is out of date: trait research already filters by bag (Status step 5).
 
 **Notes for the user:**
 - AGENTS.md's list of allowed globals no longer names `getStyleHeaderLine` or the XML handlers, because they are now `KelaPadUI` fields. This changes a documented rule; please confirm it.
+
+## Follow-up from Baertram (private message, 12/10/26)
+
+Two points, both now enforced by `esoui_rules.py`:
+
+- **One callback, one kind of registration.** A callback registered for a filtered event and an
+  unfiltered one has to test in its body what the filter does for the first. Give each event its
+  own callback (calling a shared function), or filter every registration. Check: `filtered_events`
+  (error). Trait research now filters all three inventory events by bag.
+- **Do not make the code assume; check in game.** A test for something that never exists is dead
+  code. Verify a name with `/script d(NAME)` (open the scene first when the game creates the object
+  on first use) and test only what can really be missing: an optional add-on, an object the base
+  game builds inside a function, a deliberate probe. Check: `guards` (error) finds tests on a
+  documented API name (always defined), on a top-level base name in any form (`NAME and NAME(...)`,
+  `type(NAME) == "function"`, `not NAME`), and on a name that no source defines. About 60 such tests
+  were removed (the dashboard, shortcuts, diagnostics, antiquity, recipe filter, Edit HUD and
+  keybind code). `FancyActionBar` stays as a listed probe (`UNVERIFIED_GLOBAL_REASONS`): it is not
+  installed here, so check `/script d(FancyActionBar)` where it is.
 
 ## Replaced base-game methods (kept on purpose)
 
@@ -156,7 +173,8 @@ This review is kept up to date by tools, not memory:
   - XML attributes the base game never sets on an element (`xml`), and XML calls to handlers nothing defines at the top level of a Lua file, or that the manifest loads after the XML file that calls them (`handlers`);
   - slash commands set when a file loads (`slash`), filters for interface settings and bag-filtered callbacks (`filtered_events`);
   - account-wide saved variables (`saved`), DDS formats (`dds`), a `pcall()` with no reason (`pcall`), and the local `KelaPadUI` alias (`local_alias`);
-  - existence tests on base-game globals (`base_guards`), `ZO_`/`SI_` names (`unknown_names`) and font names (`fonts`).
+  - existence tests on names that always exist or exist nowhere (`base_guards`, `guards`), `ZO_`/`SI_` names (`unknown_names`) and font names (`fonts`);
+  - one callback registered both with and without an event filter (`filtered_events`).
 
   The last three need the local `esoui-sourcecode` copy. Without it each reports one "skipped" warning, as CI does.
 
@@ -173,7 +191,7 @@ This review is kept up to date by tools, not memory:
 When the tool first ran, it found the trial and arena achievement data taken
 from Pithka's Achievement Tracker, which had no credit; the Credits now name it.
 
-## Status (12/07/2026)
+## Status (12/15/2026)
 
 | Step | Result |
 | --- | --- |
@@ -181,7 +199,7 @@ from Pithka's Achievement Tracker, which had no credit; the Credits now name it.
 | 2 Original author | Open, and the user's to do: contact the ESOUI admins after about 12/12. |
 | 3 Manifest | Done. `## DependsOn: LibSets>=9040`, and `## Description:` starts with "Requires LibSets". The audit now compares dependency names without the `>=` suffix. |
 | 4 Description | Done. A "Requires: LibSets" line follows the AI disclosure. |
-| 5 Event filters | Done. Trait research registers one filtered listener each for the backpack, bank and subscriber bank. Trading history registers backpack and craft bag, each with bag and reason in one filter call. |
+| 5 Event filters | Done. Trait research registers the slot update, lock and unlock events, each filtered, for the backpack, bank and subscriber bank. Trading history registers backpack and craft bag, each with bag and reason in one filter call. |
 | 6 Class hooks | Done where it applies; see below. |
 | 7 Dashboard poll | Kept on purpose; see below. |
 | 8 Saved-variable name | Done. The saved variables are `KelaPadUIEnhanced_SV`. The manifest still declares `kpuiSavedVariables`, and `MigrateSavedVariables` in `KelaPadUI.lua` moves that table to the new name on the first load and clears the old one (after the check for the original add-on). |

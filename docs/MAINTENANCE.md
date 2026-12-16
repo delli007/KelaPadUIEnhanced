@@ -25,7 +25,7 @@ update. For the compact maintenance checklist and recurring pitfalls, see
 | `KelaPadUI.lua` | Add-on bootstrap, scene fragments, and feature initialization. |
 | `KelaPadUIEnhanced.txt` | Manifest and load order. |
 | `kpui_core/` | Settings, constants, utilities, add-on dialogs (`kpui_dialogs.lua`), the gamepad data browser (`kpui_gamepad_browser.lua`), tooltip styles, and gamepad tooltip code. |
-| `kpui_features/` | Optional features: companion info, dungeon finder, chat tools, map rally, antiquities, sets, Character Knowledge, the main menu, and trading house. |
+| `kpui_features/` | Optional features: companion info, dungeon finder, chat tools, map rally, antiquities, sets, Character Knowledge, crafting favorites, the HUD (ability bar, GCD bar, resource bars), the main menu, and trading house. |
 | `kpui_features/journals/` | The Loot Log, Collectibles Tracker, Raidificator, and Fight Stats screens: the first three read their add-on's own tables as gamepad browser sources; Fight Stats lives in `fightstats/`: `kpui_fight_records.lua` records LibCombat's fight summaries, `kpui_fight_tally.lua` adds per-skill damage, casts, buff uptimes, stats, resources and group data from its events, and the Summary, Stats, Group and Loadout pages each have a file, with shared sections in `kpui_fight_ui.lua`. |
 | `kpui_features/fixes/` | Base-game fixes: the group menu panel leak and the U51 battleground fixes. |
 | `kpui_features/filters/` | Additional gamepad set, recipe, and achievement filters. |
@@ -33,19 +33,18 @@ update. For the compact maintenance checklist and recurring pitfalls, see
 | `kpui_features/companion/` | Companion menu and Collections tooltip information. |
 | `kpui_features/tradinghouse/` | Trading-house tooltips, hooks, custom XML, and trading history. |
 | `kpui_lang/` | English source strings in `en.lua`, plus generated `de.lua`, `fr.lua`, `ru.lua`, `jp.lua`, `es.lua`, and `zh.lua` loaded through `$(language)`. |
-| `kpui_data/` | Static trial, companion, and generated antiquity-lead data used by feature modules. |
-| `docs/` | Maintenance, development, research, settings, trading-house, and main-menu notes. |
+| `kpui_data/` | Static trial, companion, fight-effect, and generated antiquity-lead data used by feature modules. |
+| `docs/` | Maintenance, development, settings, trading-house, release, and ESOUI rules notes. |
 | `_tools/audit_addon.py` | Static identity, manifest, XML, string, optional-library, `SI_*` assignment, and removed-reference audit. |
 | `_tools/package_addon.py` | Builds and verifies the ESOUI-ready zip in `dist/`. |
 | `_tools/translate_kpui_lang.py` | Generates the six locale files in `kpui_lang/` from `en.lua` and validates placeholders. |
 | `.github/workflows/` | CI audit/package run and the tag-triggered release plus ESOUI upload. |
-| `TODO.md` | Open refactors, rated enhancement candidates, and completed cleanup history. |
+| `TODO.md` | Open and deferred work, including the in-game checks still waiting. |
 | `changelog.txt` | Release-facing change history. |
 
 The folder name, the manifest filename, and `KelaPadUI.name` are the add-on
-identity; add-on managers match on the first two. They must stay identical, and
-they must not change back to `KelaPadUI`, which is the abandoned original. The
-audit enforces this.
+identity and must stay identical (see AGENTS.md, "Add-on identity"; the audit
+enforces it).
 
 ## Load order
 
@@ -76,7 +75,8 @@ defined by `KELA_SETTINGS_CATEGORY_ORDER` in
 3. Account-Wide Settings (`7700`)
 4. Ability Bar (`7800`)
 5. Journals and Browsers (`7304`)
-6. Trading Interface (`7500`)
+6. Fight Stats (`7305`)
+7. Trading Interface (`7500`)
 
 `Kela_GamepadOptions:RefreshOptionsList()` clears the list and calls
 `AddSettingGroup(panelId, categoryHeader)` for each category. The first visible
@@ -97,6 +97,7 @@ The Features category contains reload-gated toggles:
 | Chat tools | on |
 | Map rally point | on |
 | Additional gamepad filters | on |
+| Crafting favorites | on |
 | Antiquity lead details | on |
 | Main-menu quick access | on |
 | Main-menu daily dashboard | on |
@@ -115,7 +116,7 @@ built:
 | Loot Log | on |
 | Collectibles Tracker | on |
 | Raidificator | on |
-| Fight Stats (and PvE, battlegrounds) | on; fights kept 10 |
+| Fight Stats screen (its own category, `7305`) | on; PvE and battlegrounds on, overland off; fights kept 10; full fight log off |
 
 Settings that depend on another add-on list it in their help text with a live
 status (see `addons` in `docs/SETTINGS.md`). To check it, open the help for
@@ -309,8 +310,9 @@ Collections companion tooltip). The Collections module post-hooks
 `GAMEPAD_COLLECTIONS_BOOK.RefreshStandardTooltip` and records build and rapport
 snapshots, because the game only exposes live level, skills, and gear for the
 summoned companion. Companion builds are account-wide; rapport is stored per
-character. Skills and the ultimate are captured but not rendered. Neither part
-registers a setting of its own.
+character in the current server's table. Skills and the ultimate are captured
+but not rendered. The rapport chat messages are controlled by setting `7424`
+(Features).
 
 ## Trading features
 
@@ -335,49 +337,28 @@ The trading confirmation dialogs (`TRADING_HOUSE_CONFIRM_BUY_ITEM`,
 `TRADING_HOUSE_CHANGE_ACTIVE_GUILD`) are copies of the current core tables
 because their actions are C API calls that cannot be hooked for history
 updates. They must be kept in sync with
-`ZO_GamepadTradingHouse_Dialogs_DisplayConfirmationDialog`. Do not add global
-`ZO_Dialogs_ShowDialog` / `ZO_Dialogs_ShowGamepadDialog` hooks to decorate
-their data: an earlier version did that, and the decoration silently stopped
-working once the display pre-hook was removed. Decorate from a
-dialog-owned `setup` function instead.
+`ZO_GamepadTradingHouse_Dialogs_DisplayConfirmationDialog`. Do not decorate their data from a `ZO_Dialogs_ShowDialog` or
+`ZO_Dialogs_ShowGamepadDialog` hook (see `docs/DEVELOPMENT_NOTES.md`, "Do not
+hook protected dialog show functions"); decorate from a dialog-owned `setup`
+function instead.
 
-## Gamepad dialog callstack pitfall
+## Gamepad dialog callstack and keybind dispatchers
 
-ESO marks a closure as untrusted based on where it was created (see the
-`ZO_Menu` pre-allocation comment in `zo_contextmenus.lua`). The gamepad
-dialog button-keybind descriptors
-(`g_keybindStripDescriptors` in `ZO_GenericDialog_Gamepad.lua`) are created
-lazily on the first dialog show and then reused by every later dialog. If the
-pool is grown while add-on code is on the callstack, the descriptor's
-`callback` closure is untrusted, and pressing a button on any later core
-dialog that calls a private function (for example `CancelTaskbarWindowFlash`
-when a ready check is accepted) fails with "Attempt to access a private
-function ... from insecure code". Verify a descriptor with
-`IsTrustedFunction(descriptor.callback)`, and prefer add-on scenes over
-`ZO_Dialogs_ShowGamepadDialog` for add-on-owned panels.
-
-KelaPadUI Enhanced's Quick Access uses the gamepad main menu's own submenu, opened from
-the Options keybind, so it does not touch the dialog pool. Any add-on-shown
-gamepad dialog that can appear before a core dialog must either avoid core
-`buttons` and manage its own keybind group, or use an add-on scene. Reload clears
-an already-poisoned pool. `KelaRegisterGamepadDialog` in
-`kpui_core/kpui_dialogs.lua` handles the keybind group for every add-on dialog,
-and the audit rejects `ZO_Dialogs_RegisterCustomDialog` outside that file.
+The dialog-pool problem and the rule against hooking dialog show functions are
+described in `docs/DEVELOPMENT_NOTES.md` ("Do not hook protected dialog show
+functions"), including a snippet that checks a descriptor with
+`IsTrustedFunction`. Quick Access avoids the pool by using the main menu's own
+submenu. `KelaPadUI.RegisterGamepadDialog` in `kpui_core/kpui_dialogs.lua`
+manages the keybind group for every add-on dialog.
 
 ### Keybind dispatcher hooks
 
-A secure post-hook on an input dispatcher taints the whole press.
-`SecurePostHook` runs the original body through the engine's `PostHookFunction`
-trampoline, so every keybind that reaches `ZO_KeybindStrip_HandleKeybindDown`
-executes with that frame on the callstack. `ZO_Dialogs_ButtonKeybindPressed`
-falls through to the keybind strip when it does not handle the button itself
-(`handledButton` is false in its locals), which is why accepting a duel or a
-ready check failed inside `ZO_PlayerToPlayer:Accept` ->
-`RemoveEntryFromIncomingQueueTable` on the private `CancelTaskbarWindowFlash`.
-
-Do not hook the input dispatchers (`ZO_KeybindStrip_HandleKeybindDown`,
-`ZO_KeybindStrip_HandleKeybindUp`, `ZO_KeybindStrip:TryHandlingKeybindDown`);
-`_tools/audit_addon.py` rejects them. Register a keybind button group on the
+A secure post-hook on an input dispatcher taints every press that reaches it:
+`SecurePostHook` runs the original body inside the engine's `PostHookFunction`
+trampoline. A dialog button that falls through to the keybind strip then fails
+on private calls such as `CancelTaskbarWindowFlash`. The audit rejects hooks on
+`ZO_KeybindStrip_HandleKeybindDown`, `ZO_KeybindStrip_HandleKeybindUp`, and
+`ZO_KeybindStrip:TryHandlingKeybindDown`. Register a keybind button group on the
 scene that owns the input instead, as `kpui_map_rally.lua` and the Battleground
 scoreboard paging in `kpui_features/fixes/kpui_basegame_fixes.lua` do.
 
@@ -400,32 +381,30 @@ Run these checks after a change:
 python _tools\audit_addon.py
 ```
 
-The audit checks manifest entries, add-on identity, Lua syntax, XML
-well-formedness, removed feature references, TODO/FIXME markers, direct `SI_*`
-constant assignments, setting ID allocation, version fields, encoding damage,
-quoted `GetString` calls, declared optional-library dependencies, unused virtual
-templates, and undefined/unused KELA strings. Cyrillic is rejected everywhere
-except the localized `kpui_lang` files. It counts any KELA token in Lua/XML as a
-reference, so localization IDs passed indirectly are not reported as unused.
-The identity check requires the folder name, the manifest filename, `ADDON_NAME`
-in the audit, `KelaPadUI.name`, and every `EVENT_MANAGER` namespace to agree; it
-also rejects the retired buying/listing saved variables and a
-`KELA_MAINMENU_TITLE` that differs between locales.
-The setting check rejects IDs outside the `7300`-`7999` Kela block, duplicates,
-IDs listed in `KELA_RETIRED_SETTING_IDS`, and settings that are missing from
-`KELA_SETTINGS_DATA` or `KELA_SETTINGS_DEFAULTS`; it also prints the next free
-ID per block.
-The XML check fails on any `.xml` file outside `XML_ALLOWLIST`, which exists so
-the frozen legacy XML set can only shrink. The version check requires
-`## AddOnVersion` to equal `major*10000 + minor*100 + patch` for `## Version`,
-and both to match the top `changelog.txt` version. The encoding check rejects a
-UTF-8 BOM or a U+FFFD replacement character in any client-loaded file, and the
-`GetString` check rejects the context-free `GetString("KELA_FOO")` form.
-Virtual-template references are counted across add-on Lua/XML, including
-`inherits`, `CreateControlFromVirtual`, and template strings. When the sibling
-`LibSets` add-on is installed, the audit also checks its API version and that
-every `LibSets.*` call and `LIBSETS_*` constant used here exists. It is a
-static check, not an in-game test.
+AGENTS.md ("Verification") lists every check the audit runs, including the ESOUI
+rules in `_tools/esoui_rules.py`. The details that matter when a check fails:
+
+- Identity: the folder name, the manifest filename, `ADDON_NAME` in the audit,
+  `KelaPadUI.name`, and every `EVENT_MANAGER` namespace must agree. The retired
+  buying/listing saved variables and a `KELA_MAINMENU_TITLE` that differs between
+  locales are rejected too.
+- Settings: IDs must be in the `7300`-`7999` Kela block, unique, not listed in
+  `KELA_RETIRED_SETTING_IDS`, and present in `KELA_SETTINGS_DATA` and
+  `KELA_SETTINGS_DEFAULTS`. The audit prints the next free ID per block.
+- Strings: any `KELA_` token in Lua or XML counts as a use, so an ID passed
+  indirectly is not reported as unused. Cyrillic is allowed only in the localized
+  `kpui_lang` files.
+- XML: any `.xml` file outside `XML_ALLOWLIST` fails, so the frozen legacy set can
+  only shrink. Virtual-template references are counted across Lua and XML,
+  including `inherits`, `CreateControlFromVirtual`, and template strings.
+- Version: `## AddOnVersion` must equal `major*10000 + minor*100 + patch` for
+  `## Version`, and both must match the top `changelog.txt` version.
+- Encoding: a UTF-8 BOM or a U+FFFD replacement character in a client-loaded file
+  fails. The `GetString` check rejects the context-free `GetString("KELA_FOO")` form.
+- LibSets: when the sibling `LibSets` add-on is installed, its API version and
+  every `LibSets.*` call and `LIBSETS_*` constant used here are checked.
+
+The audit is a static check, not an in-game test.
 
 To parse-check every Lua file, use `luaparse` through Node:
 
@@ -480,8 +459,7 @@ Manual in-game checks are still required for:
   LibGroupCombatStats, no Group page; on a non-English client, the
   essential buffs found rather than all marked missing; deleting one fight and
   all fights with the right stick, each after a confirmation;
-  playing a
-  battleground and confirming exactly one Battleground entry appears after the
+  playing a battleground and confirming exactly one Battleground entry appears after the
   match (even if you leave straight away), with none while it runs; after
   `/reloadui` the same fights are still listed (saved account-wide under
   `fightStatsHistory` in `KelaPadUIEnhanced_SV`, trimmed to "Fights kept"); fighting in Cyrodiil and confirming nothing is recorded and Combat
@@ -546,10 +524,12 @@ through `LibDebugLogger` rather than `d()`:
   which can be read from disk. The default minimum level is Info;
   `/debuglogger level debug` enables `:Debug` entries and `/debuglogger clear`
   empties the buffer.
-- `/keladiag` is the built-in daily-quest dump: it logs every journal quest with
-  its type, repeat type and complete state, plus every daily quest the game
-  records as completed with its zone. Run it whenever a dashboard daily row looks
-  wrong.
+- `/keladiag` writes a snapshot to LibDebugLogger: environment, feature settings,
+  dashboard and daily tracking (quests, writs, pledges), dungeon finder data,
+  recent warnings and errors, and API checks. It is registered only when
+  `kpui_core/kpui_diag.lua` is enabled in the manifest; that line is commented
+  out in the shipped manifest, so uncomment it only while debugging. Run it
+  whenever a dashboard daily row looks wrong.
 
 ## Performance profiling
 
@@ -609,18 +589,18 @@ Python, build, editor, and OS artifacts.
 4. Build new UI in Lua; do not add an XML file or an XML-defined control.
 5. Run the audit and Lua parse check.
 6. Perform the relevant in-game checks.
-7. Update `changelog.txt` and keep `## Version`, `## AddOnVersion`, and its top
-   version in sync.
+7. Note the change in `docs/UNRELEASED.md`. At release, update `changelog.txt`
+   and keep `## Version`, `## AddOnVersion`, and its top version in sync (see
+   AGENTS.md, "Release chores wait for the release").
 8. Add deferred or risky work to `TODO.md` rather than leaving untracked TODOs
    in code.
 
 ## Known deferred work
 
-`TODO.md` is the source of truth. The current open items are the trading-house
-file split, the replacement of custom controls with supported core
-hooks/templates where feasible, and the removal of the seven frozen legacy XML
-files. Rated enhancement candidates are in the `Candidate enhancements` section
-of `TODO.md`. Ongoing maintenance also includes:
+`TODO.md` is the source of truth. Its sections are `Waiting on an in-game check`,
+`Open work` (removing the seven frozen legacy XML files, and matching pledge
+status by quest or zone ID instead of the English prefix), and `Smaller items`.
+Ongoing maintenance also includes:
 
 - verifying tooltip overrides against new core styles after each ESO update;
 - validating LibSets metadata after set/DLC updates;
@@ -631,9 +611,6 @@ of `TODO.md`. Ongoing maintenance also includes:
 
 - `docs/DEVELOPMENT_NOTES.md` - recurring conventions, validation matrix, and
   pitfalls for future updates, additions, and fixes.
-- `TODO.md` - the `Candidate enhancements` table rates researched gamepad
-  features and addon integrations with usefulness/difficulty.
+- `TODO.md` - open and deferred work.
 - `docs/SETTINGS.md` - settings storage, IDs, and adding settings.
 - `docs/TRADING_HOUSE.md` - trading dependencies, modules, and history data.
-- `docs/main_menu_notes.md` - removed pause-menu notes feature and restoration
-  guidance.

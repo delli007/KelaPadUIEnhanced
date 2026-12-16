@@ -40,7 +40,7 @@ local function ShowGroupFinder()
 end
 
 local function ShowDungeonFinder()
-    if not DUNGEON_FINDER_MANAGER or not ZO_ACTIVITY_FINDER_ROOT_GAMEPAD then
+    if not ZO_ACTIVITY_FINDER_ROOT_GAMEPAD then
         return
     end
 
@@ -51,7 +51,7 @@ local function ShowDungeonFinder()
 end
 
 local function ShowBattlegroundFinder()
-    if not BATTLEGROUND_FINDER_MANAGER or not ZO_ACTIVITY_FINDER_ROOT_GAMEPAD then
+    if not ZO_ACTIVITY_FINDER_ROOT_GAMEPAD then
         return
     end
 
@@ -132,16 +132,12 @@ local function ShowCompanions()
 end
 
 local function TravelToPrimaryHouse()
-    if not GetHousingPrimaryHouse or not RequestJumpToHouse then
-        return
-    end
-
     local houseId = GetHousingPrimaryHouse()
     if not houseId or houseId == 0 then
         return
     end
 
-    if CanJumpToHouseFromCurrentLocation and not CanJumpToHouseFromCurrentLocation() then
+    if not CanJumpToHouseFromCurrentLocation() then
         return
     end
 
@@ -249,9 +245,6 @@ local function IsCompanionsAvailable()
 end
 
 local function IsPrimaryHouseAvailable()
-    if not GetHousingPrimaryHouse then
-        return false
-    end
     local houseId = GetHousingPrimaryHouse()
     return houseId ~= nil and houseId ~= 0
 end
@@ -507,7 +500,7 @@ local function AddQuickAccessKeybind()
             if not IsQuickAccessEnabled() then
                 return false
             end
-            if ZO_IsConsoleOrGameCoreUI and ZO_IsConsoleOrGameCoreUI() then
+            if ZO_IsConsoleOrGameCoreUI() then
                 return false
             end
             return IsMainMenuRootShowing()

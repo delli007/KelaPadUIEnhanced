@@ -242,6 +242,9 @@ DDS_DXT1_ALLOWED = {
 # Names the add-on uses that are in neither the base game's source nor the API
 # documentation, with the reason the code is still safe.
 UNVERIFIED_GLOBAL_REASONS = {
+    "FancyActionBar": "the global of the optional add-on Fancy Action Bar+, tested so this add-on's own inactive "
+        "bar stays off beside it (kpui_action_bar.lua). It is not installed here: confirm with /script "
+        "d(FancyActionBar) where it is, and fix the name if that prints nil",
     "ZO_BATTLEGROUND_SCOREBOARD_PLAYER_SMALL_ROW_HEIGHT_GAMEPAD": "a probe for an official fix that defines it "
         "(kpui_basegame_fixes.lua): an undefined global reads as nil, so the probe is safe when the name is absent",
 }
@@ -277,6 +280,13 @@ PREHOOK_CALL = re.compile(r"\bZO_PreHook\(")
 # A name tested for existence: "if NAME then", "and NAME and", "and NAME ~= nil".
 # A name used as a value, as in "x and NAME or y", is not a test and is not matched.
 GUARD_NAME = re.compile(r"\b(?:if|and)\s+([A-Za-z_]\w*)(?=\s*(?:then\b|and\b|~=|==|$))")
+# Other ways to write "does this exist": NAME and NAME(...), type(NAME) == "function", not NAME.
+GUARD_FORMS = (
+    GUARD_NAME,
+    re.compile(r"(?<![\w.:])([A-Z]\w*)\s+(?:and|or)\s+\1\s*\("),
+    re.compile(r"\btype\(\s*([A-Z]\w*)\s*\)\s*[=~]=\s*\"(?:function|number)\""),
+    re.compile(r"\bnot\s+([A-Z]\w*)(?!\w)(?=\s*(?:then\b|or\b|and\b|\)|$))"),
+)
 GAME_PREFIX_NAME = re.compile(r"\b(?:ZO|SI)_[A-Za-z0-9_]+\b")
 NAME_TOKEN = re.compile(r"[A-Za-z_]\w*")
 FONT_XML = re.compile(r"\bfont\s*=\s*\"([^\"]+)\"")
@@ -756,8 +766,8 @@ def function_body(lines: list[str], name: str) -> tuple[list[str], list[str]] | 
 
 def check_redundant_bag_checks() -> list[Finding]:
     """A callback whose every registration is bag-filtered for EVENT_INVENTORY_SINGLE_SLOT_UPDATE
-    but that still compares the bag id itself. A handler that is also registered for
-    another event (trait research: slot locks) is not flagged, because it needs the test."""
+    but that still compares the bag id itself. A handler that is also registered unfiltered is
+    reported by check_shared_callbacks instead."""
     findings = []
     for path in shipped_files(".lua"):
         lines = [strip_comment(line) for line in read(path).splitlines()]
@@ -791,7 +801,7 @@ def check_redundant_bag_checks() -> list[Finding]:
 
 
 def check_filtered_events() -> list[Finding]:
-    return check_unfiltered_events() + check_redundant_bag_checks()
+    return check_unfiltered_events() + check_redundant_bag_checks() + check_shared_callbacks()
 
 
 def check_saved_variables() -> list[Finding]:
@@ -949,6 +959,134 @@ def check_unknown_names() -> list[Finding]:
     return findings
 
 
+# Names that exist before any add-on loads: the API documentation lists every global function and
+# constant the engine defines.
+DOC_NAME = re.compile(r"^\* ([A-Za-z_]\w*)(?:\(|\s*$)", re.M)
+# A global the base game assigns inside a function (a manager, a scene, a fragment): it is nil until
+# that function has run, so a test for it can be real.
+BASE_DEFERRED_ASSIGN = re.compile(r"^[ \t]+(?:_G\.)?([A-Za-z_]\w*)[ \t]*=(?!=)", re.M)
+_api_cache: set[str] | None = None
+_deferred_cache: set[str] | None = None
+_known_elsewhere_cache: set[str] | None = None
+
+
+def api_names() -> set[str]:
+    """Global functions and constants listed in ESOUIDocumentation.txt."""
+    global _api_cache
+    if _api_cache is None:
+        docs = ESO_SOURCE.parent / "ESOUIDocumentation.txt"
+        _api_cache = set(DOC_NAME.findall(read(docs))) if docs.exists() else set()
+    return _api_cache
+
+
+def base_deferred_names() -> set[str]:
+    """Names the base game assigns inside a function, or names a control in its XML."""
+    global _deferred_cache
+    if _deferred_cache is None:
+        _deferred_cache = set()
+        for text in base_game_sources().values():
+            _deferred_cache.update(BASE_DEFERRED_ASSIGN.findall(text))
+        for text in base_game_xml().values():
+            _deferred_cache.update(re.findall(r'\bname="([A-Za-z_]\w*)"', text))
+    return _deferred_cache
+
+
+def known_elsewhere() -> set[str]:
+    """Every name this add-on defines, and every name in the add-ons it depends on."""
+    global _known_elsewhere_cache
+    if _known_elsewhere_cache is None:
+        _known_elsewhere_cache = set()
+        for path in shipped_files(".lua"):
+            _known_elsewhere_cache.update(re.findall(r"^\s*(?:local\s+)?(?:function\s+)?([A-Za-z_]\w*)\s*[=(]", read(path), re.M))
+        for path in shipped_files(".xml"):
+            _known_elsewhere_cache.update(re.findall(r'\bname="([A-Za-z_]\w*)"', read(path)))
+        fields = manifest_fields()
+        wanted = set()
+        for key in ("DependsOn", "OptionalDependsOn"):
+            for entry in fields.get(key, "").split():
+                wanted.add(re.split(r"[<>=]", entry)[0])
+        for folder in ADDONS.iterdir():
+            if folder.name in wanted and folder.is_dir():
+                for path in list(folder.rglob("*.lua")) + list(folder.rglob("*.xml")):
+                    _known_elsewhere_cache.update(NAME_TOKEN.findall(read(path)))
+    return _known_elsewhere_cache
+
+
+def check_guard_names() -> list[Finding]:
+    """An existence test on a name that either always exists or exists nowhere.
+
+    Baertram: do not make the AI assume; check in game (/script d(NAME), with the scene opened first
+    when the game creates the object late) and test only what can really be missing. The tests that
+    stay are the ones on objects the base game builds inside a function, on installed optional
+    add-ons, and on probes listed in UNVERIFIED_GLOBAL_REASONS."""
+    if not ESO_SOURCE.exists():
+        return [skipped("guards", "existence-test names check")]
+    top = base_top_level_names()
+    api = api_names()
+    deferred = base_deferred_names()
+    elsewhere = known_elsewhere()
+    findings = []
+    for path in shipped_files(".lua"):
+        text = read(path)
+        # Capitalised locals and parameters are not globals.
+        own = set(re.findall(r"\blocal\s+(?:function\s+)?([A-Za-z_]\w*)", text))
+        for params in re.findall(r"\bfunction\s*[\w.:]*\s*\(([^)]*)\)", text):
+            own.update(p.strip() for p in params.split(","))
+        for number, line in enumerate(text.splitlines(), start=1):
+            tests = [m for form in GUARD_FORMS for m in form.finditer(code_of(line))]
+            for match in tests:
+                name = match.group(1)
+                if not name[0].isupper() or name in own or name in UNVERIFIED_GLOBAL_REASONS:
+                    continue
+                where = f"{rel(path)}:{number}"
+                if name in top:
+                    # check_base_guards reports the plain forms; the other forms are reported here
+                    if match.re is GUARD_NAME:
+                        continue
+                    findings.append(Finding("guards", "error", where,
+                                            f"{name} is defined at the top level of the base game UI, before any "
+                                            "add-on loads: the test is always true; remove it"))
+                    continue
+                if name in api:
+                    findings.append(Finding("guards", "error", where,
+                                            f"{name} is a documented API name, defined before any add-on loads: "
+                                            "the test is always true; remove it"))
+                elif name not in deferred and name not in elsewhere:
+                    findings.append(Finding("guards", "error", where,
+                                            f"{name} is not defined by the base game as a global, by this add-on, "
+                                            "or by a dependency, so the test is always false; check it in game "
+                                            "with /script d(" + name + ") and remove the code or fix the name"))
+    return findings
+
+
+def check_shared_callbacks() -> list[Finding]:
+    """One callback registered both with and without a filter (Baertram: split it).
+
+    A callback that serves a filtered event and an unfiltered one must test, in its body, what the
+    filter does for the first. Give each event its own callback and call the shared part from both."""
+    findings = []
+    for path in shipped_files(".lua"):
+        lines = [strip_comment(line) for line in read(path).splitlines()]
+        handlers: dict[str, list[tuple[int, str, bool]]] = {}
+        for index, code in enumerate(lines):
+            match = REGISTER_HANDLER.search(code)
+            if not match:
+                continue
+            namespace, event, handler = match.group(1), match.group(2), match.group(3)
+            filtered = any(
+                (found := FILTER_CALL.search(line)) and found.group(1) == namespace and found.group(2) == event
+                for line in lines[index + 1:index + 13])
+            handlers.setdefault(handler, []).append((index, event, filtered))
+        for handler, regs in handlers.items():
+            if len({filtered for _, _, filtered in regs}) > 1:
+                events = ", ".join(sorted({event for _, event, _ in regs}))
+                findings.append(Finding("filtered_events", "error", f"{rel(path)}:{regs[0][0] + 1}",
+                                        f"{handler} is registered for {events} with and without a filter; "
+                                        "give each event its own callback and call the shared part from both"))
+    return findings
+
+
+
 def check_font_names() -> list[Finding]:
     """A font named in XML or Lua that the base game does not define falls back to a small default."""
     if not ESO_SOURCE.exists():
@@ -1067,6 +1205,7 @@ RULE_CHECKS = [
     ("replaced", "Replaced base-game tooltip methods still match the game", check_replaced_methods),
     ("base_guards", "Existence checks on base-game globals that always exist", check_base_guards),
     ("unknown_names", "ZO_ and SI_ names the base game does not define", check_unknown_names),
+    ("guards", "Existence tests: only on what can really be missing", check_guard_names),
     ("fonts", "Font names the base game does not define", check_font_names),
     ("local_alias", "Local alias for the one global table", check_local_alias),
 ]

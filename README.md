@@ -10,65 +10,20 @@
 ## At a glance
 
 New in 3.2.0: a dungeon finder that shows each dungeon's style pages, monster set,
-armor sets, and achievements, colored pledge dungeons, a setting for crafting
-favorites and Products, trade history, companion progress, and the reset time
-kept separately for each server, and tooltips that no longer replace the game's
-own code.
-
-New in 3.1.0: favorites at the provisioning, alchemy, and enchanting stations
-(L3), a Products screen at the alchemy and enchanting stations that lists
-everything your bags can make with search, filters, and a count per row, an
-optional global cooldown bar, correct EU pledges on the dashboard, and a fixed
-antiquity name search.
-
-New in 3.0.2: follows ESOUI's add-on rules (one global table, its own saved
-variables, filtered events, full credits), your gear on the Fight Stats
-Summary page, and an option to turn off companion rapport lines in chat.
-
-New in 3.0.1: Fight Stats death recaps, healing received and synergies used,
-damage taken by every group member, its own settings category with a separate
-switch for overland fights, and an optional full fight log.
-
-New in 3.0.0:
-
-- **Fight Stats (beta):** your recent fights on a gamepad character sheet, with a
-  one-screen Summary, your Stats per target, the Group page (members' DPS and HPS
-  through LibGroupCombatStats), and your Loadout. Boss fights are kept over trash
-  pulls, and battleground matches are saved as one entry.
-- **PersonalAssistant banking rules** from the gamepad inventory, next to the
-  permanent junk action.
-- **Account-wide settings:** share the game's Camera, Interface, Nameplates,
-  Social, and Combat options across your characters.
-- **Ability bar upgrades:** stack counts on both bars, an expiry warning, a
-  taller back row, and sliders for the attribute and health bars.
-- **Loot Log, Collectibles Tracker, and Raidificator** screens with filters, and
-  Master Merchant as a price source.
-
-Also included:
-
-- Item and guild store tooltips with TTC, ATT, and Master Merchant prices, deal
-  ratings, and your trading history.
-- A sets browser, item set and recipe search, achievement filters, a trait
-  research matrix, and a Character Knowledge browser.
-- The KELAPAD dashboard: daily resets, writs, pledges, events, research, and
-  inventory space at a glance.
-- Main-menu shortcuts, a dungeon finder with pledges, chat and map tools, and
-  companion information.
-- Fixes for the gamepad group menu and the battleground scoreboard.
+armor sets, and achievements, and colors the dungeons you have a pledge for; a
+setting for crafting favorites and Products; trade history, companion progress, and
+the daily reset time kept separately for each server; and trading tooltips that add
+to the game's own tooltip instead of replacing it.
 
 ## About
 
 KelaPadUI Enhanced is a maintained successor to the original KelaPadUI add-on.
-It enhances the Elder Scrolls Online gamepad interface with extra item
-information, trading data, daily-progress tracking, and quick access to the
-screens you use most. It is designed for the gamepad UI and keeps the core
-controller layout intact.
+It adds item and trading information, daily-progress tracking, and quick access
+to the screens you use most to the Elder Scrolls Online gamepad interface, and it
+keeps the core controller layout intact.
 
 U51 Note: This addon fixes some base-game bugs in battlegrounds that should be resolved
 in U52. I'll remove the fixes when ZOS implements the fix natively.
-
-It also works around a long-standing gamepad bug where the group menu's empty
-member list pops up over the HUD at random while playing.
 
 ## Requirements
 
@@ -188,7 +143,8 @@ imported. Export anything you need from them before deleting those folders.
 - The product list is saved for each character and opens at once; it is built
   again only when you press Refresh list, because it depends on the traits and
   runes that character has learned.
-- No new setting: it follows the Additional gamepad filters setting.
+- Favorites and Products are turned off with the Crafting favorites and Products
+  setting. Provisioning favorites also need Additional gamepad filters.
 
 ### Achievement filters
 
@@ -201,8 +157,9 @@ imported. Export anything you need from them before deleting those folders.
 
 ### Antiquities
 
-- Adds name, difficulty, lead, recovery, codex, and game progress filters to the
-  gamepad antiquity journal under the Additional gamepad filters setting.
+- Adds search, difficulty, rarity, type, lead status, recovery status, and codex
+  filters to the gamepad antiquity journal under the Additional gamepad filters
+  setting.
 - Shows missing lead details, including where each lead can be found.
 - Keeps the journal readable with the existing gamepad navigation.
 
@@ -407,9 +364,9 @@ for any character on the server you are playing.
   there.
 - Record full fight log (off by default) saves every combat event of your three
   newest fights with them, for anyone helping to check Fight Stats' numbers.
-- Fights kept sets how many Fight Stats remembers; Combat Metrics keeps its own
-  history with its own setting. Its help text estimates the memory used. When
-  the list is full, trash pulls make room before boss fights and battleground
+- Fights kept sets how many Fight Stats remembers (10 by default). Combat Metrics
+  keeps its own history with its own setting. Its help text estimates the memory
+  used. When the list is full, trash pulls make room before boss fights and battleground
   matches do, so a run of trash never pushes your boss fights out.
 - In the fight list, boss fights are amber, battleground matches blue, and
   other fights grey.
@@ -483,7 +440,7 @@ for any character on the server you are playing.
   combat and turns green for a light attack window you set. Place it with the
   game's Edit HUD, which also sets across or upright and its length.
 - **Always show back row** - Keeps every skill on your other bar visible, not
-  only the ones with a running effect.
+  only the ones with a running effect. Your ultimate is left out.
 - **Attribute bar shift** - Moves the Magicka and Stamina bars toward the
   health bar.
 - **Health bar height** - Raises or lowers the health bar. Both bar settings
@@ -497,8 +454,9 @@ All settings live in the KelaPadUI section of the gamepad settings menu. They ar
 stored account-wide in `KelaPadUIEnhanced_SV`.
 
 - Feature toggles for companion info, dungeon finder, chat tools, map rally,
-  additional gamepad filters, antiquity lead details, main-menu quick access, the
-  dashboard, PersonalAssistant junk and banking rules, and the PS5 button map.
+  additional gamepad filters, crafting favorites and Products, antiquity lead
+  details, main-menu quick access, the dashboard, PersonalAssistant junk and
+  banking rules, and the PS5 button map.
 - Fixes and Patches toggles for the group menu fix and the U51 battleground
   fixes.
 - Account-wide sharing of the game's Camera, Interface, Nameplates, Social, and
@@ -533,13 +491,9 @@ and IDs.
 
 ## Compatibility
 
-- Built for API `101051` and the gamepad UI.
-- TTC, ATT, and MM work alone or together, and with none installed the trading
-  features stay off.
-- Optional libraries are guarded, so missing add-ons do not break loading.
-- Languages: English, German, French, Russian, Japanese, Spanish, and
-  Simplified Chinese, picked automatically from the game client's language. Other clients fall back to
-  English.
+- Languages: English, German, French, Russian, Japanese, Spanish, and Simplified
+  Chinese, picked automatically from the game client's language. Other clients
+  fall back to English.
 - No automation, botting, or gameplay automation is included. All features are
   read-only information or UI shortcuts.
 

@@ -395,10 +395,6 @@ local function LayoutOption(name, key, settingId, prefix, values, getCode)
 end
 
 local function RegisterWithEditHud()
-	if not HUD_MANAGER or not ZO_HUD_EDITOR_OPTION_TYPES or not ZO_Anchor then
-		Log("Edit HUD is not available; the bar stays under the reticle")
-		return
-	end
 	local defaultAnchor = ZO_Anchor:New(CENTER, GuiRoot, CENTER, 0, RETICLE_HALF_SIZE + RETICLE_GAP + BAR_THICKNESS / 2)
 	defaultAnchor:Set(holder)
 	local options =

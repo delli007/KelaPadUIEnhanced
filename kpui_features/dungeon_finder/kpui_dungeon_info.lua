@@ -54,10 +54,11 @@ local function GetStyleIndex()
 	if styleIndex then
 		return styleIndex
 	end
-	styleIndex = { head = {}, shoulders = {} }
-	if not ZO_COLLECTIBLE_DATA_MANAGER or not GetOutfitSlotDataCollectibleCategoryId then
-		return styleIndex
+	if not ZO_COLLECTIBLE_DATA_MANAGER then
+		-- Not ready yet: answer empty now and look again next time instead of keeping the empty answer.
+		return { head = {}, shoulders = {} }
 	end
+	styleIndex = { head = {}, shoulders = {} }
 	local categoryIds =
 	{
 		head = GetOutfitSlotDataCollectibleCategoryId(OUTFIT_SLOT_HEAD),

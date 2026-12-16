@@ -210,7 +210,7 @@ end
 -- combinations of those below.
 local function AddDamageMix(sheet, profile)
 	local function Line(label, damage)
-		sheet:Bar(label, ShareText(damage, profile.total), damage / profile.total)
+		sheet:Bar(label, ShareText(damage, profile.total), damage / zo_max(profile.total, 1))
 	end
 	sheet:Heading(GetString(KELA_FIGHT_STATS_DAMAGE_MIX))
 	Line(GetString(KELA_FIGHT_STATS_DAMAGE_DIRECT), profile.direct)
@@ -224,7 +224,7 @@ end
 
 local function AddDeliverySection(sheet, profile)
 	local function Line(label, damage)
-		sheet:Bar(label, ShareText(damage, profile.total), damage / profile.total)
+		sheet:Bar(label, ShareText(damage, profile.total), damage / zo_max(profile.total, 1))
 	end
 	sheet:Heading(GetString(KELA_FIGHT_STATS_DAMAGE_COMBINED))
 	Line(GetString(KELA_FIGHT_STATS_COMBO_SINGLE_DIRECT), profile.singleDirect)

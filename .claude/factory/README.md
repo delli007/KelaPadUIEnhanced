@@ -14,7 +14,7 @@ AGENTS.md requires ("The user tests in game; you do not ship").
 | `/kpui-triage` | Classify open GitHub issues (ESOUI comments are mirrored there) and suggest the next command | `kpui-triage` |
 | `/kpui-compat` | Base-game (live and PTS), dependency, and add-on conflict checks | `kpui-compat` |
 
-## How a build runs (`kpui-build`)
+## How a build runs (`kpui-build`, a workflow in `.claude/workflows/kpui-build.js`)
 
 1. Scout (Haiku) writes `context.md`: files, line ranges, AGENTS.md rules, helpers to reuse.
 2. Router (Haiku) rates the work S, M or L and lists risk tags (see [routing.md](routing.md)).
@@ -39,6 +39,7 @@ AGENTS.md requires ("The user tests in game; you do not ship").
 - `.factory/runs/<id>/` (not in git): `context.md`, `plan.md`, `changes.txt`, `findings.json`.
 - `docs/UNRELEASED.md`: release notes for the next version, one bullet per fix or feature.
 - `.claude/factory/compat-baseline.json`: the base-game commit, API version and dependency versions last accepted by `/kpui-compat`.
+- `.claude/skills/` (the four `/kpui-*` skills), `.claude/workflows/` (`kpui-build.js` and the bugfix and feature workflows), and `.claude/agents/` (the role agents named above).
 - [review-rubric.md](review-rubric.md): what each reviewer checks and how a finding must be backed.
 - [routing.md](routing.md): difficulty, risk tags, and which model and effort each role uses.
 - Scripts the agents run instead of reasoning: `_tools/lua_names.py`, `esoui_rules.py`, `l10n_review.py`,

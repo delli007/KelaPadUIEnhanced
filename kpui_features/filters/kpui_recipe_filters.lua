@@ -270,7 +270,6 @@ function KelaPadUI.SetupRecipeFilters()
     end
     local screen = GAMEPAD_PROVISIONER
     if not screen or not screen.DoesRecipePassFilter or not screen.mainKeybindStripDescriptor
-        or not PROVISIONER_MANAGER or not PROVISIONER_MANAGER.GetRecipeListData
         or not GAMEPAD_PROVISIONER_CREATION_SCENE then
         if not retryRegistered then
             retryRegistered = true

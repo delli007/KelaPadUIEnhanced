@@ -41,12 +41,9 @@ local function KelaRunDiagnostics()
 	end
 
 	local function LogDailyResetBounds(savedKey, state)
-		local now = GetTimeStamp and GetTimeStamp() or 0
-		local timedReset = nil
-		if GetTimedActivityTypeResetTimeS and TIMED_ACTIVITY_TYPE_DAILY then
-			timedReset = GetTimedActivityTypeResetTimeS(TIMED_ACTIVITY_TYPE_DAILY)
-		end
-		local remaining = GetTimeUntilNextDailyLoginRewardClaimS and GetTimeUntilNextDailyLoginRewardClaimS() or nil
+		local now = GetTimeStamp()
+		local timedReset = GetTimedActivityTypeResetTimeS(TIMED_ACTIVITY_TYPE_DAILY)
+		local remaining = GetTimeUntilNextDailyLoginRewardClaimS()
 
 		local learned = KelaPadUI.GetServerSaved().dailyResetOffset
 		local learnedText = type(learned) == "number"
@@ -76,15 +73,15 @@ local function KelaRunDiagnostics()
 	end
 
 	log("KelaPadUI diagnostics start | diag=2 | time=%s | gamepad=%s | api=%s",
-		tostring(GetTimeString and GetTimeString() or "?"),
-		tostring(IsInGamepadPreferredMode and IsInGamepadPreferredMode()),
-		tostring(GetAPIVersion and GetAPIVersion()))
+		tostring(GetTimeString() or "?"),
+		tostring(IsInGamepadPreferredMode()),
+		tostring(GetAPIVersion()))
 
 	section("environment", function()
 		log("player=%s | level=%s | account=%s",
-			tostring(GetUnitName and GetUnitName("player")),
-			tostring(GetUnitLevel and GetUnitLevel("player")),
-			tostring(GetDisplayName and GetDisplayName()))
+			tostring(GetUnitName("player")),
+			tostring(GetUnitLevel("player")),
+			tostring(GetDisplayName()))
 		log("libDebugLogger=%s | libDebugLoggerApi=%s | addon=%s",
 			tostring(LibDebugLogger ~= nil),
 			tostring(LibDebugLogger and LibDebugLogger.GetAPIVersion and LibDebugLogger:GetAPIVersion()),
@@ -287,7 +284,7 @@ local function KelaRunDiagnostics()
 
 	section("daily writ tracking", function()
 		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyWrits or nil
-		local characterId = (GetCurrentCharacterId and GetCurrentCharacterId()) or "?"
+		local characterId = (GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
 		LogDailyResetBounds("dailyWrits", state)
@@ -309,19 +306,19 @@ local function KelaRunDiagnostics()
 			if GetJournalQuestIsComplete(i)
 				and GetJournalQuestType(i) == QUEST_TYPE_CRAFTING
 				and GetJournalQuestRepeatType(i) == QUEST_REPEAT_DAILY then
-				ready[#ready + 1] = tostring(GetJournalQuestId and GetJournalQuestId(i))
+				ready[#ready + 1] = tostring(GetJournalQuestId(i))
 			end
 		end
 		table.sort(ready)
 		log("readyInJournal=%d | ids=%s", #ready, table.concat(ready, ","))
 		log("timeStamp=%s | secondsUntilDailyReset=%s",
-			tostring(GetTimeStamp and GetTimeStamp()),
-			tostring(GetTimeUntilNextDailyLoginRewardClaimS and GetTimeUntilNextDailyLoginRewardClaimS()))
+			tostring(GetTimeStamp()),
+			tostring(GetTimeUntilNextDailyLoginRewardClaimS()))
 	end)
 
 	section("daily archive tracking", function()
 		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyArchive or nil
-		local characterId = (GetCurrentCharacterId and GetCurrentCharacterId()) or "?"
+		local characterId = (GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
 		LogDailyResetBounds("dailyArchive", state)
@@ -343,7 +340,7 @@ local function KelaRunDiagnostics()
 			if completed and questType ~= QUEST_TYPE_UNDAUNTED_PLEDGE
 				and GetJournalQuestRepeatType(i) == QUEST_REPEAT_DAILY
 				and GetJournalQuestZoneStoryZoneId(i) == 1436 then
-				ready[#ready + 1] = tostring(GetJournalQuestId and GetJournalQuestId(i))
+				ready[#ready + 1] = tostring(GetJournalQuestId(i))
 			end
 		end
 		table.sort(ready)
@@ -352,7 +349,7 @@ local function KelaRunDiagnostics()
 
 	section("daily pledge tracking", function()
 		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyPledges or nil
-		local characterId = (GetCurrentCharacterId and GetCurrentCharacterId()) or "?"
+		local characterId = (GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
 		LogDailyResetBounds("dailyPledges", state)

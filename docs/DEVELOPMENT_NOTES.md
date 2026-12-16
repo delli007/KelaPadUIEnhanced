@@ -6,13 +6,13 @@ with `docs/MAINTENANCE.md` and `TODO.md`.
 ## Current architecture
 
 - Target API: `101051`.
-- Startup is eager. Do not reintroduce lazy loading for sets or trading history;
-  the lazy-loading experiment was reverted after regressions.
+- Startup is eager. Do not reintroduce lazy loading for sets or trading history.
 - `LibSets` is required (`0.9.4`, API `101051`/`101052`).
 - TTC and ATT are independent optional providers. The add-on must work with
   TTC-only, ATT-only, both, and neither.
 - Multi-file features live in subfolders of `kpui_features/`: `antiquities/`,
-  `companion/`, `filters/`, `mainmenu/`, `sets/`, and `tradinghouse/`.
+  `companion/`, `crafting/`, `dungeon_finder/`, `filters/`, `hud/`, `journals/`
+  (Fight Stats in `fightstats/`), `mainmenu/`, `sets/`, and `tradinghouse/`.
   Single-file features, including Trait Research, stay at the feature root.
   Base-game workarounds live in `kpui_features/fixes/` and are gated from the
   Fixes and Patches panel (`7600`).
@@ -42,20 +42,19 @@ Build UI in Lua. The seven XML files are frozen legacy, listed in the audit's
 - Control and virtual-template names share one namespace with every installed
   add-on, so each XML name is a collision risk.
 
-Create screens from a `KelaSetup*()` function instead:
+Create screens from a `KelaPadUI.Setup*()` function instead:
 
 ```lua
 local pane = WINDOW_MANAGER:CreateControl("KelaThingPane", parent, CT_CONTROL)
 local label = WINDOW_MANAGER:CreateControl("KelaThingLabel", pane, CT_LABEL)
-label:SetFont(kpuiConst.TextStyles.Body.font)
-label:SetColor(kpuiConst.TextStyles.Body.color:UnpackRGBA())
+KelaPadUI.ApplyTextStyle(label, KelaPadUI.Const.TextStyles.Body)
 label:SetAnchor(TOPLEFT, pane, TOPLEFT, 0, 0)
 ```
 
 Use `CreateControlFromVirtual` for core templates (for example
 `ZO_VerticalParametricScrollListTemplate`, `ZO_ScrollContainer_Gamepad`) and
-`ZO_ObjectPool` for reusable rows. The trait-research page and the main-menu
-dashboard are the reference implementations.
+`ZO_ObjectPool` for reusable rows. The trait-research page is the reference
+for a screen with no XML: it builds its panes from base-game virtual templates.
 
 A new reusable virtual template is the only allowed XML addition. Put it in
 `kpui_core/kpui_templates.xml`, give it a globally unique name, and keep it
@@ -63,7 +62,7 @@ minimal — no colors or layout that Lua can set.
 
 ## Text styling
 
-`kpuiConst.TextStyles` in `kpui_core/kpui_constants.lua` is the single source of
+`KelaPadUI.Const.TextStyles` in `kpui_core/kpui_constants.lua` is the single source of
 truth for how KelaPadUI Enhanced text looks. Pick a style instead of hardcoding a font or
 a colour:
 
@@ -78,8 +77,8 @@ a colour:
 | `Dim` | 20px, off-white | secondary text |
 | `ValuePositive` / `ValueWarning` / `ValueNegative` / `ValueTimer` | light green / light orange / light red / gold | complete, nearly full, full, and running timers |
 
-Apply a style with `KelaApplyTextStyle(label, style)` for a plain label, or
-`KelaApplyEntryTextStyle(entryData, style)` for a gamepad list row. Row colours
+Apply a style with `KelaPadUI.ApplyTextStyle(label, style)` for a plain label, or
+`KelaPadUI.ApplyEntryTextStyle(entryData, style)` for a gamepad list row. Row colours
 live on the entry data, because the core row setup re-applies them on every
 refresh; calling `SetColor` straight on a row label is overwritten.
 
@@ -107,8 +106,8 @@ styles through `ZO_ColorDef:Colorize`.
 - `LibItemLink` is optional. Guard `LIB_ITEM_LINK`; other-quality rows are
   skipped when it is absent. The rows are built only when setting `7511` is on.
 - Do not re-add `KELA_RESEARCH_COMPAT`, the dead trait-tooltip replacement
-  block, `getTraitHeaderLine`, or `kelaGetSameTraitCount`. They were removed
-  after confirming the trait block was never assigned or called.
+  block, `getTraitHeaderLine`, or `kelaGetSameTraitCount`; the audit lists them
+  as removed references.
 
 ## Companion snapshot notes
 
@@ -152,7 +151,7 @@ styles through `ZO_ColorDef:Colorize`.
 - Clear cached guild-row arrays after hiding rows before rebuilding them; do not
   append the same controls on every tooltip refresh.
 - Other core overrides should be replaced only where a supported hook exists.
-- The future split and custom-control replacement are tracked in `TODO.md`.
+- Open trading-house items are listed in `TODO.md`.
 
 ## Localization
 
@@ -193,12 +192,14 @@ styles through `ZO_ColorDef:Colorize`.
    tooltip style.
 3. Keep the change focused. Do not mix cleanup, behavior changes, and
    main-menu color changes in one commit.
-4. Update `changelog.txt` and any affected docs. For a release, keep the newest
-   `major.minor.patch` changelog version, `## Version`, and `## AddOnVersion`
-   (`major*10000 + minor*100 + patch`) in sync; the audit checks all three.
-   Pre-2.5.0 changelog versions were assigned retrospectively. The file is also
-   the ESOUI changelog, so keep it a running log (`major.minor.patch - mm/dd/yyyy`
-   plus `- ` bullets, newest first) with no header text above the newest entry.
+4. While a version is in development, note each user-facing change as one bullet
+   in `docs/UNRELEASED.md`; `changelog.txt`, the version fields, and the release
+   docs change at release time (see AGENTS.md, "Release chores wait for the
+   release"). At release, keep the newest `major.minor.patch` changelog version,
+   `## Version`, and `## AddOnVersion` (`major*10000 + minor*100 + patch`) in
+   sync; the audit checks all three. `changelog.txt` is also the ESOUI changelog:
+   a running log (`major.minor.patch - mm/dd/yyyy` plus `- ` bullets, newest
+   first) with no header text above the newest entry.
 5. Add deferred or risky work to `TODO.md`; do not leave untracked
    `TODO`/`FIXME` markers in Lua/XML.
 6. Run the static audit:
@@ -227,8 +228,7 @@ The game uses the same convention: it defines `SI_ITEMTRAITTYPE0`,
 `GetString("SI_ITEMTRAITTYPE", traitType)`.
 
 A broken lookup renders as *nothing at all*, which looks exactly like a missing
-font or a wrong colour, so this cost several rounds of styling changes on the
-trait research page before the real cause was found. When a label is blank:
+font or a wrong colour. When a label is blank:
 
 1. grep for `GetString\("KELA_` and fix the call before touching any styling;
 2. only then consider the font, the colour, or the control's size.
@@ -265,8 +265,7 @@ Watch the argument order: `SetTextureCoords` takes
 `(left, right, top, bottom)`, which is *not* the order the XML
 `<TextureCoords left top right bottom>` attributes are written in. Passing the
 XML order to the call silently produces zero-width or zero-height coordinates,
-which renders nothing at all — it blanked every marker in the trait research
-table until the order was fixed.
+which renders nothing at all.
 
 ### Do not hook protected dialog show functions
 
@@ -293,13 +292,6 @@ Attempt to access a private function 'CancelTaskbarWindowFlash' from insecure co
 The callstack became untrusted 3 stack frame(s) from the top.
 ```
 
-This is exactly what the ready-check error was (10/23/2026): the fix was
-deleting the dead confirmation-dialog hooks in
-`kpui_features/tradinghouse/kpui_tradinghouse_hooks.lua`. The
-"reload, then accept a ready check" test passed afterwards. Quick Access later
-reintroduced the error by showing its own gamepad dialog; it now lives in the
-main menu, so that path no longer touches the pool.
-
 Instead of hooking:
 
 - decorate dialog data from a `setup` function owned by the dialog table you
@@ -316,13 +308,13 @@ own keybind group (passing `KEYBIND_STRIP:GetTopKeybindStateIndex()`), or use an
 add-on scene. A reload clears an already-poisoned pool.
 
 `kpui_core/kpui_dialogs.lua` does this for every add-on dialog. Register with
-`KelaRegisterGamepadDialog(name, info)` instead of
+`KelaPadUI.RegisterGamepadDialog(name, info)` instead of
 `ZO_Dialogs_RegisterCustomDialog`: it takes the same dialog table, moves its
 `buttons` (same shape as core) into an add-on keybind group on the dialog's
 keybind state, and removes them when the dialog hides. Use
-`KelaRefreshGamepadDialogKeybinds(name)` in place of
+`KelaPadUI.RefreshGamepadDialogKeybinds(name)` in place of
 `ZO_GenericGamepadDialog_RefreshKeybinds`, and
-`KelaParametricSelectBackButtons(name)` for the usual Select/Back pair. The
+`KelaPadUI.ParametricSelectBackButtons(name)` for the usual Select/Back pair. The
 audit fails on `ZO_Dialogs_RegisterCustomDialog` anywhere else. Replacing an
 `ESO_Dialogs` entry that the core shows itself is unaffected.
 
@@ -375,20 +367,19 @@ array and `table.sort` with an explicit comparator.
 zone, class, level, and inventory reads at that point can be empty or stale.
 Setup at add-on load is intentional here so the gamepad UI exists before the
 first frame; keep it, but read character state in `EVENT_PLAYER_ACTIVATED` or
-lazily at first use. `KelaPadUI.unitName` was removed for this reason and had no
-readers.
+lazily at first use.
 
 ### Do not assume saved variables persist immediately
 
 ESO writes `KelaPadUIEnhanced_SV` on `/reloadui` and logout. Code cannot force a
 save, and a client crash loses everything since the last write.
 
-- The profile-less account bucket (`nil` profile in `ZO_SavedVars:NewAccountWide`)
-  is shared across NA, EU, and PTS, so settings and trading history mix
-  megaservers. Adding `GetWorldName()` later needs a migration; do not change it
-  casually.
+- Settings live in the profile-less account bucket (`ZO_SavedVars:NewAccountWide`
+  in `kpui_settings_gamepad.lua`), which NA, EU, and PTS share. Anything that
+  differs between megaservers goes under the server table (see "Saved data per
+  server"); do not add a top-level key for it.
 - `KELA_SETTINGS_DEFAULTS` is one shared table. Copy it before storing or
-  mutating (`KelaGetTableCopy`).
+  mutating (`KelaPadUI.GetTableCopy`).
 - Stored strings are length-capped by the client (about 2000 characters). Keep
   structured data as nested tables keyed by id, not serialized blobs.
 
@@ -420,18 +411,17 @@ feature plus the shared tooltip path.
 - `docs/MAINTENANCE.md` - architecture, load order, and validation workflow.
 - `docs/SETTINGS.md` - settings storage, IDs, and adding settings.
 - `docs/TRADING_HOUSE.md` - trading dependencies, modules, and history data.
-- `docs/main_menu_notes.md` - removed pause-menu notes and restoration guidance.
-- `TODO.md` - open work, completed cleanup history, and rated enhancement
-  candidates with implementation touchpoints and controller-glyph notes.
+- `TODO.md` - open and deferred work.
 
 ## Saved data per server
 
 `KelaPadUIEnhanced_SV` is account-wide, so NA, EU and PTS share it. Anything that differs between
 servers is kept under `KelaPadUIEnhanced_SV.servers[GetWorldName()]` and read through
 `KelaPadUI.GetServerSaved()` (the server's table) or `KelaPadUI.GetServerSavedTable(key, legacyKey)`
-(one table of it; `legacyKey` is where it used to be kept, and what is found there moves to the
-server the player is on the first time it is asked for). Today that is trade history (`buyingData`,
-`listingData`, guilds), companion progress and the learned daily reset time of day. Data keyed by
-character id (trait research, daily trackers, Products lists, rapport) needs no server key, because
-character ids are unique across the account. Settings, crafting favorites and Fight Stats history
-are meant to be shared. Do not add a top-level key for something that is server specific.
+(one table of it; `legacyKey` is the old top-level key, and its contents move to the server the
+player is on the first time it is asked for). Today that is trade history (`buyingData`,
+`listingData`, guilds), companion progress (`companionSnapshots`, rapport included) and the learned
+daily reset time of day. Data keyed by character id (trait research, daily trackers, Products lists)
+needs no server key, because character ids are unique across the account. Settings, crafting
+favorites (`craftFavorites`) and Fight Stats history (`fightStatsHistory`) are meant to be shared.
+Do not add a top-level key for something that is server specific.
