@@ -141,12 +141,12 @@ local dailyResetSeconds = nil
 local dailyResetValueControl = nil
 local dashboardPollCount = 0
 
--- Dungeon name from an Undaunted pledge quest name. The "Pledge: " prefix is
--- English only (tracked in the open-work list); shared with the dungeon finder.
-function KelaPadUI.GetPledgeDungeon(questName)
-    return string.match(questName or "", "^Pledge: (.+)$")
+-- Dungeon zone id of an Undaunted pledge quest, from its quest id (the same in every language).
+-- Shared with the dungeon finder; the ids are in kpui_data.lua.
+function KelaPadUI.GetPledgeZoneId(questId)
+    return KelaPadUI.PledgeQuestZones[questId]
 end
-local GetPledgeDungeon = KelaPadUI.GetPledgeDungeon
+local GetPledgeZoneId = KelaPadUI.GetPledgeZoneId
 
 -- The daily reset boundary.  GetTimedActivityTypeResetTimeS returns 0 on some
 -- realms, so the daily-login-reward timer is the primary source: a remaining
@@ -361,9 +361,9 @@ end
 local function ScanJournalDailyQuests()
     local data = { writs = 0, writIds = {}, archive = 0, archiveIds = {}, pledges = {} }
     for i = 1, GetNumJournalQuests() do
-        local name, _, _, _, activeStepTrackerOverrideText, completed, _, _, _, questType = GetJournalQuestInfo(i)
+        local _, _, _, _, activeStepTrackerOverrideText, completed, _, _, _, questType = GetJournalQuestInfo(i)
         if questType == QUEST_TYPE_UNDAUNTED_PLEDGE then
-            local dungeon = GetPledgeDungeon(name)
+            local dungeon = GetPledgeZoneId(GetJournalQuestId(i))
             if dungeon then
                 if activeStepTrackerOverrideText and activeStepTrackerOverrideText ~= "" then
                     data.pledges[dungeon] = "turnin"
@@ -396,7 +396,7 @@ end
 local function GetTodayPledges(journal)
     local pledges = KelaPadUI.GetPledgeReport and KelaPadUI.GetPledgeReport(true) or {}
     for _, pledge in ipairs(pledges) do
-        pledge.state = journal.pledges[pledge.dungeon]
+        pledge.state = journal.pledges[pledge.zoneId]
     end
     return pledges
 end
@@ -480,7 +480,7 @@ local function GetUndauntedText()
     local complete = 0
     if dailyPledgeState then
         for _, pledge in ipairs(todaysPledges) do
-            if dailyPledgeState.ids[pledge.dungeon] then
+            if dailyPledgeState.ids[pledge.zoneId] then
                 complete = complete + 1
             end
         end
@@ -508,7 +508,7 @@ local function GetPledgeStatusText(index)
         return nil
     end
 
-    if dailyPledgeState and dailyPledgeState.ids[pledge.dungeon] then
+    if dailyPledgeState and dailyPledgeState.ids[pledge.zoneId] then
         return GetString(KELA_DASHBOARD_VALUE_COMPLETE), colors.COLOR_LIGHT_GREEN
     end
     if pledge.state == "turnin" then
@@ -1077,7 +1077,7 @@ local DASHBOARD_LAYOUT =
             { label = KELA_DASHBOARD_ESO_PLUS, value = GetESOPlusText },
             { label = KELA_DASHBOARD_LEVEL, value = GetLevelText },
             { label = KELA_DASHBOARD_CHAMPION_POINTS, value = GetChampionPointText },
-            { label = KELA_DASHBOARD_PVP_RANK, value = GetPvPRankText },
+            { label = KELA_DASHBOARD_PVP_RANK, value = GetPvPRankText, wideValue = true },
             { label = KELA_DASHBOARD_RESEARCH, value = GetResearchText, countdown = true },
             { label = KELA_DASHBOARD_SKYSHARDS, value = GetSkyshardText },
             { label = KELA_DASHBOARD_SKILL_POINTS, value = GetSkillPointText },
@@ -1193,7 +1193,7 @@ local function OnDailyQuestRemoved(eventCode, isCompleted, journalIndex, questNa
             changed = true
         end
     elseif IsDailyUndauntedPledgeQuest(questID) then
-        local dungeon = GetPledgeDungeon(questName)
+        local dungeon = GetPledgeZoneId(questID)
         if dungeon then
             local state = GetDailyState(DAILY_PLEDGES_SAVED_KEY, now, boundary)
             if state then
@@ -1327,13 +1327,19 @@ local function BuildDashboard()
     scroll:SetAnchor(BOTTOMRIGHT, dashboard, BOTTOMRIGHT, -ZO_GAMEPAD_CONTENT_INSET_X, 0)
     -- The template's own OnInitialized has already run ZO_Scroll_Initialize_Gamepad on it.
     ZO_Scroll_Gamepad_SetScrollIndicatorSide(scroll:GetNamedChild("ScrollIndicator"), dashboard:GetNamedChild("Background"), RIGHT)
+    -- The panel scrolls silently: the R-stick hint is not wanted here.
+    scroll:SetScrollIndicatorEnabled(false)
 
     -- Rows go in a holder that takes its width from the scroll area and its
     -- height from the rows, which is what the scroll extents are measured from.
+    -- The scroll extents are measured from the scroll child (resizeToFitDescendents),
+    -- so the rows must hang off it; rows on the scroll itself never overflow it.
     local scrollArea = scroll:GetNamedChild("Scroll")
-    local content = CreateControl("KelaDashboardScrollHolder", scrollArea, CT_CONTROL)
+    local scrollChild = scrollArea:GetNamedChild("Child")
+    scrollChild:SetAnchor(TOPRIGHT, scrollArea, TOPRIGHT)
+    local content = CreateControl("KelaDashboardScrollHolder", scrollChild, CT_CONTROL)
     content:SetAnchor(TOPLEFT)
-    content:SetAnchor(TOPRIGHT, scrollArea, TOPRIGHT)
+    content:SetAnchor(TOPRIGHT, scrollChild, TOPRIGHT)
     content:SetResizeToFitDescendents(true)
     built = true
 
@@ -1362,7 +1368,8 @@ local function BuildDashboard()
                 local lastRow = sectionControl
                 for _, row in ipairs(rows) do
                     controlIndex = controlIndex + 1
-                    local rowTemplate = (row.eventIndex or row.wideLabel) and "KelaDashboardEventRowTemplate" or "KelaDashboardRowTemplate"
+                    local rowTemplate = (row.eventIndex or row.wideLabel) and "KelaDashboardEventRowTemplate"
+                        or row.wideValue and "KelaDashboardWideValueRowTemplate" or "KelaDashboardRowTemplate"
                     local rowControl = CreateControlFromVirtual("KelaDashboardRow" .. controlIndex, content, rowTemplate)
                     rowControl:SetAnchor(TOPLEFT, lastRow, BOTTOMLEFT, 0, 0)
                     rowControl:SetAnchor(TOPRIGHT, lastRow, BOTTOMRIGHT, 0, 0)

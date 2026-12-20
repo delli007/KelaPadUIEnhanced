@@ -239,3 +239,67 @@ KelaPadUI.ArenaZoneIds =
     [1082] = true, -- Blackrose Prison
     [1227] = true, -- Vateshran Hollows
 }
+
+-- Undaunted pledge quest id -> the zone id of its dungeon. Quest and zone ids are the same in every
+-- language, so pledges match the dungeon finder (activity zone id) without comparing names. The quest
+-- ids are the game's own, read from the "Pledge: ..." quest names; zone ids are the finder dungeon zones.
+KelaPadUI.PledgeQuestZones = {
+	[5244] = 380, -- Banished Cells I
+	[5246] = 935, -- Banished Cells II
+	[5247] = 283, -- Fungal Grotto I
+	[5248] = 934, -- Fungal Grotto II
+	[5260] = 144, -- Spindleclutch I
+	[5273] = 936, -- Spindleclutch II
+	[5274] = 63, -- Darkshade Caverns I
+	[5275] = 930, -- Darkshade II
+	[5276] = 126, -- Elden Hollow I
+	[5277] = 931, -- Elden Hollow II
+	[5278] = 146, -- Wayrest Sewers I
+	[5282] = 933, -- Wayrest Sewers II
+	[5283] = 130, -- Crypt of Hearts I
+	[5284] = 932, -- Crypt of Hearts II
+	[5288] = 148, -- Arx Corinium
+	[5290] = 176, -- City of Ash I
+	[5291] = 449, -- Direfrost Keep
+	[5301] = 131, -- Tempest Island
+	[5303] = 22, -- Volenfell
+	[5305] = 38, -- Blackheart Haven
+	[5306] = 64, -- Blessed Crucible
+	[5307] = 31, -- Selene's Web
+	[5309] = 11, -- Vaults of Madness
+	[5381] = 681, -- City of Ash II
+	[5382] = 678, -- Imperial City Prison
+	[5431] = 688, -- White-Gold Tower
+	[5636] = 843, -- Ruins of Mazzatun
+	[5780] = 848, -- Cradle of Shadows
+	[6053] = 973, -- Bloodroot Forge
+	[6054] = 974, -- Falkreath Hold
+	[6154] = 1010, -- Scalecaller Peak
+	[6155] = 1009, -- Fang Lair
+	[6187] = 1052, -- Moon Hunter Keep
+	[6189] = 1055, -- March of Sacrifices
+	[6250] = 1080, -- Frostvault
+	[6252] = 1081, -- Depths of Malatar
+	[6350] = 1122, -- Moongrave Fane
+	[6352] = 1123, -- Lair of Maarselok
+	[6415] = 1152, -- Icereach
+	[6417] = 1153, -- Unhallowed Grave
+	[6506] = 1197, -- Stone Garden
+	[6508] = 1201, -- Castle Thorn
+	[6577] = 1228, -- Black Drake Villa
+	[6579] = 1229, -- The Cauldron
+	[6684] = 1267, -- Red Petal Bastion
+	[6686] = 1268, -- The Dread Cellar
+	[6741] = 1301, -- Coral Aerie
+	[6743] = 1302, -- Shipwright's Regret
+	[6836] = 1360, -- Earthen Root Enclave
+	[6838] = 1361, -- Graven Deep
+	[6897] = 1389, -- Bal Sunnar
+	[7028] = 1390, -- Scrivener's Hall
+	[7106] = 1470, -- Oathsworn Pit
+	[7156] = 1471, -- Bedlam Veil
+	[7236] = 1496, -- Exiled Redoubt
+	[7238] = 1497, -- Lep Seclusa
+	[7321] = 1551, -- Naj-Caldeesh
+	[7324] = 1552, -- Black Gem Foundry
+}

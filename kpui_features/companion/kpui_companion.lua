@@ -15,13 +15,13 @@ local function Set_Companion_Notifications()
 			return
 		end
 		if currentRapport < stopNotifyRapportLevel or previousRapport < stopNotifyRapportLevel then
-			CHAT_ROUTER:AddSystemMessage(zo_strformat(
+			CHAT_ROUTER:AddSystemMessage(KelaPadUI.Const.ChatLine(zo_strformat(
 				"<<1>> <<2>>: <<3>> <<4>>",
 				os.date("[%H:%M:%S]", GetTimeStamp()),
 				GetString(SI_COMPANION_OVERVIEW_RAPPORT),
 				GetCompanionName(companionId),
 				string.format("%+d (%d/%d)", currentRapport - previousRapport, currentRapport, maxRapport)
-			))
+			)))
 		end
 	end)
 end

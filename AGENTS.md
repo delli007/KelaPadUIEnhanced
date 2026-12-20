@@ -14,13 +14,21 @@ each one exists because the shortcut it forbids shipped a defect.
 - **The user tests in game; you do not ship.** Edit files in place, run the
   audit, then stop and ask the user to test. Commit or push only when the user
   says so. Split large work into phases and stop after each one.
-- **Release chores wait for the release.** While a version is in development,
-  do not run the translation script, edit the locale files, `changelog.txt`,
-  `README.md`, `README.bbcode`, or the version fields, and do not polish docs
-  for a feature that may still change. Add new strings to `en.lua` only (English
-  loads first, so a locale without them shows English) and keep the audit
-  passing. Note each user-facing change as one bullet in `docs/UNRELEASED.md`
-  instead. Do all of that in one pass when the user says it is time to release.
+- **Release chores wait for the release; translations wait for the commit.**
+  While a version is in development, do not edit `changelog.txt`, `README.md`,
+  `README.bbcode`, or the version fields, and do not polish docs for a feature
+  that may still change. Add new strings to `en.lua` only (English loads first,
+  so a locale without them shows English) and keep the audit passing. Note each
+  user-facing change as one bullet in `docs/UNRELEASED.md` instead. Do the
+  release chores in one pass when the user says it is time to release. When the
+  user asks for a commit, first run the translation script (see "Translations")
+  so the commit carries the new strings in every language; do not run it
+  before that.
+- **Diagnostics for a new feature.** While a new feature is being tested, keep
+  `kpui_core/kpui_diag.lua` enabled in the manifest (`/keladiag`), give the
+  feature a section there, and log its steps through LibDebugLogger. Remove the
+  extra logging and disable `kpui_diag.lua` again when the feature is committed
+  or cancelled.
 - **Prove every API exists before using it.** The base-game UI source is at
   `..\..\..\esoui-sourcecode\esoui` (read-only) and the full API list is
   `..\..\..\esoui-sourcecode\ESOUIDocumentation.txt`. Grep both. Things that
@@ -156,7 +164,7 @@ each one exists because the shortcut it forbids shipped a defect.
   left and a sortable core gamepad table on the right for any data source,
   with `SearchFilter` / `ChoiceFilter` / `ToggleFilter` builders; the Loot Log,
   Collectibles Tracker, Raidificator, and Character Knowledge screens use it),
-  `KelaPadUI.GetDailyResetBoundary` and `KelaPadUI.GetPledgeDungeon` (dashboard),
+  `KelaPadUI.GetDailyResetBoundary` and `KelaPadUI.GetPledgeZoneId` (dashboard),
   `KelaPadUI.DungeonInfo.Get(zoneId)` and `KelaPadUI.DungeonPanel`
   (`kpui_features/dungeon_finder/`: a dungeon's monster set, style pages, armor
   sets and achievements from LibSets and the game's collections, and the pooled

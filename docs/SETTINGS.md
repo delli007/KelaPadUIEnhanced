@@ -93,6 +93,7 @@ that ID. `KELA_LEGACY_SETTING_IDS` lists IDs removed from saved values at load.
 | `7418` | `KelaPadUI.Setting.PANEL_FEATURES_FIGHT_STATS` | `true` |
 | `7419` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_PVE` | `true` |
 | `7423` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND` | `false` |
+| `7426` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_ENDLESS` | `true` |
 | `7420` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS` | `true` |
 | `7421` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT` | `10` (fights, 1-40) |
 | `7422` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG` | `false` |
@@ -102,8 +103,9 @@ that ID. `KELA_LEGACY_SETTING_IDS` lists IDs removed from saved values at load.
   - `7418` is the master toggle and needs LibCombat. The rows below it follow it
     (`enabled` is a function) and fire `KELA_FIGHT_STATS_SETTINGS_CHANGED`, so
     changes apply without a reload.
-  - `7419` records PvE fights in instances: group dungeons, trials, arenas, the
-    Infinite Archive, and houses. `7423` (off by default) records the open world,
+  - `7426` records the Infinite Archive on its own (content `endless`).
+  - `7419` records PvE fights in instances: group dungeons, trials, arenas,
+    and houses. `7423` (off by default) records the open world,
     delves, and public dungeons (content `overland`) on their own, because those
     fights are short and would push others out of the list (`IsPveRecorded`). The
     game reports delves and public dungeons as dungeons; only a group dungeon has a
@@ -134,6 +136,7 @@ that ID. `KELA_LEGACY_SETTING_IDS` lists IDs removed from saved values at load.
 | `7411` | `KelaPadUI.Setting.PANEL_FEATURES_PS5_BUTTONS` | `false` |
 | `7412` | `KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS` | `true` |
 | `7425` | `KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES` | `true` |
+| `7427` | `KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM` | `true` |
 
 `7414` is in the Features block but shows on the Journals and Browsers panel.
 

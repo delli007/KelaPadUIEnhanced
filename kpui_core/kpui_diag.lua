@@ -366,7 +366,7 @@ local function KelaRunDiagnostics()
 
 		local report = KelaPadUI.GetPledgeReport and KelaPadUI.GetPledgeReport(true) or {}
 		for _, entry in ipairs(report) do
-			local saved = state and type(state.ids) == "table" and state.ids[entry.dungeon]
+			local saved = state and type(state.ids) == "table" and state.ids[entry.zoneId]
 			log("pledge=%s | giver=%s | complete=%s", tostring(entry.dungeon), tostring(entry.giver), tostring(saved ~= nil))
 		end
 
