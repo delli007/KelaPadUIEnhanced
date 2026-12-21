@@ -101,14 +101,16 @@ local function Claim(activity)
 	end
 end
 
--- Claims every completed challenge the game itself would prompt for.
+-- Claims every completed challenge that can be claimed. The game's "excluded from the HUD claim
+-- prompt" flag is not checked: a challenge that never shows the prompt (the daily login challenge,
+-- claimable again after every reset and never fully claimed) must still be claimed.
 function ClaimReady()
 	local manager = TIMED_ACTIVITIES_MANAGER
 	if not manager then
 		return
 	end
 	for _, activity in manager:ActivitiesIterator() do
-		if activity:CanClaim() and not activity:IsLocked() and not activity:IsExcludedFromHUDClaimPrompt() then
+		if activity:CanClaim() and not activity:IsLocked() then
 			Claim(activity)
 		end
 	end
