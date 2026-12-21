@@ -382,6 +382,10 @@ The panel sits below Account-Wide Settings. `7811` is retired.
 - The bar is a gamepad status bar (`ZO_GamepadStatusBarMedium`) on a dark track. It
   drains while the global cooldown runs, and reads the cooldown's length from
   `GetSlotCooldownInfo` (the entry with the global flag), so nothing is hard-coded.
+- A skill with a cast or channel time longer than the global cooldown keeps the bar running for
+  that whole time: `EVENT_ACTION_SLOT_ABILITY_USED` reads the time from `GetAbilityCastInfo` for
+  the used slot (channeled or not), and an interrupt on the player (`ACTION_RESULT_INTERRUPT`) or
+  using another skill ends it.
 - It shows only in combat and while the HUD is showing (`ACTION_BAR_FRAGMENT`), so it
   hides with the ability bar.
 
