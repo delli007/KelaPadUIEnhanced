@@ -13,3 +13,4 @@ these bullets become the new `changelog.txt` entry and the list is emptied.
 - Fight Stats: the Infinite Archive has its own "Record Infinite Archive fights" setting, separate from Record PvE fights.
 - Sets: the set type always lists Light, Medium and Heavy in that order, the shown item and the links sent to chat no longer change between runs, and the request dialog no longer piles up handlers each time it opens.
 - Tamriel Tomes: completed challenges are claimed automatically (setting: Auto-claim Tome challenges), with a short system chat line saying what was claimed, what it gave, and any new Tome level.
+- Companions: the rapport sources are now a table of rapport amount, action and cooldown, translated into every language, with updated UESP data.

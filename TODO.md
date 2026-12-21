@@ -10,4 +10,3 @@ and remove it here.
 
 ## Smaller items
 
-- English-only text in code: the `CompanionData` rows in `kpui_data/kpui_data.lua`.

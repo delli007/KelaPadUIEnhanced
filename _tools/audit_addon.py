@@ -195,6 +195,7 @@ LOCALIZATION_USE = re.compile(
 )
 DYNAMIC_STRING_PREFIXES = (
     "KELA_SETTINGSYSTEMPANEL",  # categories build keys with the panel id
+    "KELA_COMPANION_ACT",  # rapport source rows name their text by number
     "KELA_SETSBONUSGROUP",
     "KELA_SETSBOUND",
     "KELA_SETSOBTAINABLE",
