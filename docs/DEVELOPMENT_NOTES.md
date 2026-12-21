@@ -25,7 +25,18 @@ with `docs/MAINTENANCE.md` and `TODO.md`.
   - `kpui_tradinghouse_gamepad.xml`
   - `kpui_trading_history.lua`
 - Static trial and companion data lives in `kpui_data/kpui_data.lua`; keep
-  large data tables out of feature modules.
+  large data tables out of feature modules. Companion rapport sources are rows
+  `{ amount, action, cooldown }`: the action is the number of a
+  `KELA_COMPANION_ACT<n>` string in `en.lua` (translated like any string; the prefix is in
+  `DYNAMIC_STRING_PREFIXES`) and the cooldown is `"none"`, `"unknown"`, `"daily"`, `"once"`,
+  seconds, or a table (see the comment above `KelaPadUI.CompanionData`). The source is UESP
+  (Online:Companions, CC BY-SA 2.5). The tooltip builds the table from sections styled
+  `kelaRapport*` (`kpui_tooltip_styles.lua`); cooldowns of 20 hours or more read Daily.
+- Undaunted pledge quests are matched by quest id: `KelaPadUI.PledgeQuestZones` maps each pledge
+  quest id to its dungeon zone id, the id the dungeon finder rows carry. Never match quest or
+  dungeon names; they differ between languages and data sources.
+- Lines written to system chat start with the colored `[KPUI]` prefix
+  (`KelaPadUI.Const.ChatLine`).
 - Keep the manifest order. Trading-house modules load before
   `kpui_features/kpui_info_tooltip.lua`.
 
@@ -161,7 +172,7 @@ styles through `ZO_ColorDef:Colorize`.
 - The manifest loads `kpui_lang/en.lua`, then `kpui_lang/$(language).lua`.
   English clients load `en.lua` twice; other clients override the English text
   with `SafeAddString(KELA_ID, "...", 0)`.
-- Regenerate the shipped translations from `en.lua`:
+- Regenerate the shipped translations from `en.lua` when a commit is requested (not before):
 
   ```powershell
   python _tools\translate_kpui_lang.py --all

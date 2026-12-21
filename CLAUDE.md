@@ -6,7 +6,7 @@ method" once per session; read other sections only when the task touches them).
 
 ## Rules that matter most
 - User tests in game. Edit, run `python _tools\audit_addon.py`, then stop. Never commit/push unless asked.
-- In development, do NOT touch locale files (except `kpui_lang/en.lua`), changelog, README*, or versions. Exception: when the user asks for a commit, first run `python _tools\translate_kpui_lang.py --all` (see AGENTS.md "Translations"). While testing a new feature keep `kpui_diag.lua` enabled (`/keladiag`) with a section for it; remove the extra logging and disable it again at commit or cancel. Log user-facing
+- In development, do NOT touch locale files (except `kpui_lang/en.lua`), changelog, README*, or versions. Exception: when the user asks for a commit, first run `python _tools\translate_kpui_lang.py --all` (see AGENTS.md "Strings"). While testing a new feature keep `kpui_diag.lua` enabled (`/keladiag`) with a section for it; remove the extra logging and disable it again at commit or cancel. Log user-facing
   changes as one bullet in `docs/UNRELEASED.md`.
 - Large code changes: propose first and ask. Split big work into phases.
 - Prove every API/constant/font exists by grepping the base game (below) before use. Missing globals are silent `nil`.

@@ -36,7 +36,7 @@ Rules are marked **R** and best practices **BP**, as the thread does.
 | `APIVersion` is current, at most two values | R | `101051`. |
 | One global table | BP | After `dc96600`..`9006115`, the only globals are listed below this table. `lua_names.py` fails on any other. |
 | `EVENT_ADD_ON_LOADED` checks the add-on name and unregisters | BP | `KelaPadUI.lua`. |
-| No "add-on loaded" chat message | BP | Diagnostics go to LibDebugLogger. Chat output only answers `/pledges` and `/keladiag`. |
+| No "add-on loaded" chat message | BP | Diagnostics go to LibDebugLogger. Chat output only answers `/pledges` and `/keladiag`, or is a local system line behind a setting (rapport changes `7424`, Tome claims `7427`). Those lines start with a colored `[KPUI]` (`KelaPadUI.Const.ChatLine`). |
 | No keybinds used up | BP | The add-on has no `bindings.xml`. |
 | Character data keyed by character id | BP | Companion, trait research, dashboard and Character Knowledge use `GetCurrentCharacterId()`. |
 | Server-specific data split by server | BP | Trading history is keyed by `GetWorldName()`. |

@@ -94,6 +94,8 @@ imported. Export anything you need from them before deleting those folders.
   keeping the normal paginated results.
 - Tracks buying, listing, and removal history per server, with retention cleanup on load.
 - Adds ATT guild statistics and guild colors to trading tooltips.
+- Marks guilds that have a hired trader with the guild trader icon in the guild
+  list, and shows where the trader is in the guild store tooltip.
 
 ### Sets browser
 
@@ -167,7 +169,8 @@ imported. Export anything you need from them before deleting those folders.
 
 - Shows companion level, rapport, and active-companion details when talking to a
   companion.
-- Adds rapport stages and sources to the companion tooltip.
+- Adds rapport stages and a table of rapport sources (amount, action and cooldown)
+  to the companion tooltip, in every supported language.
 - Adds the passive perk and its description, level and XP, rapport progress and
   tier, and equipped gear with weight and trait to the gamepad
   Collections > Allies > Companions tooltip, so off-duty companions can be
@@ -187,8 +190,19 @@ imported. Export anything you need from them before deleting those folders.
 - Shows each dungeon's monster mask and shoulder style pages, its monster set
   pieces (greyed out until collected), how many pieces of each armor set you have,
   and your achievements for it, without scrolling.
-- Tracks Undaunted pledges for the current character and reset day.
+- Tracks Undaunted pledges for the current character and reset day. Pledges are
+  recognised by quest and dungeon, so they work in every game language.
 - `/pledges` (or `/pledge`) prints the current pledge status in chat.
+
+### Tamriel Tomes challenges
+
+- Claims a Tomes challenge as soon as it can be claimed, so the claim prompt does
+  not stay on screen, and again for each further level of the same challenge.
+  Challenges that were ready when you logged in are claimed once the character
+  has loaded.
+- Each claim prints a colored `[KPUI]` line in your chat window that only you see:
+  the challenge, what it gave, how many levels you have claimed, and a line when
+  the Tome reaches a new page. Turn it off with Auto-claim Tome challenges.
 
 ### Chat tools
 
@@ -357,8 +371,9 @@ for any character on the server you are playing.
   an enemy count toward your penetration and critical damage like your own.
 - Buffs and debuffs are recognised in every game language.
 - PvE fights are recorded one by one: group dungeons, trials, arenas, the
-  Infinite Archive, and houses with Record PvE fights, and the open world,
-  delves, and public dungeons with Record overland fights (off by default). A
+  and houses with Record PvE fights, the Infinite Archive with Record Infinite
+  Archive fights, and the open world, delves, and public dungeons with Record
+  overland fights (off by default). A
   battleground is recorded as one entry when the match ends. Cyrodiil, Imperial
   City, Vengeance, and Jerall Pass are never recorded, so the game stays smooth
   there.
@@ -454,7 +469,8 @@ All settings live in the KelaPadUI section of the gamepad settings menu. They ar
 stored account-wide in `KelaPadUIEnhanced_SV`.
 
 - Feature toggles for companion info, dungeon finder, chat tools, map rally,
-  additional gamepad filters, crafting favorites and Products, antiquity lead
+  additional gamepad filters, crafting favorites and Products, Tome challenge
+  auto-claim, antiquity lead
   details, main-menu quick access, the dashboard, PersonalAssistant junk and
   banking rules, and the PS5 button map.
 - Fixes and Patches toggles for the group menu fix and the U51 battleground
@@ -465,7 +481,7 @@ stored account-wide in `KelaPadUIEnhanced_SV`.
   timer style) and the attribute bar shift.
 - Journals and Browsers toggles for the sets browser, the trait research
   matrix, Character Knowledge, Loot Log, Collectibles Tracker, and Raidificator.
-- Fight Stats: the screen itself, PvE, overland and battleground recording, the
+- Fight Stats: the screen itself, PvE, Infinite Archive, overland and battleground recording, the
   number of fights kept, and the full fight log.
 - Settings that work with other add-ons list them in their help text, each
   marked found or not found (or, for add-ons that turn a feature off, loaded or

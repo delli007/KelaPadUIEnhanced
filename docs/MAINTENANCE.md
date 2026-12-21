@@ -30,10 +30,11 @@ update. For the compact maintenance checklist and recurring pitfalls, see
 | `kpui_features/fixes/` | Base-game fixes: the group menu panel leak and the U51 battleground fixes. |
 | `kpui_features/filters/` | Additional gamepad set, recipe, and achievement filters. |
 | `kpui_features/mainmenu/` | Main-menu entry, dashboard, and Quick Access. |
-| `kpui_features/companion/` | Companion menu and Collections tooltip information. |
+| `kpui_features/companion/` | Companion menu (rapport sources table) and Collections tooltip information. |
+| `kpui_features/kpui_tome_claim.lua` | Claims Tamriel Tomes challenges when they can be claimed and reports each claim in system chat. |
 | `kpui_features/tradinghouse/` | Trading-house tooltips, hooks, custom XML, and trading history. |
 | `kpui_lang/` | English source strings in `en.lua`, plus generated `de.lua`, `fr.lua`, `ru.lua`, `jp.lua`, `es.lua`, and `zh.lua` loaded through `$(language)`. |
-| `kpui_data/` | Static trial, companion, fight-effect, and generated antiquity-lead data used by feature modules. |
+| `kpui_data/` | Static trial, companion (rapport sources, pledge quest ids), fight-effect, and generated antiquity-lead data used by feature modules. |
 | `docs/` | Maintenance, development, settings, trading-house, release, and ESOUI rules notes. |
 | `_tools/audit_addon.py` | Static identity, manifest, XML, string, optional-library, `SI_*` assignment, and removed-reference audit. |
 | `_tools/package_addon.py` | Builds and verifies the ESOUI-ready zip in `dist/`. |
@@ -98,6 +99,7 @@ The Features category contains reload-gated toggles:
 | Map rally point | on |
 | Additional gamepad filters | on |
 | Crafting favorites | on |
+| Auto-claim Tome challenges | on |
 | Antiquity lead details | on |
 | Main-menu quick access | on |
 | Main-menu daily dashboard | on |
@@ -116,7 +118,7 @@ built:
 | Loot Log | on |
 | Collectibles Tracker | on |
 | Raidificator | on |
-| Fight Stats screen (its own category, `7305`) | on; PvE and battlegrounds on, overland off; fights kept 10; full fight log off |
+| Fight Stats screen (its own category, `7305`) | on; PvE, Infinite Archive and battlegrounds on, overland off; fights kept 10; full fight log off |
 
 Settings that depend on another add-on list it in their help text with a live
 status (see `addons` in `docs/SETTINGS.md`). To check it, open the help for
@@ -598,8 +600,7 @@ Python, build, editor, and OS artifacts.
 ## Known deferred work
 
 `TODO.md` is the source of truth. Its sections are `Waiting on an in-game check`,
-`Open work` (removing the seven frozen legacy XML files, and matching pledge
-status by quest or zone ID instead of the English prefix), and `Smaller items`.
+`Open work` (removing the seven frozen legacy XML files).
 Ongoing maintenance also includes:
 
 - verifying tooltip overrides against new core styles after each ESO update;

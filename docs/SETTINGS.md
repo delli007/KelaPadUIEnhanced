@@ -140,6 +140,11 @@ that ID. `KELA_LEGACY_SETTING_IDS` lists IDs removed from saved values at load.
 
 `7414` is in the Features block but shows on the Journals and Browsers panel.
 
+- `7427` (auto-claim Tome challenges) is reload-gated. It claims a Tamriel Tomes challenge (a timed
+  activity) as soon as it can be claimed, on each progress update and after each claim for the next
+  level, and once after login. Each claim prints one colored `[KPUI]` system line with the game's
+  "Claimed: x / y" text, and a line when the Tome reaches a new page
+  (`kpui_features/kpui_tome_claim.lua`).
 - `7424` (rapport changes in chat) follows the Companion information toggle and
   applies at once: the rapport handler reads it each time it would print. The line
   is a local system message (`CHAT_ROUTER:AddSystemMessage`) that only the player sees.

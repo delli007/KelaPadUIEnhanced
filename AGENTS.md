@@ -21,7 +21,7 @@ each one exists because the shortcut it forbids shipped a defect.
   so a locale without them shows English) and keep the audit passing. Note each
   user-facing change as one bullet in `docs/UNRELEASED.md` instead. Do the
   release chores in one pass when the user says it is time to release. When the
-  user asks for a commit, first run the translation script (see "Translations")
+  user asks for a commit, first run the translation script (see "Strings" below)
   so the commit carries the new strings in every language; do not run it
   before that.
 - **Diagnostics for a new feature.** While a new feature is being tested, keep
@@ -73,8 +73,8 @@ each one exists because the shortcut it forbids shipped a defect.
   `KPUI_SECTION_GAP` in `kpui_tradinghouse_shared.lua`).
 - **Settings rows may use functions.** A row's `enabled` or `visible` can be a
   function; read `enabled` through `KelaIsSettingEnabled(data)`.
-- **Strings:** add to `en.lua`. At release time (not before; see "Release
-  chores wait for the release"), run
+- **Strings:** add to `en.lua`. When the user asks for a commit (not before; see
+  "Release chores wait for the release; translations wait for the commit"), run
   `python _tools\translate_kpui_lang.py --all` and
   `python _tools\translate_kpui_lang.py --check --all`. Read the new lines in
   the other locale files: machine translation turned "characters" into

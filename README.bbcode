@@ -73,6 +73,7 @@ Settings and trading history are preserved: the original's [font=Courier New][co
   [*] Adds a known-item filter and price-effect filter to guild-store searches while keeping the normal paginated results.
   [*] Tracks buying, listing, and removal history per server, with retention cleanup on load.
   [*] Adds ATT guild statistics and guild colors to trading tooltips.
+  [*] Marks guilds that have a hired trader with the guild trader icon in the guild list, and shows where the trader is in the guild store tooltip.
 [/list]
 
 [size=2][b][color=#C49A45]Sets browser[/color][/b][/size]
@@ -126,7 +127,7 @@ Settings and trading history are preserved: the original's [font=Courier New][co
 
 [list]
   [*] Shows companion level, rapport, and active-companion details when talking to a companion.
-  [*] Adds rapport stages and sources to the companion tooltip.
+  [*] Adds rapport stages and a table of rapport sources (amount, action and cooldown) to the companion tooltip, in every supported language.
   [*] Adds the passive perk and its description, level and XP, rapport progress and tier, and equipped gear with weight and trait to the gamepad Collections > Allies > Companions tooltip, so off-duty companions can be inspected.
   [*] Slotted skills and the ultimate are recorded with the build but are not displayed for now.
   [*] Rapport changes can show as a line in your chat window that only you see; turn it off with Rapport changes in chat.
@@ -138,8 +139,15 @@ Settings and trading history are preserved: the original's [font=Courier New][co
 [list]
   [*] Colors the dungeon with your active pledge in the dungeon finder: blue while the pledge is active, green once it is ready to turn in.
   [*] Shows each dungeon's monster mask and shoulder style pages, its monster set pieces (greyed out until collected), how many pieces of each armor set you have, and your achievements for it, without scrolling.
-  [*] Tracks Undaunted pledges for the current character and reset day.
+  [*] Tracks Undaunted pledges for the current character and reset day. Pledges are recognised by quest and dungeon, so they work in every game language.
   [*] [font=Courier New][color=#4682B4]/pledges[/color][/font] (or [font=Courier New][color=#4682B4]/pledge[/color][/font]) prints the current pledge status in chat.
+[/list]
+
+[size=2][b][color=#C49A45]Tamriel Tomes challenges[/color][/b][/size]
+
+[list]
+  [*] Claims a Tomes challenge as soon as it can be claimed, so the claim prompt does not stay on screen, and again for each further level of the same challenge. Challenges that were ready when you logged in are claimed once the character has loaded.
+  [*] Each claim prints a colored [font=Courier New][color=#4682B4][KPUI][/color][/font] line in your chat window that only you see: the challenge, what it gave, how many levels you have claimed, and a line when the Tome reaches a new page. Turn it off with Auto-claim Tome challenges.
 [/list]
 
 [size=2][b][color=#C49A45]Chat tools[/color][/b][/size]
@@ -219,7 +227,7 @@ Shows every crafting research trait against every research line, on one page, fo
   [/list]
   [*] Weapon and spell versions of a buff count as one, at the higher of the two, as the game counts weapon and spell damage and critical: Major Brutality and Major Sorcery, Major Savagery and Major Prophecy. Debuffs your group puts on an enemy count toward your penetration and critical damage like your own.
   [*] Buffs and debuffs are recognised in every game language.
-  [*] PvE fights are recorded one by one: group dungeons, trials, arenas, the Infinite Archive, and houses with Record PvE fights, and the open world, delves, and public dungeons with Record overland fights (off by default). A battleground is recorded as one entry when the match ends. Cyrodiil, Imperial City, Vengeance, and Jerall Pass are never recorded, so the game stays smooth there.
+  [*] PvE fights are recorded one by one: group dungeons, trials, arenas, the and houses with Record PvE fights, the Infinite Archive with Record Infinite Archive fights, and the open world, delves, and public dungeons with Record overland fights (off by default). A battleground is recorded as one entry when the match ends. Cyrodiil, Imperial City, Vengeance, and Jerall Pass are never recorded, so the game stays smooth there.
   [*] Record full fight log (off by default) saves every combat event of your three newest fights with them, for anyone helping to check Fight Stats' numbers.
   [*] Fights kept sets how many Fight Stats remembers (10 by default). Combat Metrics keeps its own history with its own setting. Its help text estimates the memory used. When the list is full, trash pulls make room before boss fights and battleground matches do, so a run of trash never pushes your boss fights out.
   [*] In the fight list, boss fights are amber, battleground matches blue, and other fights grey.
@@ -280,12 +288,12 @@ Shows every crafting research trait against every research line, on one page, fo
 All settings live in the KelaPadUI section of the gamepad settings menu. They are stored account-wide in [font=Courier New][color=#4682B4]KelaPadUIEnhanced_SV[/color][/font].
 
 [list]
-  [*] Feature toggles for companion info, dungeon finder, chat tools, map rally, additional gamepad filters, crafting favorites and Products, antiquity lead details, main-menu quick access, the dashboard, PersonalAssistant junk and banking rules, and the PS5 button map.
+  [*] Feature toggles for companion info, dungeon finder, chat tools, map rally, additional gamepad filters, crafting favorites and Products, Tome challenge auto-claim, antiquity lead details, main-menu quick access, the dashboard, PersonalAssistant junk and banking rules, and the PS5 button map.
   [*] Fixes and Patches toggles for the group menu fix and the U51 battleground fixes.
   [*] Account-wide sharing of the game's Camera, Interface, Nameplates, Social, and Combat options.
   [*] Ability bar enhancements (stack counts, expiry warning, back row height and timer style) and the attribute bar shift.
   [*] Journals and Browsers toggles for the sets browser, the trait research matrix, Character Knowledge, Loot Log, Collectibles Tracker, and Raidificator.
-  [*] Fight Stats: the screen itself, PvE, overland and battleground recording, the number of fights kept, and the full fight log.
+  [*] Fight Stats: the screen itself, PvE, Infinite Archive, overland and battleground recording, the number of fights kept, and the full fight log.
   [*] Settings that work with other add-ons list them in their help text, each marked found or not found (or, for add-ons that turn a feature off, loaded or not loaded).
   [*] Trading master toggle, ATT analysis period, and per-surface tooltip toggles for the guild store, bank, vendors, and crafting stations.
   [*] Guild statistics, ATT price information, listing rows, quality rows, production rows, and crafting-component rows.

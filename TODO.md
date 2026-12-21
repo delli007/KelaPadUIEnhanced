@@ -7,6 +7,3 @@ and remove it here.
 
 - Remove the seven frozen legacy XML files by porting their controls to Lua, and delete each
   entry from `XML_ALLOWLIST` in `_tools/audit_addon.py` as it goes.
-
-## Smaller items
-
