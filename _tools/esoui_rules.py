@@ -544,8 +544,12 @@ def check_object_hooks() -> list[Finding]:
 # Each one reproduces a finding of that review, or a class of it.
 # ---------------------------------------------------------------------------
 
+NO_SOURCE = "base-game source not found"
+NO_DEPENDENCIES = "required add-ons not installed"
+
+
 def skipped(rule: str, what: str) -> Finding:
-    return Finding(rule, "warn", "esoui-sourcecode", f"base-game source not found; {what} skipped")
+    return Finding(rule, "warn", "esoui-sourcecode", f"{NO_SOURCE}; {what} skipped")
 
 
 def blank_comment(match: re.Match) -> str:
@@ -1013,6 +1017,12 @@ def known_elsewhere() -> set[str]:
     return _known_elsewhere_cache
 
 
+def dependencies_installed() -> bool:
+    """Whether the required add-ons are in the folders next to this one (they are not on GitHub)."""
+    required = [re.split(r"[<>=]", entry)[0] for entry in manifest_fields().get("DependsOn", "").split()]
+    return all((ADDONS / name).is_dir() for name in required)
+
+
 def check_guard_names() -> list[Finding]:
     """An existence test on a name that either always exists or exists nowhere.
 
@@ -1026,7 +1036,11 @@ def check_guard_names() -> list[Finding]:
     api = api_names()
     deferred = base_deferred_names()
     elsewhere = known_elsewhere()
+    # Without the add-ons' own files, a name from one of them cannot be told from a mistake.
+    can_judge_unknown = dependencies_installed()
     findings = []
+    if not can_judge_unknown:
+        findings.append(Finding("guards", "warn", "AddOns", f"{NO_DEPENDENCIES}; test for undefined names skipped"))
     for path in shipped_files(".lua"):
         text = read(path)
         # Capitalised locals and parameters are not globals.
@@ -1052,7 +1066,7 @@ def check_guard_names() -> list[Finding]:
                     findings.append(Finding("guards", "error", where,
                                             f"{name} is a documented API name, defined before any add-on loads: "
                                             "the test is always true; remove it"))
-                elif name not in deferred and name not in elsewhere:
+                elif can_judge_unknown and name not in deferred and name not in elsewhere:
                     findings.append(Finding("guards", "error", where,
                                             f"{name} is not defined by the base game as a global, by this add-on, "
                                             "or by a dependency, so the test is always false; check it in game "
@@ -1222,11 +1236,12 @@ def run_checks() -> list[Finding]:
 def audit_result() -> tuple[list[str], list[str]]:
     """Hard rule failures as audit error lines, and the checks that could not run.
 
-    A check that needs the base-game source is skipped, with a warning, when that source is
-    missing. The audit must say so: "clean" is not the same as "not checked"."""
+    A check that needs the base-game source or the required add-ons is skipped, with a warning,
+    when they are missing. The audit must say so: "clean" is not the same as "not checked"."""
     findings = run_checks()
     errors = ["ESOUI " + f.line() for f in findings if f.level == "error"]
-    skipped = sorted({f.rule for f in findings if f.level == "warn" and "base-game source not found" in f.message})
+    skipped = sorted({f"{f.rule} ({reason})" for f in findings for reason in (NO_SOURCE, NO_DEPENDENCIES)
+                      if f.level == "warn" and reason in f.message})
     return errors, skipped
 
 

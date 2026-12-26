@@ -925,7 +925,7 @@ def main():
         )
     print("ESOUI rules: {}".format("{} violation(s)".format(len(esoui_errors)) if esoui_errors else "clean"))
     if esoui_skipped:
-        print("  NOT CHECKED (the base-game UI source was not found): {}".format(", ".join(esoui_skipped)))
+        print("  NOT CHECKED: {}".format(", ".join(esoui_skipped)))
     if libsets_info["available"]:
         print(
             "LibSets version: {} (API {})".format(

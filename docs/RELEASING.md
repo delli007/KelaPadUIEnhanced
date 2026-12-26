@@ -21,7 +21,8 @@ CI and the release workflow clone the game's UI source (the `live` branch of
 `esoui/esoui`) to `~/esoui-sourcecode` first, so the source-based rules (hooks, XML
 attributes, handlers, names, fonts) run there too. They then run
 `python _tools/lua_names.py --all`, which parses every file as Lua 5.1 (the audit's own
-Lua check uses 5.3). When the source is missing, the audit prints `NOT CHECKED` with
+Lua check uses 5.3). When the source or the required add-ons are missing (GitHub has no
+add-ons installed), the audit prints `NOT CHECKED` with
 the rules it skipped.
 
 Before tagging, read the best-practice warnings:
