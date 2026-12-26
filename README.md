@@ -200,6 +200,7 @@ imported. Export anything you need from them before deleting those folders.
   not stay on screen, and again for each further level of the same challenge.
   Challenges that were ready when you logged in are claimed once the character
   has loaded.
+- Collects the daily login challenge too, after every daily reset.
 - Each claim prints a colored `[KPUI]` line in your chat window that only you see:
   the challenge, what it gave, how many levels you have claimed, and a line when
   the Tome reaches a new page. Turn it off with Auto-claim Tome challenges.
@@ -240,8 +241,12 @@ about once a minute while the panel stays open.
   Battleground rewards, Infinite Archive progress, and Undaunted pledges with
   per-pledge status.
 - **Events** - Golden Pursuit, Tamriel Tomes, and PVP Veterancy progress, each
-  with the time left in its event or season, plus any additional active
-  promotional campaigns published by the client.
+  with the time left in its event or season, plus active seasonal events such as
+  the New Life Festival or the Night Market and any additional promotional
+  campaigns. A seasonal event shows its time left when its dates are known. The
+  dates come with each add-on update; to get newly announced ones sooner, run
+  `DownloadEventDates.bat` (Windows) or `DownloadEventDates.sh` (Mac and Linux)
+  in the add-on folder, then `/reloadui`.
 - **Character** - ESO Plus status, level, Champion Points, PvP rank, research
   progress with the time to the next research completion, skill points, and
   skyshards.
@@ -452,7 +457,8 @@ for any character on the server you are playing.
   The timer's progress bar and a seconds countdown can each be turned on or
   off.
 - **Global cooldown bar** - An optional bar that shows the global cooldown in
-  combat and turns green for a light attack window you set. Place it with the
+  combat, or the whole cast or channel time of a longer skill, and turns green
+  for a light attack window you set. Place it with the
   game's Edit HUD, which also sets across or upright and its length.
 - **Always show back row** - Keeps every skill on your other bar visible, not
   only the ones with a running effect. Your ultimate is left out.
