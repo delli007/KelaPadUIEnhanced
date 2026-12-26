@@ -35,6 +35,7 @@ update. For the compact maintenance checklist and recurring pitfalls, see
 | `kpui_features/tradinghouse/` | Trading-house tooltips, hooks, custom XML, and trading history. |
 | `kpui_lang/` | English source strings in `en.lua`, plus generated `de.lua`, `fr.lua`, `ru.lua`, `jp.lua`, `es.lua`, and `zh.lua` loaded through `$(language)`. |
 | `kpui_data/` | Static trial, companion (rapport sources, pledge quest ids), fight-effect, and generated antiquity-lead data used by feature modules. |
+| `kpui_data/kpui_event_schedule.lua` | Seasonal event dates, written by the daily job (see "Seasonal event dates"). |
 | `docs/` | Maintenance, development, settings, trading-house, release, and ESOUI rules notes. |
 | `_tools/audit_addon.py` | Static identity, manifest, XML, string, optional-library, `SI_*` assignment, and removed-reference audit. |
 | `_tools/package_addon.py` | Builds and verifies the ESOUI-ready zip in `dist/`. |
@@ -615,3 +616,24 @@ Ongoing maintenance also includes:
 - `TODO.md` - open and deferred work.
 - `docs/SETTINGS.md` - settings storage, IDs, and adding settings.
 - `docs/TRADING_HOUSE.md` - trading dependencies, modules, and history data.
+
+## Seasonal event dates
+
+The game does not tell add-ons when a seasonal event ends. The event pins on the maps decide
+whether one is running; `kpui_data/kpui_event_schedule.lua` only adds the time left. Without
+a matching entry the dashboard shows "Active".
+
+- `.github/workflows/event-dates.yml` runs `_tools/event_schedule.py` every day. It reads the
+  launcher's news feed, the event posts and the monthly Survival Guide, with Steam's news as
+  the fallback. "Run workflow" has a dry run.
+- Dates are committed to `master` without review only when every post agrees, stated weekdays
+  match, the length is 3 to 35 days, and they appear in a guide or at least twice in the
+  article. Anything else opens an issue labelled `event-dates` with a line ready to paste.
+- To set dates by hand, edit the schedule and start the line's comment with `manual`. The job
+  never changes such a line.
+- Mini-events and event zones such as the Night Market are left out on purpose: they have no
+  event merchants, so the dates could be shown for the wrong event.
+- Players get new dates with an add-on update, or by running `DownloadEventDates.bat` or
+  `DownloadEventDates.sh`. The scripts download from `master`, so every installed version
+  reads the newest file: add fields to it, but never rename or remove one.
+- Run `git pull` before working on the add-on, because the job commits to `master`.

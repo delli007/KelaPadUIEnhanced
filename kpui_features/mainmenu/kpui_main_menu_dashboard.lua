@@ -692,7 +692,20 @@ local function GetActiveEventCampaigns()
     return events
 end
 
--- The event rows render the additional active campaigns; the Golden Pursuit
+-- Seasonal events come first, because only two rows fit.
+local function GetDashboardEvents()
+    local events = {}
+    local now = GetTimeStamp()
+    for _, event in ipairs(KelaPadUI.GetActiveSeasonalEvents()) do
+        table.insert(events, { name = event.name, remaining = event.endsAt and event.endsAt - now })
+    end
+    for _, event in ipairs(GetActiveEventCampaigns() or {}) do
+        table.insert(events, event)
+    end
+    return events
+end
+
+-- The event rows render the seasonal events and additional active campaigns; the Golden Pursuit
 -- row keeps its own progress value.
 local function RefreshEvents(events)
     visibleEventCount = 0
@@ -1161,7 +1174,7 @@ local function RefreshDashboard(ignoreHidden)
         SetRowValueControl(row)
     end
 
-    RefreshEvents(GetActiveEventCampaigns())
+    RefreshEvents(GetDashboardEvents())
     LayoutDashboardSections()
 end
 

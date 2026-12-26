@@ -56,6 +56,8 @@ kpui_data/kpui_data.lua
 kpui_data/kpui_fight_effects.lua
 kpui_features/kpui_info_tooltip.lua
 kpui_features/mainmenu/kpui_main_menu.lua
+kpui_data/kpui_event_schedule.lua
+kpui_features/mainmenu/kpui_seasonal_events.lua
 kpui_features/mainmenu/kpui_main_menu_dashboard.xml
 kpui_features/mainmenu/kpui_main_menu_dashboard.lua
 kpui_features/mainmenu/kpui_main_menu_shortcuts.lua

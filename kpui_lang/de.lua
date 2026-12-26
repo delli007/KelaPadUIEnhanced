@@ -61,6 +61,7 @@ do
 	Add(KELA_DASHBOARD_DAILY_RESET, "Täglicher Reset", 0)
 	Add(KELA_DASHBOARD_SECTION_DAILY, "Täglich", 0)
 	Add(KELA_DASHBOARD_SECTION_EVENTS, "Veranstaltungen", 0)
+	Add(KELA_DASHBOARD_SEASONAL_EVENT, "Saisonales Ereignis", 0)
 	Add(KELA_DASHBOARD_SECTION_CHARACTER, "Charakter", 0)
 	Add(KELA_DASHBOARD_SECTION_CAPACITY, "Tragkraft", 0)
 	Add(KELA_DASHBOARD_CRAFTING_WRITS, "Erstellung von Schriftstücken", 0)

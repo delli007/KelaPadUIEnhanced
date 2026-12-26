@@ -1,0 +1,76 @@
+# Keeps kpui_data/kpui_event_schedule.lua up to date with ESO's official news.
+#
+# Dates that every post agrees on are committed straight to the default branch, where the
+# DownloadEventDates scripts and the next release pick them up. Unclear dates are not
+# committed; each opens one issue labelled "event-dates". See docs/MAINTENANCE.md.
+name: Event dates
+
+on:
+  schedule:
+    # Event posts usually go up at 10:00 or 11:00 US Eastern time.
+    - cron: "30 16 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only print what would change, write nothing
+        type: boolean
+        default: false
+      source:
+        description: Where to read the posts
+        type: choice
+        options: [site, steam]
+        default: site
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: event-dates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update event dates
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      SOURCE: ${{ inputs.source || 'site' }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Test the date reader
+        run: python _tools/event_schedule.py --self-test
+
+      - name: Read the news
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            python _tools/event_schedule.py --source "$SOURCE" --check
+          else
+            python _tools/event_schedule.py --source "$SOURCE" --issues
+          fi
+
+      # Runs even when opening an issue failed: the trusted dates are already written.
+      - name: Commit new dates
+        if: ${{ !cancelled() }}
+        run: |
+          file=kpui_data/kpui_event_schedule.lua
+          if [ -z "$(git status --porcelain -- "$file")" ]; then
+            echo "No new dates."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "$file"
+          git commit -m "Update seasonal event dates"
+          git pull --rebase
+          git push

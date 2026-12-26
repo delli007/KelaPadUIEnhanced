@@ -36,10 +36,11 @@ CHANGELOG = ROOT / "changelog.txt"
 # .claude holds the agent factory (skills, agents, workflows) and .factory its run folders.
 EXCLUDE_DIRS = {".git", ".github", ".claude", ".factory", "_tools", "docs", "dist", "__pycache__"}
 EXCLUDE_SUFFIXES = {".py", ".pyc", ".pyo", ".bak", ".tmp", ".log", ".zip", ".bbcode"}
-EXCLUDE_FILES = {"AGENTS.md", "TODO.md", ".gitignore"}
+EXCLUDE_FILES = {"AGENTS.md", "TODO.md", ".gitignore", ".gitattributes"}
 
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
 ZIP_MODE = 0o644 << 16
+ZIP_SCRIPT_MODE = 0o755 << 16
 
 
 def read_text(path):
@@ -145,7 +146,7 @@ def build_zip(destination, files):
         for relative in files:
             info = zipfile.ZipInfo("{}/{}".format(ADDON_NAME, relative), date_time=ZIP_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = ZIP_MODE
+            info.external_attr = ZIP_SCRIPT_MODE if relative.endswith(".sh") else ZIP_MODE
             archive.writestr(info, (ROOT / relative).read_bytes())
     return ver
 

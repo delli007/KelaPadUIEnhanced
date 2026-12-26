@@ -61,6 +61,7 @@ do
 	Add(KELA_DASHBOARD_DAILY_RESET, "Ежедневный сброс", 0)
 	Add(KELA_DASHBOARD_SECTION_DAILY, "Ежедневное", 0)
 	Add(KELA_DASHBOARD_SECTION_EVENTS, "События", 0)
+	Add(KELA_DASHBOARD_SEASONAL_EVENT, "Сезонное событие", 0)
 	Add(KELA_DASHBOARD_SECTION_CHARACTER, "Персонаж", 0)
 	Add(KELA_DASHBOARD_SECTION_CAPACITY, "Вместимость", 0)
 	Add(KELA_DASHBOARD_CRAFTING_WRITS, "Создание заказов", 0)
