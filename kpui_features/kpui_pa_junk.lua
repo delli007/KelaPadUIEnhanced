@@ -353,7 +353,7 @@ local function DropdownEntry(header, getItems, get, set)
                 data.dropdown = dropdown
                 dropdown:SetSortsItems(false)
                 dropdown:ClearItems()
-                if SCREEN_NARRATION_MANAGER and data.dialog then
+                if data.dialog then
                     SCREEN_NARRATION_MANAGER:RegisterDialogDropdown(data.dialog, dropdown)
                 end
                 local state = data.dialog.data

@@ -182,7 +182,7 @@ local function IsBarShown()
 	if editorShowing then
 		return true
 	end
-	return inCombat and ACTION_BAR_FRAGMENT ~= nil and ACTION_BAR_FRAGMENT:IsShowing()
+	return inCombat and ACTION_BAR_FRAGMENT:IsShowing()
 end
 
 local function SetFillColor(color)
@@ -477,9 +477,7 @@ function KelaPadUI.SetupGCDBar()
 		REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_INTERRUPT,
 		REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_PLAYER)
 	CALLBACK_MANAGER:RegisterCallback(SETTINGS_CHANGED_EVENT, OnLayoutChanged)
-	if ACTION_BAR_FRAGMENT then
-		ACTION_BAR_FRAGMENT:RegisterCallback("StateChange", Refresh)
-	end
+	ACTION_BAR_FRAGMENT:RegisterCallback("StateChange", Refresh)
 	local editorScene = SCENE_MANAGER:GetScene(HUD_EDITOR_SCENE_NAME)
 	if editorScene then
 		editorScene:RegisterCallback("StateChange", OnEditorStateChange)

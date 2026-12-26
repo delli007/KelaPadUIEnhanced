@@ -112,12 +112,11 @@ local function KelaRunDiagnostics()
 
 	section("dashboard state", function()
 		local dashboard = Kela_MainMenuDashboard
-		log("control=%s | hidden=%s | children=%s | mainMenu=%s | sceneShowing=%s",
+		log("control=%s | hidden=%s | children=%s | sceneShowing=%s",
 			tostring(dashboard ~= nil),
 			tostring(dashboard and dashboard:IsHidden()),
 			tostring(dashboard and dashboard:GetNumChildren()),
-			tostring(MAIN_MENU_GAMEPAD ~= nil),
-			tostring(MAIN_MENU_GAMEPAD_SCENE and MAIN_MENU_GAMEPAD_SCENE:IsShowing()))
+			tostring(MAIN_MENU_GAMEPAD_SCENE:IsShowing()))
 		log("setupFunction=%s | pledgeReportFunction=%s",
 			tostring(type(KelaPadUI.SetupMainMenuDashboard) == "function"),
 			tostring(type(KelaPadUI.GetPledgeReport) == "function"))
@@ -138,18 +137,12 @@ local function KelaRunDiagnostics()
 		end
 
 		local function cooldown(cooldownType)
-			if type(GetLFGCooldownTimeRemainingSeconds) ~= "function" or not cooldownType then
-				return "n/a"
-			end
 			return tostring(GetLFGCooldownTimeRemainingSeconds(cooldownType))
 		end
-		log("lfgCooldownApi=%s | dungeon=%s | battleground=%s",
-			tostring(type(GetLFGCooldownTimeRemainingSeconds) == "function"),
+		log("lfgCooldown | dungeon=%s | battleground=%s",
 			cooldown(LFG_COOLDOWN_DUNGEON_REWARD_GRANTED),
 			cooldown(LFG_COOLDOWN_BATTLEGROUND_REWARD_GRANTED))
-		log("promotionalEventManager=%s | tamrielTomesManager=%s | eventAnnouncementsApi=%s",
-			tostring(PROMOTIONAL_EVENT_MANAGER ~= nil),
-			tostring(TAMRIEL_TOMES_MANAGER ~= nil),
+		log("eventAnnouncementsApi=%s",
 			-- A probe: only the game's internal UI defines it, so read it by name.
 			tostring(type(_G["GetNumEventAnnouncements"]) == "function"))
 	end)
@@ -188,7 +181,7 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("journal", function()
-		local count = type(GetNumJournalQuests) == "function" and GetNumJournalQuests() or 0
+		local count = GetNumJournalQuests()
 		log("journalCount=%d", count)
 		if count > 0 then
 			log("journalInfoReturns=%s", tostring(select("#", GetJournalQuestInfo(1))))
@@ -223,7 +216,7 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("journal conditions", function()
-		local count = type(GetNumJournalQuests) == "function" and GetNumJournalQuests() or 0
+		local count = GetNumJournalQuests()
 		for i = 1, count do
 			local ok, err = pcall(function()
 				local name, _, stepText, stepType, override = GetJournalQuestInfo(i)
@@ -301,7 +294,7 @@ local function KelaRunDiagnostics()
 		log("doneToday=%d | ids=%s", #done, table.concat(done, ","))
 
 		local ready = {}
-		local count = type(GetNumJournalQuests) == "function" and GetNumJournalQuests() or 0
+		local count = GetNumJournalQuests()
 		for i = 1, count do
 			if GetJournalQuestIsComplete(i)
 				and GetJournalQuestType(i) == QUEST_TYPE_CRAFTING
@@ -334,7 +327,7 @@ local function KelaRunDiagnostics()
 			tostring(all ~= nil), tostring(characterId), #done, table.concat(done, ","))
 
 		local ready = {}
-		local count = type(GetNumJournalQuests) == "function" and GetNumJournalQuests() or 0
+		local count = GetNumJournalQuests()
 		for i = 1, count do
 			local _, _, _, _, _, completed, _, _, _, questType = GetJournalQuestInfo(i)
 			if completed and questType ~= QUEST_TYPE_UNDAUNTED_PLEDGE
@@ -370,7 +363,7 @@ local function KelaRunDiagnostics()
 			log("pledge=%s | giver=%s | complete=%s", tostring(entry.dungeon), tostring(entry.giver), tostring(saved ~= nil))
 		end
 
-		local count = type(GetNumJournalQuests) == "function" and GetNumJournalQuests() or 0
+		local count = GetNumJournalQuests()
 		for i = 1, count do
 			local name, _, _, _, override, completed, _, _, _, questType = GetJournalQuestInfo(i)
 			if questType == QUEST_TYPE_UNDAUNTED_PLEDGE then

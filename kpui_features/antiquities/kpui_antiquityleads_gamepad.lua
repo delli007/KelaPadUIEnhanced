@@ -109,17 +109,11 @@ local function BuildAntiquitySetLeadTooltipText(setData)
 end
 
 local function ShowRightTooltip(text)
-    if not GAMEPAD_TOOLTIPS then
-        return false
-    end
     GAMEPAD_TOOLTIPS:LayoutTextBlockTooltip(GAMEPAD_RIGHT_TOOLTIP, text)
-    return true
 end
 
 local function ClearRightTooltip()
-    if GAMEPAD_TOOLTIPS then
-        GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_RIGHT_TOOLTIP)
-    end
+    GAMEPAD_TOOLTIPS:ClearTooltip(GAMEPAD_RIGHT_TOOLTIP)
 end
 
 local function ApplyHiddenEntryName(control, data)
@@ -178,7 +172,8 @@ function KelaPadUI.SetupAntiquityLeadInfo()
         end
 
         if text then
-            kelaLeadTooltipShown = ShowRightTooltip(text)
+            ShowRightTooltip(text)
+            kelaLeadTooltipShown = true
         end
     end)
 
@@ -193,7 +188,8 @@ function KelaPadUI.SetupAntiquityLeadInfo()
 
         local text = BuildAntiquityLeadTooltipText(newData, true)
         if text then
-            kelaLeadTooltipShown = ShowRightTooltip(text)
+            ShowRightTooltip(text)
+            kelaLeadTooltipShown = true
         else
             kelaLeadTooltipShown = false
         end

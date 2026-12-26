@@ -447,8 +447,10 @@ practices, shown in the factory gates for reviewers.
   a global the base game defines at the top level of its UI (`if SCENE_MANAGER
   then`, `X and X(...)`, `type(X) == "function"`, `not X`), or on a name nothing
   defines is dead code, and the moderator lists each one (audits `base_guards`,
-  `guards`). Guards on optional add-ons and libraries, on objects the base game
-  builds inside a function (managers, scenes), and on methods stay. A ZO_/SI_
+  `guards`). So is a test on an object whose constructor the base game calls at
+  file scope (`COMPANION_SKILLS_DATA_MANAGER`), or on a screen or scene in
+  `CONFIRMED_AT_LOAD` (checked in game). Guards stay on optional add-ons and
+  libraries, on objects not confirmed yet, and on fields set on first use. A ZO_/SI_
   name or font the base game does not contain is a typo (audits `unknown_names`,
   `fonts`); a deliberate probe, or an add-on that is not installed here, is
   listed in `UNVERIFIED_GLOBAL_REASONS` with its reason. If you cannot verify a

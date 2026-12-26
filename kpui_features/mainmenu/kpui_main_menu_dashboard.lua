@@ -537,16 +537,7 @@ local function GetDailyResetText()
     return GetString(KELA_DASHBOARD_VALUE_READY), colors.COLOR_LIGHT_GREEN
 end
 
-local function HasPromotionalEventAPI()
-    local manager = PROMOTIONAL_EVENT_MANAGER
-    return manager ~= nil and manager.GetNumActiveCampaigns ~= nil and manager.GetCampaignDataByIndex ~= nil
-end
-
 local function GetGoldenPursuitText()
-    if not HasPromotionalEventAPI() then
-        return nil
-    end
-
     local manager = PROMOTIONAL_EVENT_MANAGER
     local count = manager:GetNumActiveCampaigns()
     if not count or count <= 0 then
@@ -555,10 +546,6 @@ local function GetGoldenPursuitText()
 
     local campaign = manager:GetCampaignDataByIndex(1)
     if not campaign then
-        return nil
-    end
-
-    if not (campaign.GetNumActivitiesCompleted and campaign.GetCapstoneRewardThreshold) then
         return nil
     end
 
@@ -571,25 +558,10 @@ local function GetGoldenPursuitText()
     local countText = string.format("%d / %d", completed, threshold)
     local countColor = completed >= threshold and colors.COLOR_LIGHT_GREEN or nil
 
-    local secondsRemaining
-    if type(GetSecondsRemainingInPromotionalEventCampaign) == "function" and campaign.GetSecondsRemaining then
-        secondsRemaining = campaign:GetSecondsRemaining()
-    end
-
-    return FormatProgressWithCountdown(countText, countColor, secondsRemaining)
-end
-
-local function HasTamrielTomesAPI()
-    local manager = TAMRIEL_TOMES_MANAGER
-    local dataClass = ZO_TamrielTomeData
-    return manager ~= nil and manager.GetActiveTomeId ~= nil and dataClass ~= nil and dataClass.New ~= nil
+    return FormatProgressWithCountdown(countText, countColor, campaign:GetSecondsRemaining())
 end
 
 local function GetTomeData()
-    if not HasTamrielTomesAPI() then
-        return nil
-    end
-
     local tomeId = TAMRIEL_TOMES_MANAGER:GetActiveTomeId()
     if not tomeId or tomeId == 0 then
         return nil
@@ -604,17 +576,13 @@ local function GetTomeData()
 end
 
 local function GetTamrielTomesText()
-    if not HasTamrielTomesAPI() then
-        return nil
-    end
-
     local tome = GetTomeData()
     if not tome then
         return GetString(KELA_DASHBOARD_VALUE_NONE)
     end
 
-    local tier = tome.GetCurrentTier and tome:GetCurrentTier() or 0
-    local total = tome.GetNumTotalTiers and tome:GetNumTotalTiers() or 0
+    local tier = tome:GetCurrentTier() or 0
+    local total = tome:GetNumTotalTiers() or 0
     if total <= 0 then
         return GetString(KELA_DASHBOARD_VALUE_NONE)
     end
@@ -623,52 +591,27 @@ local function GetTamrielTomesText()
     local countColor = tier >= total and colors.COLOR_LIGHT_GREEN or nil
 
     local secondsRemaining
-    if type(GetActiveTamrielTomeSeasonEndTimeS) == "function" then
-        local endTimeS = GetActiveTamrielTomeSeasonEndTimeS()
-        if type(endTimeS) == "number" and endTimeS > 0 then
-            local now = GetTimeStamp()
-            secondsRemaining = math.max(0, endTimeS - now)
-        end
+    local endTimeS = GetActiveTamrielTomeSeasonEndTimeS()
+    if endTimeS and endTimeS > 0 then
+        secondsRemaining = math.max(0, endTimeS - GetTimeStamp())
     end
 
     return FormatProgressWithCountdown(countText, countColor, secondsRemaining)
 end
 
--- The public promotional-campaign API is the only event source add-ons can
--- read.  Golden Pursuit is the primary campaign and has its own progress row,
--- so the dynamic rows list any additional visible campaigns.  If the API is not
--- available, those rows stay hidden.
-local function HasPromotionalEventCampaignAPI()
-    return type(GetNumActivePromotionalEventCampaigns) == "function"
-        and type(GetActivePromotionalEventCampaignKey) == "function"
-        and type(GetPromotionalEventCampaignInfo) == "function"
-        and type(GetPromotionalEventCampaignDisplayName) == "function"
-        and type(GetSecondsRemainingInPromotionalEventCampaign) == "function"
-end
-
+-- Golden Pursuit is the primary campaign and has its own progress row,
+-- so the dynamic rows list any additional visible campaigns.
 -- Returning-player and low-level campaigns are account-specific offers, not
 -- shared events, so they do not belong in the event list.
 local function IsPersonalEventCampaign(campaignKey)
-    if type(IsReturningPlayerPromotionalEventsCampaign) == "function"
-        and IsReturningPlayerPromotionalEventsCampaign(campaignKey) then
-        return true
-    end
-    if type(IsLowLevelPlayerPromotionalEventsCampaign) == "function"
-        and IsLowLevelPlayerPromotionalEventsCampaign(campaignKey) then
-        return true
-    end
-    return false
+    return IsReturningPlayerPromotionalEventsCampaign(campaignKey)
+        or IsLowLevelPlayerPromotionalEventsCampaign(campaignKey)
 end
 
 local function GetActiveEventCampaigns()
-    if not HasPromotionalEventCampaignAPI() then
-        return nil
-    end
-
     local events = {}
-    -- When the Golden Pursuit row is available it already covers campaign 1.
-    local skipPrimary = HasPromotionalEventAPI()
-        and (PROMOTIONAL_EVENT_MANAGER:GetNumActiveCampaigns() or 0) > 0
+    -- The Golden Pursuit row already covers campaign 1.
+    local skipPrimary = PROMOTIONAL_EVENT_MANAGER:GetNumActiveCampaigns() > 0
     local count = GetNumActivePromotionalEventCampaigns() or 0
     for i = 1, count do
         if not (skipPrimary and i == 1) then
@@ -699,7 +642,7 @@ local function GetDashboardEvents()
     for _, event in ipairs(KelaPadUI.GetActiveSeasonalEvents()) do
         table.insert(events, { name = event.name, remaining = event.endsAt and event.endsAt - now })
     end
-    for _, event in ipairs(GetActiveEventCampaigns() or {}) do
+    for _, event in ipairs(GetActiveEventCampaigns()) do
         table.insert(events, event)
     end
     return events
@@ -788,7 +731,6 @@ local function GetLiveUSPFMaximum()
     local zoneIds = data and data.ZId and data.ZId.ZN
     if not totals or type(totals.Tot) ~= "number" or type(totals.SSTot) ~= "number"
         or not data or type(data.zones) ~= "table" or type(zoneIds) ~= "table"
-        or type(GetNumSkyshardsInZone) ~= "function" or type(GetNumSkyshards) ~= "function"
         or (GetNumSkyshards() or 0) <= 0 then
         return nil
     end
@@ -1016,20 +958,7 @@ end
 
 -- PvP Veterancy: a seasonal AvA reward track.  The season has to be running and
 -- the manager has to have built its rank data before the row can be read.
-local function HasVeterancyAPI()
-    local manager = ZO_VETERANCY_MANAGER
-    return manager ~= nil
-        and type(IsVeterancySeasonActive) == "function"
-        and type(GetCurrentVeterancySeasonTimeRemainingS) == "function"
-        and manager.GetNumRanks ~= nil
-        and manager.GetCurrentRank ~= nil
-end
-
 local function GetVeterancyText()
-    if not HasVeterancyAPI() then
-        return nil
-    end
-
     if not IsVeterancySeasonActive() then
         return GetString(KELA_DASHBOARD_VALUE_NONE_ACTIVE)
     end
@@ -1044,7 +973,7 @@ local function GetVeterancyText()
     local rank = manager:GetCurrentRank() or 0
 
     local countText = string.format("%d / %d", rank, numRanks)
-    local countColor = manager.IsOnMaxRank and manager:IsOnMaxRank() and colors.COLOR_LIGHT_GREEN or nil
+    local countColor = manager:IsOnMaxRank() and colors.COLOR_LIGHT_GREEN or nil
 
     return FormatProgressWithCountdown(countText, countColor, GetCurrentVeterancySeasonTimeRemainingS())
 end
@@ -1068,17 +997,11 @@ local DASHBOARD_LAYOUT =
     },
     {
         title = KELA_DASHBOARD_SECTION_EVENTS,
-        available = function()
-            if HasPromotionalEventAPI() or HasTamrielTomesAPI() or HasVeterancyAPI() then
-                return true
-            end
-            return HasPromotionalEventCampaignAPI() and (GetNumActivePromotionalEventCampaigns() or 0) > 0
-        end,
         rows =
         {
-            { label = KELA_DASHBOARD_GOLDEN_PURSUIT, value = GetGoldenPursuitText, available = HasPromotionalEventAPI, countdown = true },
-            { label = KELA_DASHBOARD_TAMRIEL_TOMES, value = GetTamrielTomesText, available = HasTamrielTomesAPI, countdown = true },
-            { label = KELA_DASHBOARD_VETERANCY, value = GetVeterancyText, available = HasVeterancyAPI, countdown = true },
+            { label = KELA_DASHBOARD_GOLDEN_PURSUIT, value = GetGoldenPursuitText, countdown = true },
+            { label = KELA_DASHBOARD_TAMRIEL_TOMES, value = GetTamrielTomesText, countdown = true },
+            { label = KELA_DASHBOARD_VETERANCY, value = GetVeterancyText, countdown = true },
             { eventIndex = 1 },
             { eventIndex = 2 },
         },
@@ -1362,80 +1285,69 @@ local function BuildDashboard()
     local controlIndex = 0
 
     for _, section in ipairs(DASHBOARD_LAYOUT) do
-        if not section.available or section.available() then
-            local rows = {}
-            for _, row in ipairs(section.rows) do
-                if not row.available or row.available() then
-                    table.insert(rows, row)
+        controlIndex = controlIndex + 1
+        local sectionControl = CreateControlFromVirtual("KelaDashboardSection" .. controlIndex, content, "KelaDashboardSectionTemplate")
+        local sectionLabel = sectionControl:GetNamedChild("Label")
+        sectionLabel:SetText(GetString(section.title))
+
+        local sectionData = { control = sectionControl, title = section.title, labelControl = sectionLabel, rows = {}, dynamicRows = {} }
+
+        local lastRow = sectionControl
+        for _, row in ipairs(section.rows) do
+            controlIndex = controlIndex + 1
+            local rowTemplate = (row.eventIndex or row.wideLabel) and "KelaDashboardEventRowTemplate"
+                or row.wideValue and "KelaDashboardWideValueRowTemplate" or "KelaDashboardRowTemplate"
+            local rowControl = CreateControlFromVirtual("KelaDashboardRow" .. controlIndex, content, rowTemplate)
+            rowControl:SetAnchor(TOPLEFT, lastRow, BOTTOMLEFT, 0, 0)
+            rowControl:SetAnchor(TOPRIGHT, lastRow, BOTTOMRIGHT, 0, 0)
+
+            local labelControl = rowControl:GetNamedChild("Label")
+            local valueControl = rowControl:GetNamedChild("Value")
+
+            if row.eventIndex then
+                rowControl:SetHidden(true)
+                eventRows[row.eventIndex] =
+                {
+                    control = rowControl,
+                    labelControl = labelControl,
+                    valueControl = valueControl,
+                }
+                table.insert(sectionData.dynamicRows, rowControl)
+            else
+                local rowData =
+                {
+                    labelControl = labelControl,
+                    valueControl = valueControl,
+                    label = row.label,
+                    labelColor = DASHBOARD_COLOR_LABEL,
+                    getLabel = row.getLabel,
+                    getValue = row.value,
+                }
+                table.insert(dashboardRows, rowData)
+                if row.label == KELA_DASHBOARD_SKILL_POINTS then
+                    skillPointsRow = rowData
                 end
+                if row.countdown then
+                    table.insert(countdownRows, rowData)
+                end
+                if row.dailyReset then
+                    dailyResetValueControl = valueControl
+                end
+                sectionData.staticLastRow = rowControl
             end
 
-            if #rows > 0 then
-                controlIndex = controlIndex + 1
-                local sectionControl = CreateControlFromVirtual("KelaDashboardSection" .. controlIndex, content, "KelaDashboardSectionTemplate")
-                local sectionLabel = sectionControl:GetNamedChild("Label")
-                sectionLabel:SetText(GetString(section.title))
-
-                local sectionData = { control = sectionControl, title = section.title, labelControl = sectionLabel, rows = {}, dynamicRows = {} }
-
-                local lastRow = sectionControl
-                for _, row in ipairs(rows) do
-                    controlIndex = controlIndex + 1
-                    local rowTemplate = (row.eventIndex or row.wideLabel) and "KelaDashboardEventRowTemplate"
-                        or row.wideValue and "KelaDashboardWideValueRowTemplate" or "KelaDashboardRowTemplate"
-                    local rowControl = CreateControlFromVirtual("KelaDashboardRow" .. controlIndex, content, rowTemplate)
-                    rowControl:SetAnchor(TOPLEFT, lastRow, BOTTOMLEFT, 0, 0)
-                    rowControl:SetAnchor(TOPRIGHT, lastRow, BOTTOMRIGHT, 0, 0)
-
-                    local labelControl = rowControl:GetNamedChild("Label")
-                    local valueControl = rowControl:GetNamedChild("Value")
-
-                    if row.eventIndex then
-                        rowControl:SetHidden(true)
-                        eventRows[row.eventIndex] =
-                        {
-                            control = rowControl,
-                            labelControl = labelControl,
-                            valueControl = valueControl,
-                        }
-                        table.insert(sectionData.dynamicRows, rowControl)
-                    else
-                        local rowData =
-                        {
-                            labelControl = labelControl,
-                            valueControl = valueControl,
-                            label = row.label,
-                            labelColor = DASHBOARD_COLOR_LABEL,
-                            getLabel = row.getLabel,
-                            getValue = row.value,
-                        }
-                        table.insert(dashboardRows, rowData)
-                        if row.label == KELA_DASHBOARD_SKILL_POINTS then
-                            skillPointsRow = rowData
-                        end
-                        if row.countdown then
-                            table.insert(countdownRows, rowData)
-                        end
-                        if row.dailyReset then
-                            dailyResetValueControl = valueControl
-                        end
-                        sectionData.staticLastRow = rowControl
-                    end
-
-                    table.insert(sectionData.rows, rowControl)
-                    lastRow = rowControl
-                end
-
-                table.insert(dashboardSections, sectionData)
-            end
+            table.insert(sectionData.rows, rowControl)
+            lastRow = rowControl
         end
+
+        table.insert(dashboardSections, sectionData)
     end
 
     LayoutDashboardSections()
 end
 
 local function AddDashboardFragment()
-    if fragment or not MAIN_MENU_GAMEPAD_SCENE or not Kela_MainMenuDashboard then
+    if fragment or not Kela_MainMenuDashboard then
         return
     end
 

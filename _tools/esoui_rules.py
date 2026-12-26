@@ -246,6 +246,8 @@ UNVERIFIED_GLOBAL_REASONS = {
     "FancyActionBar": "the global of the optional add-on Fancy Action Bar+, tested so this add-on's own inactive "
         "bar stays off beside it (kpui_action_bar.lua). It is not installed here: confirm with /script "
         "d(FancyActionBar) where it is, and fix the name if that prints nil",
+    "ActionDurationReminder": "the global of the optional add-on Action Duration Reminder, tested for the same reason "
+        "and not installed here either: confirm with /script d(ActionDurationReminder) where it is",
     "ZO_BATTLEGROUND_SCOREBOARD_PLAYER_SMALL_ROW_HEIGHT_GAMEPAD": "a probe for an official fix that defines it "
         "(kpui_basegame_fixes.lua): an undefined global reads as nil, so the probe is safe when the name is absent",
 }
@@ -285,8 +287,10 @@ GUARD_NAME = re.compile(r"\b(?:if|and)\s+([A-Za-z_]\w*)(?=\s*(?:then\b|and\b|~=|
 GUARD_FORMS = (
     GUARD_NAME,
     re.compile(r"(?<![\w.:])([A-Z]\w*)\s+(?:and|or)\s+\1\s*\("),
-    re.compile(r"\btype\(\s*([A-Z]\w*)\s*\)\s*[=~]=\s*\"(?:function|number)\""),
+    # code_of() empties the strings, so the type name itself is not there to match.
+    re.compile(r"\btype\(\s*([A-Z]\w*)\s*\)\s*[=~]=\s*\""),
     re.compile(r"\bnot\s+([A-Z]\w*)(?!\w)(?=\s*(?:then\b|or\b|and\b|\)|$))"),
+    re.compile(r"(?<![\w.:])([A-Z]\w*)\s*[=~]=\s*nil\b"),
 )
 GAME_PREFIX_NAME = re.compile(r"\b(?:ZO|SI)_[A-Za-z0-9_]+\b")
 NAME_TOKEN = re.compile(r"[A-Za-z_]\w*")
@@ -984,6 +988,48 @@ def api_names() -> set[str]:
     return _api_cache
 
 
+# An assignment in the first level of a function body, so not inside an "if".
+METHOD_ASSIGN = re.compile(r"^(?:    |\t)([A-Z][A-Z0-9_]*)[ \t]*=(?!=)", re.M)
+METHOD_START = re.compile(r"^(?:local[ \t]+)?function[ \t]+([\w.:]+)", re.M)
+FILE_SCOPE_NEW = re.compile(r"^(?:[A-Za-z_]\w*[ \t]*=[ \t]*)?([A-Za-z_]\w*):New\(", re.M)
+# UI states add-ons do not run in.
+OTHER_UI_STATES = ("/pregame/", "/internalingame/")
+_file_scope_cache: set[str] | None = None
+# Screens and scenes the base game creates from XML or from another object. Checked in game on
+# 12/26/26 (API 101051): each exists when the add-on's files load. Check a new name there first.
+CONFIRMED_AT_LOAD = {
+    "ACTION_BAR_FRAGMENT", "ANTIQUITY_JOURNAL_GAMEPAD", "ANTIQUITY_JOURNAL_LIST_GAMEPAD", "GAMEPAD_ALCHEMY",
+    "GAMEPAD_ALCHEMY_CREATION_SCENE", "GAMEPAD_AVA_BROWSER", "GAMEPAD_CHAT_SYSTEM", "GAMEPAD_COLLECTIONS_BOOK",
+    "GAMEPAD_ENCHANTING", "GAMEPAD_ENCHANTING_CREATION_SCENE", "GAMEPAD_GROUP_MENU", "GAMEPAD_GROUP_ROLES_BAR",
+    "GAMEPAD_GROUP_ROLES_FRAGMENT", "GAMEPAD_GROUP_SCENE", "GAMEPAD_PROVISIONER_CREATION_SCENE",
+    "GAMEPAD_TOOLTIPS", "GAMEPAD_WORLD_MAP_SCENE", "GROUP_FINDER_GAMEPAD", "GROUP_LIST_GAMEPAD",
+    "MAIN_MENU_GAMEPAD", "MAIN_MENU_GAMEPAD_SCENE", "PLAYER_ATTRIBUTE_BARS", "PLAYER_ATTRIBUTE_BARS_FRAGMENT",
+    "PLAYER_SUBMENU_SCENE", "PROMOTIONAL_EVENTS_GAMEPAD", "PROMOTIONAL_EVENTS_LIST_GAMEPAD",
+    "QUEST_JOURNAL_GAMEPAD", "VETERANCY_SCENE_GAMEPAD", "ZO_ACTIVITY_FINDER_ROOT_GAMEPAD",
+}
+
+
+def base_file_scope_objects() -> set[str]:
+    """Globals a constructor assigns, when the base game calls that constructor at file scope.
+
+    COMPANION_SKILLS_DATA_MANAGER is set in Initialize, but the file ends with
+    ZO_CompanionSkillsDataManager:New(), so it exists before any add-on loads."""
+    global _file_scope_cache
+    if _file_scope_cache is None:
+        _file_scope_cache = set()
+        texts = [text for path, text in base_game_sources().items()
+                 if not any(state in path for state in OTHER_UI_STATES)]
+        created = {name for text in texts for name in FILE_SCOPE_NEW.findall(text)}
+        for text in texts:
+            starts = [(m.start(), m.group(1)) for m in METHOD_START.finditer(text)]
+            for match in METHOD_ASSIGN.finditer(text):
+                owner = next((name for at, name in reversed(starts) if at < match.start()), "")
+                cls, _, method = owner.partition(":")
+                if cls in created and method in ("New", "Initialize"):
+                    _file_scope_cache.add(match.group(1))
+    return _file_scope_cache
+
+
 def base_deferred_names() -> set[str]:
     """Names the base game assigns inside a function, or names a control in its XML."""
     global _deferred_cache
@@ -1028,7 +1074,7 @@ def check_guard_names() -> list[Finding]:
 
     Baertram: do not make the AI assume; check in game (/script d(NAME), with the scene opened first
     when the game creates the object late) and test only what can really be missing. The tests that
-    stay are the ones on objects the base game builds inside a function, on installed optional
+    stay are the ones on objects not confirmed to exist at load, on installed optional
     add-ons, and on probes listed in UNVERIFIED_GLOBAL_REASONS."""
     if not ESO_SOURCE.exists():
         return [skipped("guards", "existence-test names check")]
@@ -1036,6 +1082,7 @@ def check_guard_names() -> list[Finding]:
     api = api_names()
     deferred = base_deferred_names()
     elsewhere = known_elsewhere()
+    file_scope = base_file_scope_objects()
     # Without the add-ons' own files, a name from one of them cannot be told from a mistake.
     can_judge_unknown = dependencies_installed()
     findings = []
@@ -1061,6 +1108,16 @@ def check_guard_names() -> list[Finding]:
                     findings.append(Finding("guards", "error", where,
                                             f"{name} is defined at the top level of the base game UI, before any "
                                             "add-on loads: the test is always true; remove it"))
+                    continue
+                if name in file_scope:
+                    findings.append(Finding("guards", "error", where,
+                                            f"{name} is created by a constructor the base game calls at file scope, "
+                                            "before any add-on loads: the test is always true; remove it"))
+                    continue
+                if name in CONFIRMED_AT_LOAD:
+                    findings.append(Finding("guards", "error", where,
+                                            f"{name} was confirmed in game to exist when the add-on loads: "
+                                            "the test is always true; remove it"))
                     continue
                 if name in api:
                     findings.append(Finding("guards", "error", where,

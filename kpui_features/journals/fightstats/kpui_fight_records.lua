@@ -292,7 +292,7 @@ local MAX_MASTERY = 3
 
 local function GetMasteryPassives(passiveIds)
 	local result = {}
-	if type(passiveIds) == "table" and SKILLS_DATA_MANAGER then
+	if type(passiveIds) == "table" then
 		for _, abilityId in ipairs(passiveIds) do
 			local progression = SKILLS_DATA_MANAGER:GetProgressionDataByAbilityId(abilityId)
 			local skillData = progression and progression:GetSkillData()
