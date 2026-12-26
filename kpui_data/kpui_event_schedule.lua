@@ -8,6 +8,7 @@ local KelaPadUI = KelaPadUI
 
 KelaPadUI.EventSchedule =
 {
+	{ name = "New Life Festival", startsAt = 1797433200, endsAt = 1799247600 }, -- 2026-12-16 10:00 to 2027-01-06 10:00 ET
 }
 
 -- End of event schedule
