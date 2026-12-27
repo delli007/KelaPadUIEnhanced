@@ -119,6 +119,7 @@ CHAT_OUTPUT_ALLOWED = {
     "kpui_features/dungeon_finder/kpui_dungeon_finder.lua": "answers /pledges",
     "kpui_features/companion/kpui_companion.lua": "rapport lines, behind the Rapport changes in chat setting (7424)",
     "kpui_features/kpui_tome_claim.lua": "one line per claimed Tome challenge, behind the Auto-claim Tome challenges setting (7427)",
+    "kpui_features/groupfinder/kpui_group_finder_alerts.lua": "one line per new watched group, behind the Chat message switch on the Group Finder's Notifications screen",
     "kpui_features/kpui_chat_tools.lua": "help for the trial-link chat command, shown when the player types an unknown trial",
 }
 

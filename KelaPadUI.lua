@@ -231,6 +231,9 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM) then
 		KelaPadUI.SetupTomeClaim()
 	end
+	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_GROUP_FINDER_NOTIFICATIONS) then
+		KelaPadUI.SetupGroupFinderNotifications()
+	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS) then
 		KelaPadUI.SetupChatTools()
 	end

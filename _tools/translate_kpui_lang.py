@@ -85,6 +85,22 @@ BRAND_TOKENS = ("KelaPadUI Enhanced", "KelaPadUI", "ESO+", "USPF")
 # Hand-checked text. Applies to any string, per language, before machine
 # translation; entries that are also ESO client strings need every language.
 OVERRIDES = {
+    # Group Finder notifications: the game's own name for the Group Finder, and "watch" as monitor.
+    "Group Finder notifications": {"de": "Benachrichtigungen der Gruppensuche", "fr": "Notifications de la recherche de groupe", "jp": "グループ検索の通知", "es": "Notificaciones del buscador de grupo", "zh": "队伍查找器通知"},
+    "Watches the Group Finder for the groups you are looking for and tells you when one is posted. Choose what to watch for, and how you are told, under Notifications in the Group Finder.": {"de": "Beobachtet die Gruppensuche und meldet dir, wenn eine passende Gruppe eingestellt wird. Unter Benachrichtigungen in der Gruppensuche legst du fest, wonach gesucht wird und wie du benachrichtigt wirst.", "fr": "Surveille la recherche de groupe et vous prévient lorsqu'un groupe qui vous intéresse est publié. Choisissez ce qui est surveillé et comment vous êtes prévenu dans Notifications, dans la recherche de groupe.", "ru": "Следит за поиском групп и сообщает, когда появляется подходящая группа. Что искать и как уведомлять, выбирается в разделе «Уведомления» в поиске групп.", "jp": "グループ検索を監視し、探しているグループが投稿されると知らせます。監視する内容と通知方法は、グループ検索の「通知」で選択します。", "es": "Vigila el buscador de grupo y te avisa cuando se publica un grupo que te interesa. Elige qué vigilar y cómo se te avisa en Notificaciones, dentro del buscador de grupo.", "zh": "监视队伍查找器，并在有符合条件的队伍发布时通知您。可在队伍查找器的“通知”中选择监视内容和通知方式。"},
+    "Chat message": {"fr": "Message dans le chat", "es": "Mensaje de chat"},
+    "Search every": {"de": "Suchintervall", "fr": "Intervalle de recherche", "ru": "Интервал поиска", "es": "Intervalo de búsqueda", "zh": "搜索间隔"},
+    "How often each category you watch is searched.": {"de": "Wie oft jede beobachtete Kategorie durchsucht wird.", "fr": "Fréquence de recherche de chaque catégorie surveillée.", "ru": "Как часто выполняется поиск в каждой отслеживаемой категории.", "jp": "監視中の各カテゴリーを検索する間隔です。", "es": "Con qué frecuencia se busca en cada categoría vigilada.", "zh": "每个监视类别的搜索频率。"},
+    "New group found": {"zh": "发现新队伍"},
+    "%d new groups found": {"jp": "新しいグループが%d件見つかりました", "zh": "发现 %d 个新队伍"},
+    "New group by %s: %s": {"fr": "Nouveau groupe de %s : %s", "ru": "Новая группа от %s: %s", "jp": "%sの新しいグループ: %s", "es": "Nuevo grupo de %s: %s", "zh": "%s 的新队伍：%s"},
+    "Needs %s": {"de": "Gesucht: %s", "fr": "Recherche : %s", "ru": "Нужны: %s", "jp": "募集中: %s", "es": "Busca: %s", "zh": "需要：%s"},
+    "Looking for the group...": {"de": "Gruppe wird gesucht ...", "fr": "Recherche du groupe...", "ru": "Поиск группы...", "zh": "正在查找队伍..."},
+    "Request sent to %s": {"ru": "Запрос отправлен: %s", "jp": "%sにリクエストを送信しました", "zh": "已向 %s 发送请求"},
+    "Notify while in a group": {"de": "Auch in einer Gruppe benachrichtigen", "fr": "Notifier même en groupe", "ru": "Уведомлять и в группе", "jp": "グループ参加中も通知する", "es": "Notificar también en grupo", "zh": "组队时也通知"},
+    "%d more new groups in the Group Finder": {"de": "%d weitere neue Gruppen in der Gruppensuche", "fr": "%d autres nouveaux groupes dans la recherche de groupe", "ru": "Ещё новых групп в поиске: %d", "jp": "グループ検索に新しいグループがあと%d件あります", "es": "%d grupos nuevos más en el buscador de grupo", "zh": "队伍查找器中还有 %d 个新队伍"},
+    "Notify me about new groups": {"de": "Über neue Gruppen benachrichtigen", "fr": "Me signaler les nouveaux groupes", "ru": "Уведомлять о новых группах", "es": "Notificarme los grupos nuevos", "zh": "有新队伍时通知我"},
+    "Watch both difficulties": {"de": "Beide Schwierigkeitsgrade beobachten", "fr": "Surveiller les deux difficultés", "ru": "Отслеживать обе сложности", "jp": "両方の難易度を監視する", "es": "Vigilar ambas dificultades", "zh": "监视两种难度"},
     # Release 3.2: machine translation read "p." as a page number and "WTB" as a bank.
     "<<1>> / <<2>>, p. <<3>>": {"zh": "<<1>> / <<2>>，第 <<3>> 页"},
     "WTB: ": {"de": "WTB: ", "fr": "WTB : ", "es": "WTB: ", "ru": "WTB: ", "jp": "WTB: ", "zh": "求购： "},

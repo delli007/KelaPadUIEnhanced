@@ -137,6 +137,7 @@ that ID. `KELA_LEGACY_SETTING_IDS` lists IDs removed from saved values at load.
 | `7412` | `KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS` | `true` |
 | `7425` | `KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES` | `true` |
 | `7427` | `KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM` | `true` |
+| `7428` | `KelaPadUI.Setting.PANEL_FEATURES_GROUP_FINDER_NOTIFICATIONS` | `true` |
 
 `7414` is in the Features block but shows on the Journals and Browsers panel.
 
@@ -145,6 +146,16 @@ that ID. `KELA_LEGACY_SETTING_IDS` lists IDs removed from saved values at load.
   level, and once after login. Each claim prints one colored `[KPUI]` system line with the game's
   "Claimed: x / y" text, and a line when the Tome reaches a new page
   (`kpui_features/kpui_tome_claim.lua`).
+- `7428` (Group Finder notifications) is reload-gated and on by default. It searches the Group Finder
+  in the background only while the player watches at least one category. What to watch for and how
+  often are set on the Group Finder's own Notifications screen, not here. The time between searches
+  is per category, 10 seconds to 5 minutes. It pauses while the player is grouped (unless
+  "Notify while in a group" is on), has a listing or
+  an application, or has the Group Finder open, and holds notifications until combat ends
+  (`kpui_group_finder_alerts.lua`). The Join link in the chat line searches again and asks before it
+  sends the request (`kpui_group_finder_join.lua`). Searches go through `kpui_features/groupfinder/kpui_group_finder_search.lua`,
+  which puts the player's own filters back after each request. The screen's own choices are saved per
+  server (`KelaPadUI.GetServerSavedTable("groupFinder")`, `kpui_group_finder_watches.lua`).
 - `7424` (rapport changes in chat) follows the Companion information toggle and
   applies at once: the rapport handler reads it each time it would print. The line
   is a local system message (`CHAT_ROUTER:AddSystemMessage`) that only the player sees.

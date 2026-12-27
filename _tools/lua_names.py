@@ -75,6 +75,7 @@ OPTIONAL_GLOBALS = {
 }
 # Engine globals defined in C, so neither the API list nor the Lua source names them.
 ENGINE_GLOBALS = {
+    "GROUP_FINDER_GROUP_LISTING_APPLICATION_MESSAGE_MAX_LENGTH",  # groupfinder_searchresults_gamepad.lua
     "zo_strformat", "ZO_CachedStrFormat", "GuiRoot", "SKILLS_DATA_MANAGER", "GetItemQualityColor",
     "SCREEN_NARRATION_MANAGER", "ZO_GAMEPAD_INVENTORY_ACTION_DIALOG", "zo_callLater",
 }

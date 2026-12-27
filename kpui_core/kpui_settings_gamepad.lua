@@ -64,6 +64,7 @@ KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT = 7424
 KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES = 7425
 KelaPadUI.Setting.PANEL_FIGHT_STATS_ENDLESS = 7426
 KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM = 7427
+KelaPadUI.Setting.PANEL_FEATURES_GROUP_FINDER_NOTIFICATIONS = 7428
 -- FIXES AND PATCHES
 KelaPadUI.Setting.PANEL_FIXES 						= 7600
 KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU 			= 7601
@@ -230,6 +231,11 @@ local KELA_SETTINGS_DATA =
             panel = KelaPadUI.Setting.PANEL_FEATURES,
             system = KelaPadUI.Setting.SYSTEM,
             settingId = KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM,
+        },
+        {
+            panel = KelaPadUI.Setting.PANEL_FEATURES,
+            system = KelaPadUI.Setting.SYSTEM,
+            settingId = KelaPadUI.Setting.PANEL_FEATURES_GROUP_FINDER_NOTIFICATIONS,
         },
         {
             panel = KelaPadUI.Setting.PANEL_FEATURES,
@@ -674,6 +680,16 @@ local kela_SettingsData =
 				settingId = KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM,
 				text = KELA_SETTINGS_FEATURES_TOME_CLAIM,
 				tooltipText = KELA_SETTINGS_FEATURES_TOME_CLAIM_TOOLTIP,
+				requiresReload = true,
+			},
+			[KelaPadUI.Setting.PANEL_FEATURES_GROUP_FINDER_NOTIFICATIONS] =
+			{
+				controlType = OPTIONS_CHECKBOX,
+				system = KelaPadUI.Setting.SYSTEM,
+				panel = KelaPadUI.Setting.PANEL_FEATURES,
+				settingId = KelaPadUI.Setting.PANEL_FEATURES_GROUP_FINDER_NOTIFICATIONS,
+				text = KELA_SETTINGS_FEATURES_GROUP_FINDER_NOTIFICATIONS,
+				tooltipText = KELA_SETTINGS_FEATURES_GROUP_FINDER_NOTIFICATIONS_TOOLTIP,
 				requiresReload = true,
 			},
 			[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS] =
@@ -1153,6 +1169,7 @@ local KELA_SETTINGS_DEFAULTS =
 		[KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS] = "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES] = "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM] = "true",
+		[KelaPadUI.Setting.PANEL_FEATURES_GROUP_FINDER_NOTIFICATIONS] = "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS] 	= "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS] = "true",
 		[KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD] = "true",
