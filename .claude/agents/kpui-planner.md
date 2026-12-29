@@ -1,6 +1,6 @@
 ---
 name: kpui-planner
-description: Writes plan.md (spec, acceptance criteria, phases) for a small or medium KelaPadUI change.
+description: Writes plan.md (spec, acceptance criteria, phases) for a KelaPadUI change.
 tools: Read, Grep, Glob, Bash, Write
 model: sonnet
 effort: medium

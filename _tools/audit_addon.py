@@ -199,7 +199,6 @@ DYNAMIC_STRING_PREFIXES = (
     "KELA_SETSBONUSGROUP",
     "KELA_SETSBOUND",
     "KELA_SETSOBTAINABLE",
-    "KELA_SETSSOURCE",
     "KELA_SETS_METADATAATTRIBUTE",
     "KELA_TRADING_ITEMTYPE_SALES_BYGUILDS",
     "KELA_TRADING_RESUMEPRICE",
@@ -464,7 +463,7 @@ def check_dialog_hooks():
                 if re.search(r"(?<![A-Za-z0-9_])" + re.escape(target) + r"(?![A-Za-z0-9_])", line):
                     errors.append(
                         "INPUT HOOK: {}:{}: {} must not be hooked; add a keybind group to the "
-                        "owning scene instead (see docs/MAINTENANCE.md)".format(
+                        "owning scene instead (see docs/DEVELOPMENT_NOTES.md)".format(
                             path.relative_to(ROOT), line_number, target
                         )
                     )
@@ -529,7 +528,7 @@ def check_quoted_kela_getstring():
 
     GetString's first argument is a string variable prefix, not an id, so this
     form silently renders nothing. Dynamic lookups pass a second argument and
-    are allowed: GetString("KELA_SETSSOURCE", index).
+    are allowed: GetString("KELA_SETSBOUND", index).
     """
     errors = []
     for path in iter_files({".lua"}):
@@ -907,6 +906,9 @@ def main():
     import esoui_rules
     esoui_errors, esoui_skipped = esoui_rules.audit_result()
     errors.extend(esoui_errors)
+    # Everything git tracks is public.
+    import privacy_check
+    errors.extend("PRIVATE: " + line for line in privacy_check.scan_published())
 
     print("Manifest entries:", len(entries))
     print("Add-on identity: {} ({})".format(ADDON_NAME, MANIFEST.name))

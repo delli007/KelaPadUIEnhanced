@@ -28,4 +28,4 @@ Build a feature with the factory (see `.claude/factory/README.md`). Input: $ARGU
 previous phase's changes (ask the user to commit those first), read
 `<run>/route.json`, and run step 4 with the given phase (default: the next one).
 
-Never commit, push, post, or run the translation script; release chores wait for release.
+Never commit, push, post, or run the translation script.

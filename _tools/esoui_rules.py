@@ -4,7 +4,7 @@
 ESOUI asks every add-on to follow "Please read: Before you release a new/update
 your addons (rules & best practice)" (https://www.esoui.com/forums/showthread.php?t=10790).
 A moderator reviewed this add-on against it and reported leaking globals and
-other problems; docs/ESOUI_RULES.md records that review and every decision.
+other problems; docs/ESOUI_RULES.md records its decisions.
 This script turns the checkable parts into checks, so they hold on every change:
 
 Rules (errors; the audit fails on them, so CI and the release workflow do too):
@@ -145,8 +145,7 @@ CHAT_CALL = re.compile(r"(?:^|[^\w.:])d\(|CHAT_SYSTEM:AddMessage\(|CHAT_ROUTER:A
 CHAT_SEND = re.compile(r"\b(?:StartChatInput|SendChatMessage|ExecuteChatCommand)\b")
 
 # Account-wide saved variables, with the reason each one is shared across
-# characters and servers on purpose (docs/ESOUI_RULES.md, "Settings shared
-# across servers on purpose").
+# characters and servers on purpose (docs/ESOUI_RULES.md, "On purpose").
 ACCOUNT_WIDE_SAVED_VARS = {
     "KelaPadUIEnhanced_SV": "one table for every character on the account; feature toggles and layout are "
                             "the same on NA, EU and PTS, so one copy is intended",
@@ -737,6 +736,56 @@ def check_slash_commands() -> list[Finding]:
     return findings
 
 
+def check_file_scope_events() -> list[Finding]:
+    """Events registered when the file loads, before the add-on's own EVENT_ADD_ON_LOADED."""
+    findings = []
+    for path in shipped_files(".lua"):
+        depth = 0
+        for number, line in enumerate(read(path).splitlines(), start=1):
+            code = code_of(line)
+            if depth == 0 and ":RegisterForEvent(" in code and "EVENT_ADD_ON_LOADED" not in code:
+                findings.append(Finding("load_events", "error", f"{rel(path)}:{number}",
+                                        "an event is registered when the file loads; register it from a "
+                                        "KelaPadUI function that KelaPadUI_OnLoaded calls"))
+            depth += len(BLOCK_OPEN.findall(code)) - len(BLOCK_CLOSE.findall(code))
+    return findings
+
+
+DOC_RETURNS = re.compile(r"^\* (\w+)\([^\n]*\n\*\* _Returns:_ \*([^*\n]+)\*", re.M)
+# A call with a literal or constant fallback. The argument list may hold one level of calls.
+CALL_OR = re.compile(r"(?<![\w.:])(\w+)\((?:[^()]|\([^()]*\))*\)\s+or\s+(?!not\b|nil\b)")
+
+
+def check_needless_or() -> list[Finding]:
+    """`Call() or fallback` where the API documents a first result that is never nil or false."""
+    docs = ESO_SOURCE.parent / "ESOUIDocumentation.txt"
+    if not docs.exists():
+        return [skipped("needless_or", "ESOUIDocumentation.txt")]
+    always = {name for name, kind in DOC_RETURNS.findall(read(docs)) if "nilable" not in kind and "bool" not in kind}
+    findings = []
+    for path in shipped_files(".lua"):
+        for number, line in enumerate(read(path).splitlines(), start=1):
+            code = strip_comment(line)
+            for match in CALL_OR.finditer(code):
+                # In "test and Call() or other" the fallback belongs to the test.
+                if match.group(1) in always and not re.search(r"\band\b", code[:match.start()]):
+                    findings.append(Finding("needless_or", "error", f"{rel(path)}:{number}",
+                                            f"{match.group(1)}() always returns a value; remove the 'or'"))
+    return findings
+
+
+SAVED_CREATED = re.compile(r"\bKelaPadUIEnhanced_SV\s*=\s*\{")
+
+
+def check_saved_created() -> list[Finding]:
+    """The saved-variable table made by hand: ZO_SavedVars makes it in InitializeSettings."""
+    return [Finding("saved_created", "error", f"{rel(path)}:{number}",
+                    "KelaPadUIEnhanced_SV already exists once InitializeSettings has run; do not create it")
+            for path in shipped_files(".lua")
+            for number, line in enumerate(read(path).splitlines(), start=1)
+            if SAVED_CREATED.search(strip_comment(line))]
+
+
 def check_unfiltered_events() -> list[Finding]:
     """Events in FILTERABLE_EVENTS registered without AddFilterForEvent in the same namespace."""
     findings = []
@@ -1271,6 +1320,9 @@ RULE_CHECKS = [
     ("handlers", "XML handlers: every function an XML body calls is defined", check_xml_handlers),
     ("prehooks", "ZO_PreHook: each file that uses one says why a post-hook cannot", check_prehooks),
     ("slash", "Slash commands registered from a function, not at file load", check_slash_commands),
+    ("load_events", "Events registered from a function, not at file load", check_file_scope_events),
+    ("needless_or", "No fallback after an API call that always returns a value", check_needless_or),
+    ("saved_created", "Saved variables are not created by hand", check_saved_created),
     ("filtered_events", "Event filters: interface settings and bag-filtered callbacks", check_filtered_events),
     ("saved", "Saved variables: account-wide ones are listed with a reason", check_saved_variables),
     ("dds", "Textures: DDS compression DXT5 or DXT3, or a listed exception", check_textures),
@@ -1331,8 +1383,8 @@ def globals_by_file() -> dict[str, list[tuple[str, str]]] | None:
 
 def report(findings: list[Finding]) -> str:
     out = [f"# ESOUI rules report: {ADDON_NAME} {manifest_fields().get('Version', '')}", "",
-           f"Checked against <{RULES_URL}> by `_tools/esoui_rules.py`. Decisions and the full",
-           "review are in `docs/ESOUI_RULES.md`.", "",
+           f"Checked against <{RULES_URL}> by `_tools/esoui_rules.py`. Decisions",
+           "are in `docs/ESOUI_RULES.md`.", "",
            "| Check | Errors | Warnings |", "| --- | --- | --- |"]
     for key, title, _ in RULE_CHECKS:
         errors = sum(1 for f in findings if f.rule == key and f.level == "error")

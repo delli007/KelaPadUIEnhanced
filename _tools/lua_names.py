@@ -50,7 +50,7 @@ MANIFEST = ROOT / "KelaPadUIEnhanced.txt"
 # else lives in. KelaPadUIEnhanced_SV is the saved-variables table that ESO creates
 # from the manifest; kpuiSavedVariables is its pre-3.0.2 name, still declared so
 # KelaPadUI.lua can move it on upgrade. SafeAddString and the ZO_CRAFTING_TOOLTIP_STYLES copy are the
-# documented exceptions in AGENTS.md ("Do not own globals the game defines").
+# documented exceptions in AGENTS.md ("Never own a name the game defines").
 ALLOWED_GLOBALS = {
     "KelaPadUI", "KelaPadUIEnhanced_SV", "kpuiSavedVariables", "SafeAddString", "ZO_CRAFTING_TOOLTIP_STYLES",
 }

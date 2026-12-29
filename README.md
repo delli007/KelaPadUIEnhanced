@@ -256,9 +256,10 @@ about once a minute while the panel stays open.
   with the time left in its event or season, plus active seasonal events such as
   the New Life Festival or the Night Market and any additional promotional
   campaigns. A seasonal event shows its time left when its dates are known. The
-  dates come with each add-on update; to get newly announced ones sooner, run
-  `DownloadEventDates.bat` (Windows) or `DownloadEventDates.sh` (Mac and Linux)
-  in the add-on folder, then `/reloadui`.
+  dates come with each add-on update; to get newly announced ones sooner, save
+  [DownloadEventDates.bat](https://github.com/delli007/KelaPadUIEnhanced/blob/master/DownloadEventDates.bat) (Windows) or
+  [DownloadEventDates.sh](https://github.com/delli007/KelaPadUIEnhanced/blob/master/DownloadEventDates.sh) (Mac and Linux)
+  from GitHub into the add-on folder, run it, then type `/reloadui`.
 - **Character** - ESO Plus status, level, Champion Points, PvP rank, research
   progress with the time to the next research completion, skill points, and
   skyshards.
@@ -556,10 +557,10 @@ Include the add-on version from the listing or `changelog.txt`, your platform
 
 - `docs/SETTINGS.md` - settings model, IDs, and how to add or retire a setting.
 - `docs/TRADING_HOUSE.md` - trading modules, history storage, and test checklist.
-- `docs/MAINTENANCE.md` - structure, load order, and update workflow.
-- `docs/DEVELOPMENT_NOTES.md` - conventions, invariants, and common pitfalls.
+- `AGENTS.md` - rules, layout and commands for working on the add-on.
+- `docs/DEVELOPMENT_NOTES.md` - common pitfalls, how the features work, and in-game checks.
 - `docs/RELEASING.md` - packaging, GitHub Actions, and ESOUI upload.
-- `TODO.md` - deferred work and rated candidate enhancements.
+- `TODO.md` - open work.
 - `changelog.txt` - release history.
 - `.claude/factory/README.md` - the agent factory used to develop and check this add-on.
 <!-- /bbcode-skip -->

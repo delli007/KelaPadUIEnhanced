@@ -23,7 +23,7 @@ if hasTradingProvider and IsFeatureEnabled(KelaPadUI.Setting.PANEL_TRADE_ENABLED
 end
 ```
 
-TTC-only, ATT-only, and MM-only setups are supported. The trading panel enables the
+Any mix of the three works. The trading panel enables the
 master checkbox when a provider is installed, and hides the rows of an absent
 provider. The saved value is never forced off, so installing a provider later works
 after `/reload`. The master toggle is reload-gated.
@@ -93,25 +93,17 @@ Copies of `TRADING_HOUSE_CONFIRM_BUY_ITEM`, `TRADING_HOUSE_CONFIRM_SELL_ITEM`, a
 API functions that cannot be hooked for history updates. The copies mirror the
 current core fields; the sell callback uses the four-argument `RequestPostItemOnTradingHouse`.
 
-`ZO_GamepadTradingHouse_Dialogs_DisplayConfirmationDialog` stays core-owned, so
-`mainTextParams`, `mainTextNarrationParams`, display quality, and icon handling stay
-intact. Core's `TRADING_HOUSE_CONFIRM_BUY_GUILD_SPECIFIC_ITEM` and
-`TRADING_HOUSE_DISPLAY_ERROR` dialogs are not copied, and guild-specific-store
-purchases are not added to buying history: core's guild-specific item data has no
-unique item ID to key a row.
+Guild-specific-store purchases are not recorded: the game's data for them has no unique item id.
 
-No dialog hooks are installed for these dialogs. The buy callback reads `uniqueId`,
-`itemName`, `price`, `pricePerUnit`, `listingIndex`, and `displayQuality` from the
-dialog data, which core does not provide. Buying history is therefore inactive until
-that data is supplied from a dialog-owned `setup` function. Do not add a global
-`ZO_Dialogs_ShowDialog` or `ZO_Dialogs_ShowGamepadDialog` hook for it; see "Gamepad
-dialog callstack pitfall" in `docs/MAINTENANCE.md`.
+The buy callback reads `uniqueId`, `itemName`, `price`, `pricePerUnit`, `listingIndex` and
+`displayQuality` from the dialog data, which the game does not provide, so buying history stays
+inactive until the dialog's own `setup` function supplies them. Do not hook a dialog show function
+for it (see `docs/DEVELOPMENT_NOTES.md`).
 
 ### `kpui_features/tradinghouse/kpui_trading_history.lua`
 
 - Owns the current server's `buyingData` and `listingData`, exposed as
-  `KelaPadUI.TradingHouse.buyingData` and `.listingData` (see "Saved data per server"
-  in `docs/DEVELOPMENT_NOTES.md`).
+  `KelaPadUI.TradingHouse.buyingData` and `.listingData`.
 - Tracks purchased items and player listings.
 - Reconstructs sales from ATT when available, and records sold and recalled results.
 - Builds `KelaPadUI.ATTGuildStat`, the guild and category statistics the tooltip uses
@@ -129,9 +121,6 @@ Provisioner recipe mode is embedded in the alchemy Recipes view through
 cleanup point. `RefreshRecipeDetails(nil)` is the teardown path and must not re-anchor
 the ingredients bar or result tooltip. Smithing creation uses
 `GAMEPAD_SMITHING_CREATION_SCENE` for the same cleanup.
-
-CraftStore is not part of this path: its provisioning code only adjusts the keyboard
-`ZO_ProvisionerTopLevel*` controls, not the gamepad provisioner hooks.
 
 ## Settings
 
@@ -187,9 +176,6 @@ Trading history lives in the `KelaPadUIEnhanced_SV` saved variable, per server:
 - Cleanup runs in `KelaPadUI.InitializeTradingHistory()`.
 - ATT sales mark listings as sold or recalled and rebuild the guild statistics.
 
-Do not store history in new top-level saved variables. Keeping it under
-`KelaPadUIEnhanced_SV.servers[world]` keeps it per server, as the other per-server data is.
-
 ## Guild statistics
 
 `KelaPadUI.RequestGuildATTStatUpdate()` schedules a rebuild of `KelaPadUI.ATTGuildStat`
@@ -205,10 +191,6 @@ The tooltip reads this table for the guild-stat rows. If ATT's sales tables are 
 available yet, the update returns false and the setup retry handles it later.
 
 ## Testing checklist
-
-Last full pass: 2026-10-21, covering bank and trader tooltips, other-quality rows, ATT
-graphs, listing rows, and crafting-component rows, with `LibItemLink` present and
-absent, and with TTC-only, ATT-only, both-provider, and no-provider setups.
 
 Repeat these with TTC only, ATT only, both providers, and neither provider installed:
 
@@ -239,17 +221,3 @@ Repeat these with TTC only, ATT only, both providers, and neither provider insta
 - Remove both providers, reload, and confirm the trading rows are hidden, the master
   checkbox is disabled, and there are no Lua errors. Reinstall one and confirm trading
   works again after a reload without touching the setting.
-
-## Known deferred work
-
-See `TODO.md` for the open trading-house work: splitting the large gamepad module, and
-replacing custom `KPUI_*` controls and XML with supported core hooks or templates where
-feasible. Ongoing maintenance:
-
-- re-test all price, sales, category, and graph data after each ESO update;
-- keep the ATT graph child creation under review if ATT adds a supported extension point;
-- replace other core overrides only where a supported hook exists.
-
-The one-page search experiment is not in the code. If it is ever reintroduced, make it
-an explicit opt-in feature with its own tested search path, and allocate a new ID from
-the trading block (the audit rejects any ID listed in `KELA_RETIRED_SETTING_IDS`).

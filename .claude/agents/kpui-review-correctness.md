@@ -1,6 +1,6 @@
 ---
 name: kpui-review-correctness
-description: Blind correctness review of a KelaPadUI change (Sonnet; used when the implementer was Opus).
+description: Blind correctness review of a KelaPadUI change.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: high

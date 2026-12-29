@@ -24,13 +24,15 @@ These areas shipped real bugs before; the reviewers look harder at them.
 
 ## Models and effort
 
+The agent files hold the defaults; `kpui-build.js` and `kpui-feature.js` override them for L work.
+
 | Role | Agent | Model | Effort |
 | --- | --- | --- | --- |
 | Scout | `kpui-scout` | Haiku | low |
 | Router, triage | `kpui-router`, `kpui-triager` | Haiku | low |
-| Planner | `kpui-planner` (S, M) / `kpui-planner-deep` (L) | Sonnet / Opus | medium / high |
-| Implementer | `kpui-implementer` (S, M) / `kpui-implementer-deep` (L) | Sonnet / Opus | medium for S, high for M and L |
-| Correctness review | `kpui-review-correctness-deep` when the implementer was Sonnet, `kpui-review-correctness` when it was Opus | Opus / Sonnet | medium / high |
+| Planner | `kpui-planner` | Sonnet; Opus for L | medium; high for L |
+| Implementer | `kpui-implementer` | Sonnet; Opus for L | medium for S, high for M and L |
+| Correctness review | `kpui-review-correctness` | the one the implementer was not | medium for Opus, high for Sonnet |
 | Conventions review | `kpui-review-conventions` | Haiku | low |
 | Strings review | `kpui-review-l10n` | Haiku | low |
 | Refuter | `kpui-refuter` | Sonnet | medium |

@@ -2,7 +2,7 @@
 #
 # Dates that every post agrees on are committed straight to the default branch, where the
 # DownloadEventDates scripts and the next release pick them up. Unclear dates are not
-# committed; each opens one issue labelled "event-dates". See docs/MAINTENANCE.md.
+# committed; each opens one issue labelled "event-dates". See docs/DEVELOPMENT_NOTES.md.
 name: Event dates
 
 on:

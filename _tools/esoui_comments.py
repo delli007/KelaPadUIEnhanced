@@ -125,7 +125,8 @@ QUOTE_TEMPLATE = """
 COMMENT_START = re.compile(r'<a name="cmnt_(\d+)"></a>')
 POSTMESSAGE = re.compile(r'<div class="postmessage"[^>]*>', re.IGNORECASE)
 POSTMENU = re.compile(
-    r'id="postmenu_(\d+)"[^>]*>\s*<a[^>]*>([^<]+)</a>', re.IGNORECASE
+    # Moderators' names carry a color and bold inside the link.
+    r'id="postmenu_(\d+)"[^>]*>\s*<a[^>]*>(?:\s*<(?!/a)[^>]+>)*([^<]+)<', re.IGNORECASE
 )
 POSTED = re.compile(r"\d{2}/\d{2}/\d{2}, \d{2}:\d{2} [AP]M")
 DIV_TAG = re.compile(r"<(/?)div\b[^>]*>", re.IGNORECASE)

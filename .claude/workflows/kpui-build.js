@@ -86,20 +86,22 @@ if (!route) {
   return { status: 'failed', reason: 'routing failed' }
 }
 const deep = route.difficulty === 'L'
+// The agent files name Sonnet; large work gets Opus here.
+const OPUS_HIGH = { model: 'opus', effort: 'high' }
 log(`Difficulty ${route.difficulty}; risks: ${route.risks.join(', ') || 'none'}. ${route.reason}`)
 
 // ---------------------------------------------------------------- plan
 phase('Plan')
 if (route.difficulty !== 'S' && !args.planExists) {
   await agent(`${taskLine}\nWrite ${run}/plan.md from ${run}/context.md.`,
-    { agentType: deep ? 'kpui-planner-deep' : 'kpui-planner', label: deep ? 'plan (Opus)' : 'plan' })
+    { agentType: 'kpui-planner', ...(deep ? OPUS_HIGH : {}), label: deep ? 'plan (Opus)' : 'plan' })
 }
 
 // ---------------------------------------------------------------- build, review, loop
 // The correctness reviewer is the other model family from the implementer, so
 // the two do not share blind spots.
-const implementer = deep ? 'kpui-implementer-deep' : 'kpui-implementer'
-const correctness = deep ? 'kpui-review-correctness' : 'kpui-review-correctness-deep'
+const implementer = deep ? 'opus' : 'sonnet'
+const correctness = deep ? { model: 'sonnet', effort: 'high' } : { model: 'opus', effort: 'medium' }
 const implEffort = route.difficulty === 'S' ? 'medium' : 'high'
 
 const key = f => `${f.file}:${f.line}:${f.claim.slice(0, 60)}`
@@ -118,7 +120,7 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
     ? `\nFix these confirmed review findings, and nothing else:\n${JSON.stringify(pending, null, 1)}`
     : ''
   impl = await agent(`${taskLine}${fixText}`,
-    { agentType: implementer, effort: implEffort, schema: IMPL, label: `implement r${round}` })
+    { agentType: 'kpui-implementer', model: implementer, effort: implEffort, schema: IMPL, label: `implement r${round}` })
   if (!impl) {
     status = 'escalate'
     reason = 'The implementer did not finish.'
@@ -150,7 +152,7 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
 
   phase('Review')
   const reviewers = [
-    { agentType: correctness, label: 'correctness' },
+    { agentType: 'kpui-review-correctness', ...correctness, label: 'correctness' },
     { agentType: 'kpui-review-conventions', label: 'conventions' },
   ]
   const stringsChanged = gates.files.some(f => /kpui_lang[\\/]en\.lua$/.test(f)) || route.risks.includes('strings')
@@ -161,7 +163,7 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
   // finishes; nits are only listed, never refuted or fixed (they cost a round).
   const perReviewer = await pipeline(reviewers,
     r => agent(`Run folder: ${run}. Review the change listed in ${run}/changes.txt (what was asked: ${run}/plan.md or ${run}/context.md).`,
-      { agentType: r.agentType, schema: FINDINGS, label: `${r.label} r${round}`, phase: 'Review' }),
+      { ...r, schema: FINDINGS, label: `${r.label} r${round}`, phase: 'Review' }),
     result => {
       const findings = result ? result.findings : []
       findings.filter(f => f.severity !== 'important').forEach(f => nits.push(f))
@@ -198,7 +200,7 @@ for (let round = 1; round <= MAX_ROUNDS; round++) {
 phase('Report')
 const data = {
   task, mode, issue: args.issue || null, phase: args.phase || null, route,
-  models: { implementer, correctness, implEffort },
+  models: { implementer, correctness: correctness.model, implEffort },
   status, reason, rounds,
   files: gates ? gates.files : [],
   gates: gates ? gates.gateOutput : null,

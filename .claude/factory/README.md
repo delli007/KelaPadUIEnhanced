@@ -37,13 +37,9 @@ AGENTS.md requires ("The user tests in game; you do not ship").
 ## Files
 
 - `.factory/runs/<id>/` (not in git): `context.md`, `plan.md`, `changes.txt`, `findings.json`.
-- `docs/UNRELEASED.md`: release notes for the next version, one bullet per fix or feature.
-- `.claude/factory/compat-baseline.json`: the base-game commit, API version and dependency versions last accepted by `/kpui-compat`.
-- `.claude/skills/` (the four `/kpui-*` skills), `.claude/workflows/` (`kpui-build.js` and the bugfix and feature workflows), and `.claude/agents/` (the role agents named above).
-- [review-rubric.md](review-rubric.md): what each reviewer checks and how a finding must be backed.
-- [routing.md](routing.md): difficulty, risk tags, and which model and effort each role uses.
-- Scripts the agents run instead of reasoning: `_tools/lua_names.py`, `esoui_rules.py`, `l10n_review.py`,
-  `game_terms.py`, `compat_scan.py`, `sv_inspect.py`, `factory_gates.py`, plus `audit_addon.py` and `translate_kpui_lang.py`.
+- [review-rubric.md](review-rubric.md): what reviewers check. [routing.md](routing.md): difficulty,
+  risk tags and models.
+- `compat-baseline.json`: the game and library versions last accepted by `/kpui-compat`.
 
 Start from a clean working tree: the reviewers judge `git diff`, so unrelated
 uncommitted edits would be reviewed as part of the run.

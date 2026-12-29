@@ -62,4 +62,4 @@ them:
 - Short, plain English; the game's own term where one exists (`_tools/game_terms.py`).
 - Placeholders (`<<1>>`) and plural forms valid; no spacing or punctuation that the
   code relies on at the end of a string.
-- Translations are a release chore: the locale files must not have changed.
+- Translations run at commit: the other locale files must not have changed.

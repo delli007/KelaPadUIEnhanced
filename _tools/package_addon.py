@@ -26,21 +26,28 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+import privacy_check
+
 ROOT = Path(__file__).resolve().parent.parent
 ADDON_NAME = "KelaPadUIEnhanced"
 MANIFEST = ROOT / (ADDON_NAME + ".txt")
 CHANGELOG = ROOT / "changelog.txt"
 
-# Never shipped. Everything else in the tree is included, so new textures or
-# data files are picked up without editing this list.
-# .claude holds the agent factory (skills, agents, workflows) and .factory its run folders.
-EXCLUDE_DIRS = {".git", ".github", ".claude", ".factory", "_tools", "docs", "dist", "__pycache__"}
-EXCLUDE_SUFFIXES = {".py", ".pyc", ".pyo", ".bak", ".tmp", ".log", ".zip", ".bbcode"}
-EXCLUDE_FILES = {"AGENTS.md", "TODO.md", ".gitignore", ".gitattributes"}
+# The only files that ship: these, every file the manifest lists, and the textures. A new file
+# anywhere else stays out until it is listed here, so notes and tools cannot reach players.
+SHIPPED_FILES = {
+    MANIFEST.name,
+    "README.md",
+    "changelog.txt",
+    # Listed in the manifest as a comment that a player can enable for a bug report.
+    "kpui_core/kpui_diag.lua",
+}
+TEXTURE_DIR = "kpui_textures"
+# ESOUI refuses scripts and programs (.bat, .sh, .exe and the like).
+ALLOWED_SUFFIXES = {".lua", ".xml", ".txt", ".md", ".dds"}
 
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
 ZIP_MODE = 0o644 << 16
-ZIP_SCRIPT_MODE = 0o755 << 16
 
 
 def read_text(path):
@@ -76,19 +83,8 @@ def manifest_entries():
 
 
 def collect_files():
-    files = []
-    for path in sorted(ROOT.rglob("*")):
-        if not path.is_file():
-            continue
-        relative = path.relative_to(ROOT)
-        if any(part in EXCLUDE_DIRS for part in relative.parts[:-1]):
-            continue
-        if path.name in EXCLUDE_FILES:
-            continue
-        if path.suffix.lower() in EXCLUDE_SUFFIXES:
-            continue
-        files.append(relative.as_posix())
-    return files
+    textures = {path.relative_to(ROOT).as_posix() for path in (ROOT / TEXTURE_DIR).glob("*.dds")}
+    return sorted(SHIPPED_FILES | set(manifest_entries()) | textures)
 
 
 def version():
@@ -146,7 +142,7 @@ def build_zip(destination, files):
         for relative in files:
             info = zipfile.ZipInfo("{}/{}".format(ADDON_NAME, relative), date_time=ZIP_DATE)
             info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = ZIP_SCRIPT_MODE if relative.endswith(".sh") else ZIP_MODE
+            info.external_attr = ZIP_MODE
             archive.writestr(info, (ROOT / relative).read_bytes())
     return ver
 
@@ -162,10 +158,10 @@ def verify_zip(path, files):
                 errors.append("archive entry outside {}: {}".format(ADDON_NAME, name))
                 continue
             relative = name[len(ADDON_NAME) + 1:]
-            if any(part in EXCLUDE_DIRS for part in relative.split("/")[:-1]):
-                errors.append("development path in archive: {}".format(relative))
-            if relative in EXCLUDE_FILES or Path(relative).suffix.lower() in EXCLUDE_SUFFIXES:
-                errors.append("development file in archive: {}".format(relative))
+            if Path(relative).suffix.lower() not in ALLOWED_SUFFIXES:
+                errors.append("file type ESOUI does not accept: {}".format(relative))
+            for kind, text in privacy_check.scan(archive.read(name)):
+                errors.append("private information in {}: {}: {}".format(relative, kind, text))
 
         manifest_name = "{}/{}".format(ADDON_NAME, MANIFEST.name)
         if manifest_name not in names:
@@ -201,6 +197,9 @@ def main():
         raise SystemExit("manifest not found: {}".format(MANIFEST))
     ver = version()
     files = collect_files()
+    missing = [name for name in files if not (ROOT / name).is_file()]
+    if missing:
+        raise SystemExit("missing file(s): {}".format(", ".join(missing)))
     if MANIFEST.name not in files:
         raise SystemExit("manifest is excluded from the archive: {}".format(MANIFEST.name))
 

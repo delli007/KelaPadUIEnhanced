@@ -157,6 +157,7 @@ that ID. `KELA_LEGACY_SETTING_IDS` lists IDs removed from saved values at load.
   (`kpui_group_finder_join.lua`). Searches go through `kpui_features/groupfinder/kpui_group_finder_search.lua`,
   which puts the player's own filters back after each request. The screen's own choices are saved per
   server (`KelaPadUI.GetServerSavedTable("groupFinder")`, `kpui_group_finder_watches.lua`).
+- `7401` (Companion information) also gates the extra rows in the Collections companion tooltip.
 - `7424` (rapport changes in chat) follows the Companion information toggle and
   applies at once: the rapport handler reads it each time it would print. The line
   is a local system message (`CHAT_ROUTER:AddSystemMessage`) that only the player sees.
@@ -183,20 +184,10 @@ that ID. `KELA_LEGACY_SETTING_IDS` lists IDs removed from saved values at load.
 
 Fixes and Patches sits directly below Features. Both toggles are reload-gated.
 
-- `7601` gates `kpui_features/fixes/kpui_group_menu_fix.lua`. The gamepad group
-  menu attaches its "Current Group" panel to whichever scene is current when the
-  list selection changes, so a rebuild while the menu is closed leaves the panel on
-  the HUD scene. The module registers a `SelectedDataChanged` callback on the group
-  menu's main list and a `StateChange` callback on `GAMEPAD_GROUP_SCENE`, and
-  detaches the panel whenever the group scene is not showing. It hooks no core function.
-- `7413` gates `kpui_features/fixes/kpui_basegame_fixes.lua`: L2/R2 battle-round
-  paging on the Battleground scoreboard, correct 6v6v6 / 9v9 scoreboard panel
-  heights, and an Activity Finder Battleground entry that unlocks as soon as its data
-  loads. The module mirrors fixes ZOS is preparing and is deliberately standalone.
-  Once a game update ships them, delete the module and its manifest line, and add
-  `7413` to `KELA_RETIRED_SETTING_IDS`. The label and tooltip keep the
-  `KELA_SETTINGS_FEATURES_BASE_GAME_FIXES*` string IDs so the generated translations
-  still apply.
+- `7601` gates `kpui_features/fixes/kpui_group_menu_fix.lua`, and `7413` gates
+  `kpui_features/fixes/kpui_basegame_fixes.lua`. How they work, and when to delete the second, is in
+  `docs/DEVELOPMENT_NOTES.md`.
+- `7413` keeps its `KELA_SETTINGS_FEATURES_BASE_GAME_FIXES*` string ids.
 
 ### Account-wide game settings
 
@@ -256,13 +247,6 @@ settings from the base game's `optionspanel_*_shared.lua`. Skip settings that us
 `UserSettings.txt`, and settings that are per character on purpose (Gameplay
 appearance options).
 
-The Companion information toggle (`7401`) also gates the extra details in the
-Collections > Allies > Companions tooltip (`kpui_features/companion/kpui_companion_collections.lua`).
-That module stores, per server, build snapshots in
-`KelaPadUIEnhanced_SV.servers[world].companionSnapshots.builds` and rapport per
-character in `...companionSnapshots.rapport[characterId]`. Snapshots store ability
-ids, not names; names are looked up when the tooltip is drawn. It adds no separate setting.
-
 ### Trading Interface
 
 | ID | Constant | Default |
@@ -315,78 +299,33 @@ The panel sits below Account-Wide Settings. `7811` is retired.
   is loaded, since both replace the back row (the row's `conflicts` list).
 
 **`7802`-`7805`, `7807`, `7808` (shown only while `7801` is on)**
-- These rows apply as soon as they change (`7806`, below, too): checkbox `events` and slider
-  `changedEvent` fire `KELA_ACTIONBAR_SETTINGS_CHANGED`, and both HUD modules refresh on it.
-- While the KelaPadUI settings are open, `kpui_features/hud/kpui_hud_preview.lua`
-  shows the ability and attribute bars behind them (`ZO_ContextualActionBar_AddReference`,
-  `PLAYER_ATTRIBUTE_BARS:ForceShow`). The game's "Never" choice still hides the bar.
-- The timer progress bar (`7808`) and the timer numbers (`7805`, named `..._SECONDS`)
-  are independent. The numbers show on a slot with a running effect, with or without
-  the bar. With both on they share the strip above the front button, so raise the
-  back row a little. The countdown sits at the left of the slot and the stack count
-  at the right, both hanging from the front button's top edge (`BACK_LABEL_DROP`,
-  `BACK_TIMER_INSET_X`, `BACK_STACK_INSET_X`); the countdown is lifted by
-  `BACK_TIMER_LIFT` (2 px) so its smaller text lines up by eye.
-- The countdown uses the front bar's format (`ZO_FormatTimeShowUnitOverThresholdShowDecimalUnderThreshold`):
-  whole seconds, tenths under 2 s. The text is rebuilt only when the shown value changes.
-- The stack font is chosen once, by measurement, from `STACK_FONTS_BACK` (largest
-  first): the widest countdown ("8.8") and one digit must fit in the slot width minus
-  both insets and a 3 px gap. The choice and the measured widths are logged at Info
-  level (`Action bar: back row text: ...`).
-- With the bar off, the back row moves up by the freed space (`GetRaisedOffsetY`) and
-  its top 12 px (the timer groove in the frame art) are trimmed. The game's `ApplyStyle`
-  undoes the trim, so the module re-trims after it.
-- Each bar swap resets the slide animation (`PlayBackBarSwapAnimation`); a post-hook on
-  `ZO_ActionBarTimer.ApplySwapAnimationStyle` points it back at the raised offset.
+- These and `7806` apply as soon as they change (`KELA_ACTIONBAR_SETTINGS_CHANGED`). While the
+  settings are open, `kpui_features/hud/kpui_hud_preview.lua` shows the bars behind them.
+- The progress bar (`7808`) and the numbers (`7805`) are independent. With both on they share the
+  strip above the front button. The countdown sits at the left of the slot and the stack count at
+  the right.
+- The stack font is chosen once, by measuring what fits, and logged
+  (`Action bar: back row text: ...`).
+- With the bar off, the back row moves up and its empty groove is trimmed. The game's `ApplyStyle`
+  undoes the trim, so it is applied again after it.
 
-**Stack labels, linked timers, and stack sources**
-- Stack labels refresh from events that can fire many times a second in a fight
-  (slot effect updates, tracked-buff changes, slot updates). They are queued and
-  applied at most every 100 ms (`QueueStackRefresh`); settings changes and loading
-  screens refresh at once. The tracked-buff handler ignores anything that is not a
-  tracked buff on the player or whose count did not change.
-- Stack sources: the slot's own effect (`GetActionSlotEffectStackCount`), and player
-  buffs listed in `STACK_BUFFS` (`[buff ID] = { slotted skill IDs }`, such as Seething
-  Fury for Molten Whip and Crux for Arcanist skills). Each buff has its own
-  `EVENT_EFFECT_CHANGED` registration, filtered by ability ID and the player unit. A
-  debug log line names each tracked buff the first time it gains stacks.
-- A tracked buff's expiry (`timeEnding` from `GetUnitBuffInfo` and
-  `EVENT_EFFECT_CHANGED`, in `GetFrameTimeSeconds` time; 0 length means no expiry) is
-  stored in `buffEnds` / `buffDurationsMS`. For a slot whose skill is linked to the
-  buff and has no timer of its own (`GetActionSlotEffectTimeRemaining` under the
-  game's 1000 ms minimum), the remaining time feeds the game's own timers:
-  `ActionButton:SetTimer` on the front button and `ZO_ActionBarTimer:SetFillBar` on
-  the back row. The game sets these to 0 when a slot's own effect ends, on swaps and
-  on slot changes; post-hooks on `SetTimer` and `SetFillBar` put the linked timer back.
-  `kelaLinkedTimer` marks a timer as ours, so a fade only clears ours. Calls that set
-  a time are ignored, which keeps the hooks from calling themselves.
-- Linked timers follow `7802`: when it is off, they go away. They sync with the stack
-  refresh (at most every 100 ms), not per frame.
+**Stacks (`7802`)**
+- Stacks come from the slot's own effect and from the player buffs in `STACK_BUFFS`
+  (`[buff ID] = { slotted skill IDs }`, such as Seething Fury for Molten Whip).
+- A linked skill with no timer of its own shows the buff's remaining time through the game's own
+  timers. The game clears those on swaps and slot changes, so post-hooks put the time back;
+  `kelaLinkedTimer` marks a timer as ours.
+- Updates are queued and applied at most every 100 ms, because the events can fire many times a
+  second.
 
 **`7807` (always show back row)**
-- The game shows a back slot only while an effect runs on it. Post-hooks on
-  `ZO_ActionBarTimer:ApplyStyle`, `SetupBackRowSlot`, and `UpdateFillBar` call
-  `ShowIdleSlot`, which shows the slot again when it holds a skill. The ultimate slot
-  is left out: it only shows while its own effect runs.
-- The game's own state still decides whether a slot can show: `timer.active` (false on
-  hotbars without a back row), `timer.showBackRowSlot` (the game's Ability Bar Timers
-  and Back Row options), and gamepad mode.
-- Turning it off hides each idle slot again (`HasValidDuration` is false).
+- The game shows a back slot only while an effect runs on it; post-hooks show the slot again when it
+  holds a skill. The ultimate is left out. The game's own state (`timer.active`,
+  `timer.showBackRowSlot`, gamepad mode) still decides whether a slot can show.
 
-**`7806` (attribute bar shift)**
-- Independent of `7801`. Handled by `kpui_features/hud/kpui_resource_bars.lua`
-  (`KelaPadUI.SetupResourceBars`). It moves `ZO_PlayerAttributeMagicka` right and
-  `ZO_PlayerAttributeStamina` left by the same amount, and re-applies after the HUD
-  manager resets anchors (the `"PropagateSettings"` and `"OffsetsChanged"` callbacks).
-- A bar the player moved in Edit HUD keeps that position.
-
-**`7809` (health bar height)**
-- Independent of `7801`; handled by the same module as `7806`. It raises
-  `ZO_PlayerAttributeHealth` by the slider value (negative lowers it). The siege and
-  shield bars are anchored to the health bar and follow it; Magicka and Stamina are
-  anchored to the group and stay put.
-- It changes only the health bar's own anchor offset, so it composes with Edit HUD.
-  A health bar the player moved on its own (after unchecking Combined Resources) keeps its position.
+**`7806` (attribute bar shift) and `7809` (health bar height)**
+- Independent of `7801`; both are in `kpui_features/hud/kpui_resource_bars.lua` and are applied again
+  after the HUD manager resets the bars. A bar the player moved in Edit HUD keeps its position.
 
 **`7810` (global cooldown bar switch)**
 - Reload-gated. It gates `kpui_features/hud/kpui_gcd_bar.lua` (`KelaPadUI.SetupGCDBar`),
@@ -424,45 +363,11 @@ The panel sits below Account-Wide Settings. `7811` is retired.
 
 ## Screen structure
 
-The settings scene is `kela_options_root`. It contains one gamepad parametric list,
-`self.optionsList`, created from the screen's main list. There is no category list
-and no separate options panel scene.
-
-`KELA_SETTINGS_CATEGORY_ORDER` in `kpui_core/kpui_settings_gamepad.lua` sets the
-display order:
-
-```lua
-local KELA_SETTINGS_CATEGORY_ORDER =
-{
-    KelaPadUI.Setting.PANEL_FEATURES,
-    KelaPadUI.Setting.PANEL_FIXES,
-    KelaPadUI.Setting.PANEL_ACCOUNT,
-    KelaPadUI.Setting.PANEL_ACTIONBAR,
-    KelaPadUI.Setting.PANEL_JOURNALS,
-    KelaPadUI.Setting.PANEL_FIGHT_STATS,
-    KelaPadUI.Setting.PANEL_TRADE,
-}
-```
-
-`RefreshOptionsList()` clears the list and calls:
-
-```lua
-self:AddSettingGroup(panelId, GetString("KELA_SETTINGSYSTEMPANEL", panelId))
-```
-
-The category name is attached as the header of the first visible setting in that
-group. A setting can still define its own `header` for a section inside a group, such
-as `KELA_SETTING_TRADE_TOOLTIP_HEADER`. Do not give the first setting in a group its
-own header unless the category header is intentionally being replaced.
-
-The screen uses:
-
-- `self.keybindStripDescriptor` for dismiss, default, and back actions;
-- `self.optionsKeybindDescriptor` for list triggers;
-- `self.primaryActionDescriptor` for the selected option's primary action.
-
-The primary action keybind is added or removed as the selection changes. It toggles
-checkboxes, opens colour pickers, or invokes callbacks.
+The settings scene, `kela_options_root`, is one gamepad list. `KELA_SETTINGS_CATEGORY_ORDER` in
+`kpui_core/kpui_settings_gamepad.lua` sets the order of the categories, and `RefreshOptionsList()`
+adds each one with `AddSettingGroup(panelId, header)`. The first visible setting of a group carries
+the category name as its header, so do not give that setting a header of its own; later settings can
+have one, such as `KELA_SETTING_TRADE_TOOLTIP_HEADER`.
 
 ## Adding a setting
 
@@ -482,10 +387,10 @@ checkboxes, opens colour pickers, or invokes callbacks.
      dependency flags.
 4. **Add a default.** Add the value to `KELA_SETTINGS_DEFAULTS` as a string.
 5. **Add English text.** Add every new `KELA_*` string to `kpui_lang/en.lua` only;
-   the other locale files are regenerated at release time (see AGENTS.md).
+   the other locale files are generated at commit (see AGENTS.md).
 6. **Gate load-time code.** If the setting is checked once during
    `KelaPadUI_OnLoaded()`, add the check to the bootstrap and set `requiresReload = true`.
-7. **Run the audit and parse check.** See `docs/MAINTENANCE.md`.
+7. **Run the audit.**
 8. **Test in game.** Confirm the control appears in the right category, the tooltip
    shows the default and reload/apply text, and the value survives a reload.
 

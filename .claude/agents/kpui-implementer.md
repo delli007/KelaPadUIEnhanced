@@ -1,6 +1,6 @@
 ---
 name: kpui-implementer
-description: Implements a small or medium KelaPadUI change in place and runs the gates (audit, lua_names, parse).
+description: Implements a KelaPadUI change in place and runs the gates (audit, lua_names, parse).
 tools: Read, Grep, Glob, Bash, Edit, Write
 model: sonnet
 effort: high

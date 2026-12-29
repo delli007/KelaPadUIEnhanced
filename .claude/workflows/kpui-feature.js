@@ -48,7 +48,7 @@ if ((args.stage || 'plan') === 'plan') {
   const plan = await agent(
     `${line}\nWrite ${args.run}/plan.md from ${args.run}/context.md, split into phases that can each be tested in game, ` +
     'then return its summary, phases and open questions.',
-    { agentType: route && route.difficulty === 'L' ? 'kpui-planner-deep' : 'kpui-planner', schema: PLAN, label: 'plan' })
+    { agentType: 'kpui-planner', ...(route && route.difficulty === 'L' ? { model: 'opus', effort: 'high' } : {}), schema: PLAN, label: 'plan' })
   return { status: 'planned', run: args.run, plan: `${args.run}/plan.md`, route, ...(plan || {}) }
 }
 
