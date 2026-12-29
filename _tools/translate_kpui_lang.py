@@ -95,8 +95,6 @@ OVERRIDES = {
     "%d new groups found": {"jp": "新しいグループが%d件見つかりました", "zh": "发现 %d 个新队伍"},
     "New group by %s: %s": {"fr": "Nouveau groupe de %s : %s", "ru": "Новая группа от %s: %s", "jp": "%sの新しいグループ: %s", "es": "Nuevo grupo de %s: %s", "zh": "%s 的新队伍：%s"},
     "Needs %s": {"de": "Gesucht: %s", "fr": "Recherche : %s", "ru": "Нужны: %s", "jp": "募集中: %s", "es": "Busca: %s", "zh": "需要：%s"},
-    "Looking for the group...": {"de": "Gruppe wird gesucht ...", "fr": "Recherche du groupe...", "ru": "Поиск группы...", "zh": "正在查找队伍..."},
-    "Request sent to %s": {"ru": "Запрос отправлен: %s", "jp": "%sにリクエストを送信しました", "zh": "已向 %s 发送请求"},
     "Notify while in a group": {"de": "Auch in einer Gruppe benachrichtigen", "fr": "Notifier même en groupe", "ru": "Уведомлять и в группе", "jp": "グループ参加中も通知する", "es": "Notificar también en grupo", "zh": "组队时也通知"},
     "%d more new groups in the Group Finder": {"de": "%d weitere neue Gruppen in der Gruppensuche", "fr": "%d autres nouveaux groupes dans la recherche de groupe", "ru": "Ещё новых групп в поиске: %d", "jp": "グループ検索に新しいグループがあと%d件あります", "es": "%d grupos nuevos más en el buscador de grupo", "zh": "队伍查找器中还有 %d 个新队伍"},
     "Notify me about new groups": {"de": "Über neue Gruppen benachrichtigen", "fr": "Me signaler les nouveaux groupes", "ru": "Уведомлять о новых группах", "es": "Notificarme los grupos nuevos", "zh": "有新队伍时通知我"},

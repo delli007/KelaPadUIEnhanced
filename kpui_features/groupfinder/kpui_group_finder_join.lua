@@ -1,10 +1,8 @@
 -- The Join link at the end of a Group Finder chat notification. The link works with the mouse in the
 -- chat window, and from the gamepad chat screen, where a button for it shows on the selected line.
 --
--- A group can only be joined from the results of the latest search, so the link searches again,
--- finds the group by its leader and category, and asks before anything is sent. The question has a
--- dialog of its own: the game's would build its shared dialog buttons from add-on code
--- (see kpui_core/kpui_dialogs.lua).
+-- The link opens the game's own Find Group results with the watch's filters and selects the group
+-- there. The player joins, or not, with the game's own button; nothing is sent from here.
 
 local KelaPadUI = KelaPadUI
 
@@ -15,17 +13,15 @@ local Join = KelaPadUI.GroupFinderJoin
 
 local LINK_TYPE = "kpuigroup"
 local LINK_PATTERN = "|H%d:" .. LINK_TYPE .. ":(.-)|h%[?(.-)%]?|h"
-local JOIN_DIALOG = "KELA_GROUP_FINDER_JOIN"
--- The game allows a search every 3 seconds, and one can be under way when the link is used.
-local RETRY_MS = 500
-local GIVE_UP_MS = 15000
 
--- [link id] = { category, leader, filters }. The id holds the time, so a link from before a reload
+-- [link id] = { leader, filters }. The id holds the time, so a link from before a reload
 -- (some chat add-ons bring old lines back) never opens another group.
 local offers = {}
 local numOffers = 0
--- True from the use of a link until the group was found or not.
-local isLooking = false
+-- The leader of the group to select once the results are in.
+local targetLeader = nil
+-- The player's own filters, put back when the results a link opened are closed.
+local playerFilters = nil
 
 local function ShowError(result)
 	ZO_Alert(UI_ALERT_CATEGORY_ALERT, SOUNDS.GENERAL_ALERT_ERROR, GetString("SI_GROUPFINDERACTIONRESULT", result))
@@ -35,64 +31,48 @@ end
 function Join.CreateLink(group)
 	numOffers = numOffers + 1
 	local id = string.format("%d_%d", GetTimeStamp(), numOffers)
-	offers[id] = { category = group.category, leader = group.leader, filters = group.filters }
+	offers[id] = { leader = group.leader, filters = group.filters }
 	local text = GetString(group.autoAccept and SI_GROUP_FINDER_JOIN_KEYBIND or SI_GROUP_FINDER_APPLY_KEYBIND)
 	return ZO_LinkHandler_CreateLink(text, nil, LINK_TYPE, id)
 end
 
--- While true no other search may start: it would replace the results the dialog's group is in.
-function Join.IsBusy()
-	return isLooking or ZO_Dialogs_IsShowing(JOIN_DIALOG)
-end
-
 -- ---------------------------------------------------------------------------
--- Finding the group again
+-- The group in the game's results list
 -- ---------------------------------------------------------------------------
 
-local function OnSearchDone(offer, result)
-	isLooking = false
-	if result ~= GROUP_FINDER_ACTION_RESULT_SUCCESS then
-		-- The game shows its own message for a failed search, but not for one that never answered.
-		if not result then
-			ShowError(GROUP_FINDER_ACTION_RESULT_FAILED_REQUEST_TIMEOUT)
-		end
+-- Selects the group. The results can arrive before the list is on screen or after, so this is
+-- called for both and does nothing until both are true.
+local function SelectTarget()
+	local resultsList = GROUP_FINDER_SEARCH_RESULTS_LIST_SCREEN_GAMEPAD.resultsList
+	if not targetLeader or not resultsList:IsActivated()
+		or GROUP_FINDER_SEARCH_MANAGER:GetSearchState() ~= ZO_GROUP_FINDER_SEARCH_STATES.COMPLETE then
 		return
 	end
-	for index = 1, GetGroupFinderSearchNumListings() do
-		if GetGroupFinderSearchListingLeaderDisplayNameByIndex(index) == offer.leader
-			and GetGroupFinderSearchListingCategoryByIndex(index) == offer.category then
-			local joinability = GetGroupFinderSearchListingJoinabilityResult(index)
-			if joinability == GROUP_FINDER_ACTION_RESULT_SUCCESS then
-				ZO_Dialogs_ShowGamepadDialog(JOIN_DIALOG, { listing = ZO_GroupListingSearchData:New(index) })
-			else
-				ShowError(joinability)
-			end
+	local leader = targetLeader
+	targetLeader = nil
+	-- The player is already doing something else on the screen.
+	if ZO_Dialogs_IsShowingDialog() or resultsList.filterLeft:IsActive() or resultsList.filterRight:IsActive() then
+		return
+	end
+	for _, entry in ipairs(ZO_ScrollList_GetDataList(resultsList.list)) do
+		if entry.data:GetOwnerDisplayName() == leader then
+			local NO_CALLBACK = nil
+			local ANIMATE_INSTANTLY = true
+			resultsList:ActivateFocusArea(resultsList.panelFocalArea)
+			ZO_ScrollList_SelectDataAndScrollIntoView(resultsList.list, entry.data, NO_CALLBACK, ANIMATE_INSTANTLY)
 			return
 		end
 	end
-	ShowError(GROUP_FINDER_ACTION_RESULT_FAILED_LISTING_NOT_AVAILABLE)
-end
-
-local function TryFind(offer, startedMs)
-	local started, reason = Search.Start(offer.filters, function(result)
-		OnSearchDone(offer, result)
-	end)
-	if started then
-		return
+	-- A group the player applied to is shown above the list instead.
+	local applied = resultsList.appliedToListingData
+	if not (applied:IsUserTypeActive() and applied:GetOwnerDisplayName() == leader) then
+		ShowError(GROUP_FINDER_ACTION_RESULT_FAILED_LISTING_NOT_AVAILABLE)
 	end
-	local canWait = reason == "cooldown" or reason == "searching"
-	if canWait and GetGameTimeMilliseconds() - startedMs < GIVE_UP_MS then
-		zo_callLater(function()
-			TryFind(offer, startedMs)
-		end, RETRY_MS)
-		return
-	end
-	isLooking = false
-	ShowError(GROUP_FINDER_ACTION_RESULT_FAILED)
 end
 
 local function OpenOffer(id)
-	if Join.IsBusy() then
+	-- The results list is a gamepad screen.
+	if not IsInGamepadPreferredMode() then
 		return
 	end
 	local offer = offers[id]
@@ -100,155 +80,40 @@ local function OpenOffer(id)
 		ShowError(GROUP_FINDER_ACTION_RESULT_FAILED_LISTING_NOT_AVAILABLE)
 		return
 	end
-	isLooking = true
-	ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, GetString(KELA_GROUP_FINDER_JOIN_LOOKING))
-	TryFind(offer, GetGameTimeMilliseconds())
-end
-
--- ---------------------------------------------------------------------------
--- The question before joining
--- ---------------------------------------------------------------------------
-
--- The game's own texts, for a group that takes everyone and for one whose leader decides.
-local JOIN_TEXTS =
-{
-	title = SI_GROUP_FINDER_JOIN_DIALOG_TITLE,
-	question = SI_GROUP_FINDER_JOIN_DIALOG_DESCRIPTION_FORMATTER,
-	leavesGroup = SI_GROUP_FINDER_JOIN_DIALOG_CURRENT_GROUP_TEXT,
-}
-local APPLY_TEXTS =
-{
-	title = SI_GROUP_FINDER_APPLY_DIALOG_TITLE,
-	question = SI_GROUP_FINDER_APPLY_DIALOG_DESCRIPTION_FORMATTER,
-	leavesGroup = SI_GROUP_FINDER_APPLY_DIALOG_CURRENT_GROUP_TEXT,
-}
-
-local function GetTexts(dialog)
-	return dialog.data.listing:DoesGroupAutoAcceptRequests() and JOIN_TEXTS or APPLY_TEXTS
-end
-
-local function RegisterJoinDialog()
-	local inviteCode = ""
-	local message = ""
-
-	local function EditRow(template, prepare, getText, setText, isVisible)
+	if ZO_GroupFinder_Shared.IsGroupFinderLocked() then
+		ShowError(GROUP_FINDER_ACTION_RESULT_FAILED)
 		return
-		{
-			template = template,
-			templateData =
-			{
-				setup = function(control, data, selected)
-					local edit = control.editBoxControl
-					control.highlight:SetHidden(not selected)
-					edit.textChangedCallback = function(changedEdit)
-						setText(changedEdit:GetText())
-					end
-					data.control = control
-					prepare(edit)
-					edit:SetText(getText())
-				end,
-				visible = isVisible,
-				callback = function(dialog)
-					local control = dialog.entryList:GetTargetControl()
-					if control then
-						control.editBoxControl:TakeFocus()
-					end
-				end,
-				narrationText = ZO_GetDefaultParametricListEditBoxNarrationText,
-			},
-		}
 	end
+	playerFilters = playerFilters or Search.ReadFilters()
+	targetLeader = offer.leader
+	-- The same steps as choosing a category under Find Group. The game waits for its search
+	-- cooldown by itself and shows that it is searching.
+	Search.WriteFilters(offer.filters)
+	GROUP_FINDER_SEARCH_MANAGER:ExecuteSearch()
+	if GROUP_FINDER_GAMEPAD_LIST_SCENE:IsShowing() then
+		GROUP_FINDER_SEARCH_RESULTS_LIST_SCREEN_GAMEPAD:RefreshCategory()
+		GROUP_FINDER_SEARCH_RESULTS_LIST_SCREEN_GAMEPAD:RefreshFooter()
+	else
+		SCENE_MANAGER:Push(Search.RESULTS_SCENE)
+	end
+end
 
-	local function Send(dialog)
-		local listing = dialog.data.listing
-		local needsCode = listing:DoesGroupRequireInviteCode()
-		if needsCode and inviteCode == "" then
-			ShowError(GROUP_FINDER_ACTION_RESULT_FAILED_INCORRECT_INVITE_CODE)
-			return
-		end
-		local result
-		if needsCode then
-			result = RequestApplyToGroupListing(listing:GetListingIndex(), message, tonumber(inviteCode))
-		else
-			result = RequestApplyToGroupListing(listing:GetListingIndex(), message)
-		end
-		if result == GROUP_FINDER_ACTION_RESULT_SUCCESS then
-			ZO_Alert(UI_ALERT_CATEGORY_ALERT, nil, string.format(GetString(KELA_GROUP_FINDER_JOIN_SENT), listing:GetOwnerDisplayName()))
-		else
-			ShowError(result)
-		end
-		-- A wrong code can be corrected.
-		if result ~= GROUP_FINDER_ACTION_RESULT_FAILED_INCORRECT_INVITE_CODE then
-			ZO_Dialogs_ReleaseDialogOnButtonPress(JOIN_DIALOG)
+local function OnResultsSceneStateChanged(_, newState)
+	if newState == SCENE_SHOWN then
+		SelectTarget()
+	elseif newState == SCENE_HIDDEN then
+		targetLeader = nil
+		-- Still on the stack while a screen opened from the list, such as a report, is up.
+		if playerFilters and not SCENE_MANAGER:IsSceneOnStack(Search.RESULTS_SCENE) then
+			Search.WriteFilters(playerFilters)
+			playerFilters = nil
+			-- Back leaves Find Group as the Group Finder's next page. That is right only when the
+			-- Group Finder is behind the list.
+			if not SCENE_MANAGER:IsSceneOnStack(GROUP_FINDER_SCENE_GAMEPAD:GetName()) then
+				GROUP_FINDER_GAMEPAD:SetMode(ZO_GROUP_FINDER_MODES.OVERVIEW)
+			end
 		end
 	end
-
-	KelaPadUI.RegisterGamepadDialog(JOIN_DIALOG,
-	{
-		gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
-		blockDialogReleaseOnPress = true,
-		title =
-		{
-			text = function(dialog)
-				return GetTexts(dialog).title
-			end,
-		},
-		mainText =
-		{
-			text = function(dialog)
-				local listing = dialog.data.listing
-				return zo_strformat(GetTexts(dialog).question, ZO_SELECTED_TEXT:Colorize(EscapeMarkup(listing:GetTitle(), ALLOW_MARKUP_TYPE_NONE)))
-			end,
-		},
-		warning =
-		{
-			text = function(dialog)
-				if IsUnitGrouped("player") then
-					return GetString(GetTexts(dialog).leavesGroup)
-				elseif HasGroupListingForUserType(GROUP_FINDER_GROUP_LISTING_USER_TYPE_APPLIED_TO_GROUP_LISTING) then
-					return GetString(SI_GROUP_FINDER_APPLY_JOIN_DIALOG_PENDING_APPLICATION_TEXT)
-				end
-				return ""
-			end,
-		},
-		setup = function(dialog)
-			inviteCode = ""
-			message = ""
-			dialog:setupFunc()
-		end,
-		parametricList =
-		{
-			EditRow("ZO_GroupFinder_InviteCode_EditBox_Gamepad", function(edit)
-				edit:SetDefaultText(GetString(SI_GROUP_FINDER_APPLY_JOIN_DIALOG_INVITE_CODE_DEFAULT_TEXT))
-			end, function()
-				return inviteCode
-			end, function(text)
-				inviteCode = text
-			end, function(dialog)
-				return dialog.data.listing:DoesGroupRequireInviteCode()
-			end),
-			EditRow("ZO_Gamepad_GenericDialog_Parametric_TextFieldItem_Multiline", function(edit)
-				edit:SetDefaultText(GetString(SI_GROUP_FINDER_APPLY_DIALOG_OPTIONAL_MESSAGE_DEFAULT_TEXT))
-				edit:SetMaxInputChars(GROUP_FINDER_GROUP_LISTING_APPLICATION_MESSAGE_MAX_LENGTH)
-			end, function()
-				return message
-			end, function(text)
-				message = text
-			end, function(dialog)
-				return not dialog.data.listing:DoesGroupAutoAcceptRequests()
-			end),
-			{
-				template = "ZO_GamepadTextFieldSubmitItem",
-				templateData =
-				{
-					text = GetString(SI_DIALOG_CONFIRM),
-					setup = ZO_SharedGamepadEntry_OnSetup,
-					callback = Send,
-				},
-			},
-		},
-		buttons = KelaPadUI.ParametricSelectBackButtons(JOIN_DIALOG),
-	})
 end
 
 -- ---------------------------------------------------------------------------
@@ -312,8 +177,10 @@ local function SetupChatScreen()
 end
 
 function Join.Setup()
-	RegisterJoinDialog()
 	SetupChatScreen()
+	GROUP_FINDER_GAMEPAD_LIST_SCENE:RegisterCallback("StateChange", OnResultsSceneStateChanged)
+	-- Runs after the game's own callback, which fills the list.
+	GROUP_FINDER_SEARCH_MANAGER:RegisterCallback("OnGroupFinderSearchResultsReady", SelectTarget)
 	LINK_HANDLER:RegisterCallback(LINK_HANDLER.LINK_CLICKED_EVENT, OnLinkClicked)
 	LINK_HANDLER:RegisterCallback(LINK_HANDLER.LINK_MOUSE_UP_EVENT, OnLinkClicked)
 end

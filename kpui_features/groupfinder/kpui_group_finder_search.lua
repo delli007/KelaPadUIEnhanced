@@ -14,6 +14,9 @@ local SEARCH_TIMEOUT_MS = 20000
 KelaPadUI.GroupFinderSearch = {}
 local Search = KelaPadUI.GroupFinderSearch
 
+-- The game's screen with the results of Find Group.
+Search.RESULTS_SCENE = "group_finder_gamepad_list"
+
 -- In the order of the game's Find Group list.
 Search.CATEGORIES =
 {
@@ -137,13 +140,21 @@ function Search.WriteFilters(filters)
 	end
 end
 
+-- True while the game's results are on screen, about to be, or behind a screen opened from them. The
+-- game's rows only hold a place in the latest results, so another search would change what they mean.
+local function IsResultsScreenInUse()
+	return GROUP_FINDER_GAMEPAD_LIST_SCENE:IsShowing()
+		or SCENE_MANAGER:IsShowingNext(Search.RESULTS_SCENE)
+		or SCENE_MANAGER:IsSceneOnStack(Search.RESULTS_SCENE)
+end
+
 -- Why no search can start now, as a short code for the log, or nil when one can.
 function Search.GetBlockReason()
 	if pending then
 		return "searching"
 	elseif ZO_GroupFinder_Shared.IsGroupFinderLocked() then
 		return "locked"
-	elseif GROUP_FINDER_SCENE_GAMEPAD:IsShowing() or GROUP_FINDER_GAMEPAD_LIST_SCENE:IsShowing() then
+	elseif GROUP_FINDER_SCENE_GAMEPAD:IsShowing() or IsResultsScreenInUse() then
 		return "groupFinderOpen"
 	elseif GROUP_FINDER_SEARCH_MANAGER:GetSearchState() == ZO_GROUP_FINDER_SEARCH_STATES.QUEUED then
 		return "playerSearch"

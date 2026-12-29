@@ -482,8 +482,6 @@ do
 	Add(KELA_GROUP_FINDER_FOUND_MANY, "新しいグループが%d件見つかりました", 0)
 	Add(KELA_GROUP_FINDER_FOUND_CHAT, "%sの新しいグループ: %s", 0)
 	Add(KELA_GROUP_FINDER_NEEDS, "募集中: %s", 0)
-	Add(KELA_GROUP_FINDER_JOIN_LOOKING, "グループを探しています...", 0)
-	Add(KELA_GROUP_FINDER_JOIN_SENT, "%sにリクエストを送信しました", 0)
 	Add(KELA_GROUP_FINDER_NOTIFY_GROUPED, "グループ参加中も通知する", 0)
 	Add(KELA_GROUP_FINDER_FOUND_MORE, "グループ検索に新しいグループがあと%d件あります", 0)
 	Add(KELA_GROUP_FINDER_WATCH, "新しいグループについて通知する", 0)

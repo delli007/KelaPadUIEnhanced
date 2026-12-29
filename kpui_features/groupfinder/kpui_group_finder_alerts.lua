@@ -89,11 +89,8 @@ local function GetNextCategory()
 	return nextCategory, nextDueMs
 end
 
--- True while the player would not want new groups, or is using a Join link.
+-- True while the player would not want new groups.
 local function IsPaused()
-	if Join.IsBusy() then
-		return true
-	end
 	if IsUnitGrouped("player") then
 		if not Watches.IsGroupedOn() then
 			return true

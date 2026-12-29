@@ -478,8 +478,6 @@ do
 	Add("KELA_GROUP_FINDER_FOUND_MANY",			"%d new groups found")
 	Add("KELA_GROUP_FINDER_FOUND_CHAT",			"New group by %s: %s")
 	Add("KELA_GROUP_FINDER_NEEDS",				"Needs %s")
-	Add("KELA_GROUP_FINDER_JOIN_LOOKING",		"Looking for the group...")
-	Add("KELA_GROUP_FINDER_JOIN_SENT",			"Request sent to %s")
 	Add("KELA_GROUP_FINDER_NOTIFY_GROUPED",		"Notify while in a group")
 	Add("KELA_GROUP_FINDER_FOUND_MORE",			"%d more new groups in the Group Finder")
 	Add("KELA_GROUP_FINDER_WATCH",				"Notify me about new groups")

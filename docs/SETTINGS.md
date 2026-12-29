@@ -152,8 +152,9 @@ that ID. `KELA_LEGACY_SETTING_IDS` lists IDs removed from saved values at load.
   is per category, 10 seconds to 5 minutes. It pauses while the player is grouped (unless
   "Notify while in a group" is on), has a listing or
   an application, or has the Group Finder open, and holds notifications until combat ends
-  (`kpui_group_finder_alerts.lua`). The Join link in the chat line searches again and asks before it
-  sends the request (`kpui_group_finder_join.lua`). Searches go through `kpui_features/groupfinder/kpui_group_finder_search.lua`,
+  (`kpui_group_finder_alerts.lua`). The Join link in the chat line opens the game's own results list
+  with the watch's filters and selects the group; joining is the game's button
+  (`kpui_group_finder_join.lua`). Searches go through `kpui_features/groupfinder/kpui_group_finder_search.lua`,
   which puts the player's own filters back after each request. The screen's own choices are saved per
   server (`KelaPadUI.GetServerSavedTable("groupFinder")`, `kpui_group_finder_watches.lua`).
 - `7424` (rapport changes in chat) follows the Companion information toggle and

@@ -482,8 +482,6 @@ do
 	Add(KELA_GROUP_FINDER_FOUND_MANY, "发现 %d 个新队伍", 0)
 	Add(KELA_GROUP_FINDER_FOUND_CHAT, "%s 的新队伍：%s", 0)
 	Add(KELA_GROUP_FINDER_NEEDS, "需要：%s", 0)
-	Add(KELA_GROUP_FINDER_JOIN_LOOKING, "正在查找队伍...", 0)
-	Add(KELA_GROUP_FINDER_JOIN_SENT, "已向 %s 发送请求", 0)
 	Add(KELA_GROUP_FINDER_NOTIFY_GROUPED, "组队时也通知", 0)
 	Add(KELA_GROUP_FINDER_FOUND_MORE, "队伍查找器中还有 %d 个新队伍", 0)
 	Add(KELA_GROUP_FINDER_WATCH, "有新队伍时通知我", 0)

@@ -482,8 +482,6 @@ do
 	Add(KELA_GROUP_FINDER_FOUND_MANY, "%d neue Gruppen gefunden", 0)
 	Add(KELA_GROUP_FINDER_FOUND_CHAT, "Neue Gruppe von %s: %s", 0)
 	Add(KELA_GROUP_FINDER_NEEDS, "Gesucht: %s", 0)
-	Add(KELA_GROUP_FINDER_JOIN_LOOKING, "Gruppe wird gesucht ...", 0)
-	Add(KELA_GROUP_FINDER_JOIN_SENT, "Anfrage an %s gesendet", 0)
 	Add(KELA_GROUP_FINDER_NOTIFY_GROUPED, "Auch in einer Gruppe benachrichtigen", 0)
 	Add(KELA_GROUP_FINDER_FOUND_MORE, "%d weitere neue Gruppen in der Gruppensuche", 0)
 	Add(KELA_GROUP_FINDER_WATCH, "Über neue Gruppen benachrichtigen", 0)

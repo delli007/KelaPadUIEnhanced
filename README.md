@@ -9,6 +9,18 @@
 
 ## At a glance
 
+<!-- bbcode-skip -->
+New in the next version: Group Finder notifications. Choose the groups you are looking
+for, and a chat message, an on-screen notification, or both tell you when one is posted
+and which roles it still needs. The link in the chat message opens the group in the
+Group Finder, ready to join.
+<!-- /bbcode-skip -->
+
+New in 3.2.1: seasonal events such as the New Life Festival on the dashboard, with the
+time left when the dates are known; completed Tamriel Tomes challenges claimed for you;
+a table of what changes your companions' rapport; Undaunted pledges recognized in every
+game language; and a separate setting for recording Infinite Archive fights.
+
 New in 3.2.0: a dungeon finder that shows each dungeon's style pages, monster set,
 armor sets, and achievements, and colors the dungeons you have a pledge for; a
 setting for crafting favorites and Products; trade history, companion progress, and

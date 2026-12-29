@@ -482,8 +482,6 @@ do
 	Add(KELA_GROUP_FINDER_FOUND_MANY, "Найдено новых групп: %d", 0)
 	Add(KELA_GROUP_FINDER_FOUND_CHAT, "Новая группа от %s: %s", 0)
 	Add(KELA_GROUP_FINDER_NEEDS, "Нужны: %s", 0)
-	Add(KELA_GROUP_FINDER_JOIN_LOOKING, "Поиск группы...", 0)
-	Add(KELA_GROUP_FINDER_JOIN_SENT, "Запрос отправлен: %s", 0)
 	Add(KELA_GROUP_FINDER_NOTIFY_GROUPED, "Уведомлять и в группе", 0)
 	Add(KELA_GROUP_FINDER_FOUND_MORE, "Ещё новых групп в поиске: %d", 0)
 	Add(KELA_GROUP_FINDER_WATCH, "Уведомлять о новых группах", 0)
