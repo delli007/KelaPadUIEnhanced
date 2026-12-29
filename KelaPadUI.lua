@@ -244,6 +244,7 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 		KelaPadUI.SetupMainMenuShortcuts()
 	end
 	if IsFeatureEnabled(KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD) then
+		KelaPadUI.SetupSeasonalEvents()
 		KelaPadUI.SetupMainMenuDashboard()
 	end
 	-- Always set up: each menu entry checks its setting whenever the menu is built.

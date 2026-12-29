@@ -14,15 +14,9 @@ local KELA_SETS, KELA_SETS_SCENE
 
 -- KELA_SETS
 local Kela_Sets = ZO_Gamepad_ParametricList_Screen:Subclass()
-local KELA_SETS_ROW_DROPSOURCE = 1
-local KELA_SETS_ROW_DROPOBTAINABLE = 2
-local KELA_SETS_ROW_DROPBONUS = 3
-local KELA_SETS_ROW_DROPBOUND = 4
-local KELA_SETS_ROW_DROPZONE = 5
-local KELA_SETS_ROW_DROPDLC = 6
--- Free-text search row at the top of the filter menu. Rows are identified by
--- data.row, not by list position.
-local KELA_SETS_ROW_SEARCH = 7
+-- The filter menu's rows are told apart by data.row, not by list position: the dropdowns are their
+-- index in SETS_DROPDOWNS, and the free-text search row above them is this.
+local KELA_SETS_ROW_SEARCH = 0
 
 -- The base UI keeps these as file-local constants, so they are not globals.
 -- Same values as the base game (scroll list and tooltip layout).
@@ -63,48 +57,20 @@ local KELA_LIST_ENTRY_SORT_KEYS =
 local noChoiceOrToMap = false
 local KelaSetsMasterListInitialized = false
 
-local KelaSetsSourceToType = {
-	["ALLSOURCES"] = {
-		LIBSETS_SETTYPE_ARENA,
-		LIBSETS_SETTYPE_BATTLEGROUND,
-		LIBSETS_SETTYPE_CRAFTED,
-		LIBSETS_SETTYPE_CYRODIIL,
-		LIBSETS_SETTYPE_DAILYRANDOMDUNGEONANDICREWARD,
-		LIBSETS_SETTYPE_DUNGEON,
-		LIBSETS_SETTYPE_IMPERIALCITY,
-		LIBSETS_SETTYPE_MONSTER,
-		LIBSETS_SETTYPE_OVERLAND,
-		LIBSETS_SETTYPE_SPECIAL,
-		LIBSETS_SETTYPE_TRIAL,
-		LIBSETS_SETTYPE_MYTHIC,
-	},
-	["WORLD"] = {
-		LIBSETS_SETTYPE_OVERLAND,
-		LIBSETS_SETTYPE_MYTHIC,
-	},
-	["DUNGEONS"] = {
-		LIBSETS_SETTYPE_DAILYRANDOMDUNGEONANDICREWARD,
-		LIBSETS_SETTYPE_DUNGEON,
-	},
-	["CRAFT"] = {
-		LIBSETS_SETTYPE_CRAFTED,
-	},
-	["MONSTERSETS"] = {
-		LIBSETS_SETTYPE_MONSTER,
-	},
-	["TRIALS"] = {
-		LIBSETS_SETTYPE_ARENA,
-		LIBSETS_SETTYPE_TRIAL,
-	},
-	["PVP"] = {
-		LIBSETS_SETTYPE_BATTLEGROUND,
-		LIBSETS_SETTYPE_CYRODIIL,
-		LIBSETS_SETTYPE_IMPERIALCITY,
-	},
-	["OTHER"] = {
-		LIBSETS_SETTYPE_SPECIAL,
-		LIBSETS_SETTYPE_MYTHIC,
-	},
+-- Colors for the Set Type column. A LibSets set type that is not listed keeps the label's own color.
+local SET_TYPE_COLORS = {
+	[LIBSETS_SETTYPE_ARENA] = colors.COLOR_ORANGE,
+	[LIBSETS_SETTYPE_BATTLEGROUND] = colors.COLOR_BLUE,
+	[LIBSETS_SETTYPE_CRAFTED] = colors.COLOR_PINK,
+	[LIBSETS_SETTYPE_CYRODIIL] = colors.COLOR_BLUE,
+	[LIBSETS_SETTYPE_DAILYRANDOMDUNGEONANDICREWARD] = colors.COLOR_TEAL,
+	[LIBSETS_SETTYPE_DUNGEON] = colors.COLOR_TEAL,
+	[LIBSETS_SETTYPE_IMPERIALCITY] = colors.COLOR_BLUE,
+	[LIBSETS_SETTYPE_MONSTER] = colors.COLOR_BROWN1,
+	[LIBSETS_SETTYPE_OVERLAND] = colors.COLOR_GREEN,
+	[LIBSETS_SETTYPE_SPECIAL] = colors.COLOR_MYTHIC,
+	[LIBSETS_SETTYPE_TRIAL] = colors.COLOR_ORANGE,
+	[LIBSETS_SETTYPE_MYTHIC] = colors.COLOR_MYTHIC,
 }
 local KelaSetObtainable = {
 	ARMOR_LIGHT = 1,
@@ -115,6 +81,50 @@ local KelaSetObtainable = {
     WEAPON = 6,
 	JEWELRY_INCOMPLECT = 7,
 	JEWELRY = 8,
+}
+-- Light, medium, heavy: the order the Composition column lists them in.
+local SET_ARMOR_TYPES = {
+	{ armorType = ARMORTYPE_LIGHT, color = colors.COLOR_MAGICKA, short = KELA_SETSTYPE_ARMORTYPE_LIGHT, full = KELA_SETSTYPE_ARMORTYPE_LIGHTFULL, obtainable = KelaSetObtainable.ARMOR_LIGHT },
+	{ armorType = ARMORTYPE_MEDIUM, color = colors.COLOR_STAMINA, short = KELA_SETSTYPE_ARMORTYPE_MEDIUM, full = KELA_SETSTYPE_ARMORTYPE_MEDIUMFULL, obtainable = KelaSetObtainable.ARMOR_MEDIUM },
+	{ armorType = ARMORTYPE_HEAVY, color = colors.COLOR_HEALTH, short = KELA_SETSTYPE_ARMORTYPE_HEAVY, full = KELA_SETSTYPE_ARMORTYPE_HEAVYFULL, obtainable = KelaSetObtainable.ARMOR_HEAVY },
+}
+local SET_ARMOR_SLOTS = { EQUIP_TYPE_CHEST, EQUIP_TYPE_FEET, EQUIP_TYPE_HAND, EQUIP_TYPE_HEAD, EQUIP_TYPE_LEGS, EQUIP_TYPE_SHOULDERS, EQUIP_TYPE_WAIST }
+local SET_WEAPON_SLOTS = { EQUIP_TYPE_ONE_HAND, EQUIP_TYPE_TWO_HAND }
+local SET_JEWELRY_SLOTS = { EQUIP_TYPE_NECK, EQUIP_TYPE_RING }
+
+-- The set dialog's item dropdowns list weapons and worn items in these orders.
+local DIALOG_WEAPON_ORDER = {
+	WEAPONTYPE_SHIELD,
+	WEAPONTYPE_FIRE_STAFF,
+	WEAPONTYPE_FROST_STAFF,
+	WEAPONTYPE_LIGHTNING_STAFF,
+	WEAPONTYPE_HEALING_STAFF,
+	WEAPONTYPE_BOW,
+	WEAPONTYPE_DAGGER,
+	WEAPONTYPE_AXE,
+	WEAPONTYPE_HAMMER,
+	WEAPONTYPE_SWORD,
+	WEAPONTYPE_TWO_HANDED_AXE,
+	WEAPONTYPE_TWO_HANDED_HAMMER,
+	WEAPONTYPE_TWO_HANDED_SWORD,
+}
+local DIALOG_ARMOR_ORDER = {
+	{ equipType = EQUIP_TYPE_HEAD, equipSlot = EQUIP_SLOT_HEAD },
+	{ equipType = EQUIP_TYPE_CHEST, equipSlot = EQUIP_SLOT_CHEST },
+	{ equipType = EQUIP_TYPE_SHOULDERS, equipSlot = EQUIP_SLOT_SHOULDERS },
+	{ equipType = EQUIP_TYPE_WAIST, equipSlot = EQUIP_SLOT_WAIST },
+	{ equipType = EQUIP_TYPE_HAND, equipSlot = EQUIP_SLOT_HAND },
+	{ equipType = EQUIP_TYPE_LEGS, equipSlot = EQUIP_SLOT_LEGS },
+	{ equipType = EQUIP_TYPE_FEET, equipSlot = EQUIP_SLOT_FEET },
+	{ equipType = EQUIP_TYPE_NECK, equipSlot = EQUIP_SLOT_NECK },
+	{ equipType = EQUIP_TYPE_RING, equipSlot = EQUIP_SLOT_RING1 },
+}
+-- The dropdown each armor type goes in. Jewelry is armor of no type.
+local DIALOG_ITEM_BY_ARMOR_TYPE = {
+	[ARMORTYPE_NONE] = KELA_SETS_DIALOG_ITEM_JEWELRY,
+	[ARMORTYPE_LIGHT] = KELA_SETS_DIALOG_ITEM_LIGHTARMOR,
+	[ARMORTYPE_MEDIUM] = KELA_SETS_DIALOG_ITEM_MEDIUMARMOR,
+	[ARMORTYPE_HEAVY] = KELA_SETS_DIALOG_ITEM_HEAVYARMOR,
 }
 -- Possible-bonus filter groups. 1-6 keep their original numbers; 7-10 were
 -- added later. KELA_SETSBONUSGROUP<n> is each group's label.
@@ -131,6 +141,55 @@ local KelaSetBonusGroup = {
 	RECOVERY = 10,
 }
 local KELA_SET_BONUS_GROUP_COUNT = 10
+
+-- Choices named by the strings <prefix>1 to <prefix><last>.
+local function StringChoices(prefix, last)
+	return function(add)
+		for value = 1, last do
+			add(GetString(prefix, value), value)
+		end
+	end
+end
+-- Choices from LibSets: every id in one of its id tables, by id, with LibSets' own name for it.
+local function LibSetsChoices(getIds, getName)
+	return function(add)
+		local ids = {}
+		for id in pairs(getIds()) do
+			ids[#ids + 1] = id
+		end
+		table.sort(ids)
+		for _, id in ipairs(ids) do
+			add(getName(id), id)
+		end
+	end
+end
+local function FieldIs(field)
+	return function(data, value) return data[field] == value end
+end
+local function FieldHas(field)
+	return function(data, value) return ZO_IsElementInNumericallyIndexedTable(data[field], value) end
+end
+
+-- The filter dropdowns, in the order they are listed. Each has its own row template, so a row never
+-- gets another's dropdown. The first choice is always `all`, which does not filter.
+local SETS_DROPDOWNS = {
+	{ template = "KelaSourceDropdownTemplate", header = KELA_SETS_SOURCEDROPDOWN_HEADER, all = KELA_SETSSOURCE0,
+		addChoices = LibSetsChoices(LibSets.GetAllSetTypes, LibSets.GetSetTypeName), matches = FieldIs("setSource") },
+	{ template = "KelaObtainableDropdownTemplate", header = KELA_SETS_OBTAINABLEDROPDOWN_HEADER, all = KELA_SETSOBTAINABLE0,
+		addChoices = StringChoices("KELA_SETSOBTAINABLE", 8), matches = FieldHas("setObtainableItemsTable") },
+	{ template = "KelaBonusDropdownTemplate", header = KELA_SETS_BONUSDROPDOWN_HEADER, all = KELA_SETSBONUSGROUP0,
+		addChoices = StringChoices("KELA_SETSBONUSGROUP", KELA_SET_BONUS_GROUP_COUNT), matches = FieldHas("setBonusesTable") },
+	{ template = "KelaBoundDropdownTemplate", header = KELA_SETS_BOUNDDROPDOWN_HEADER, all = KELA_SETSBOUND0,
+		addChoices = StringChoices("KELA_SETSBOUND", 2), matches = FieldIs("setBindType") },
+	{ template = "KelaZoneDropdownTemplate", header = KELA_SETS_ZONEDROPDOWN_HEADER, all = KELA_SETSZONE0,
+		addChoices = function(add)
+			for _, zoneData in ZONE_STORIES_MANAGER:ZoneListIterator() do
+				add(zoneData.name, zoneData.id)
+			end
+		end, matches = FieldHas("setParentZonesTable") },
+	{ template = "KelaDLCDropdownTemplate", header = KELA_SETS_DLCDROPDOWN_HEADER, all = KELA_SETSDLC0,
+		addChoices = LibSetsChoices(LibSets.GetAllDLCIds, LibSets.GetDLCName), matches = FieldIs("setDLCID") },
+}
 
 -- SI_DERIVEDSTATS<n> stat names found in a set's bonus text, and the groups
 -- each one counts toward. A stat can count toward several groups (Magicka
@@ -180,6 +239,22 @@ local DerivedStatsForBonusGroup = {
 	["SI_DERIVEDSTATS47"] = { KelaSetBonusGroup.RESIST },                                -- Poison Resistance
 }
 
+-- Multi-part zones end in a roman numeral ("... I", "... II"); the part is not shown.
+local function StripZonePart(zoneName)
+	return zoneName:match("^(.-)%s+I+$") or zoneName
+end
+
+local function SetupDialogRow(control, data, ...)
+	ZO_SharedGamepadEntry_OnSetup(control, data, ...)
+	control.label:SetFont("ZoFontGamepad34")
+end
+
+local function ClearDialogTooltips()
+	KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.LEFT_DIALOG)
+	KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE)
+	KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE2)
+end
+
 -- KelaPadUI.SetsList
 local Kela_Sets_List = ZO_GamepadInteractiveSortFilterList:Subclass()
 
@@ -196,15 +271,15 @@ function Kela_Sets_List:Initialize(control)
     self:SetupSort(KELA_LIST_ENTRY_SORT_KEYS, "setName", ZO_SORT_ORDER_UP)
 	self:InitializeSetDialog()
 
-	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:ClearAnchors()
-	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:SetAnchor(TOPLEFT, KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP.control, TOPRIGHT, 0, 0) 
-	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control:SetAnchor(BOTTOMLEFT, KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP.control, BOTTOMRIGHT, 0, 0) 
-	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:ClearAnchors()
-	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:SetAnchor(TOPLEFT, KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control, TOPRIGHT, 0, 0) 
-	KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control:SetAnchor(BOTTOMLEFT, KelaPadUI.GamepadTooltips.tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control, BOTTOMRIGHT, 0, 0) 
-
-
-	
+	-- The two compare tooltips stand in a row to the right of the dialog's own.
+	local tooltips = KelaPadUI.GamepadTooltips.tooltips
+	local function AnchorRightOf(control, neighbor)
+		control:ClearAnchors()
+		control:SetAnchor(TOPLEFT, neighbor, TOPRIGHT, 0, 0)
+		control:SetAnchor(BOTTOMLEFT, neighbor, BOTTOMRIGHT, 0, 0)
+	end
+	AnchorRightOf(tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control, tooltips.KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP.control)
+	AnchorRightOf(tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP2.control, tooltips.KPUI_GAMEPAD_COMPARE_TOOLTIP.control)
 end
 
 function Kela_Sets_List:InitializeHeader()
@@ -375,390 +450,138 @@ local function KelaPanToSetPin(pinName, nodeIndex)
 end
 
 function Kela_Sets_List:CreateMapPinRows(dialog)
+	local data = ZO_ScrollList_GetSelectedData(self.list)
+	if not data.canTeleport then return end
+
+	local rows = dialog.info.parametricList
 	local firstRow = true
 
-	local function setupRow (control, data, selected, reselectingDuringRebuild, enabled, active)
-		ZO_SharedGamepadEntry_OnSetup(control, data, selected, reselectingDuringRebuild, enabled, active)
-		local label = control.label
-		label:SetFont("ZoFontGamepad34")
+	local function ShowOnMap(dialog)
+		local target = dialog.entryList:GetTargetData()
+		noChoiceOrToMap = true
+		dialog.info.blockDialogReleaseOnPress = false
+		SCENE_MANAGER:Push("gamepad_worldMap")
+		zo_callLater(function()
+			ZO_WorldMap_SetMapByIndex(target.mapIndex)
+		end, 250)
+		zo_callLater(function()
+			KelaPanToSetPin(target.pinName, target.nodeIndex)
+		end, 350)
 	end
 
-	local function callbackRow(dialog)
-		local data = dialog.entryList:GetTargetData()
-		if data.mapIndex then
-
-			noChoiceOrToMap = true	
-			dialog.info.blockDialogReleaseOnPress = false
-			
-			SCENE_MANAGER:Push("gamepad_worldMap")
-			zo_callLater(function()
-				ZO_WorldMap_SetMapByIndex(data.mapIndex)
-			end, 250)
-			zo_callLater(function()
-				KelaPanToSetPin(data.pinName, data.zoneIndex)
-			end, 350)
-
-		end
+	-- A row that opens the map at a wayshrine (nodeIndex) or at a place by its name (pinName).
+	local function AddRow(zoneID, text, mapIndex, nodeIndex, pinName)
+		local icon = GetAllianceSymbolIcon(KelaPadUI.GetAlliance(zoneID))
+		rows[#rows + 1] =
+		{
+			template = "Kela_GamepadFullWidthLabelEntryTemplate",
+			header = firstRow and GetString(KELA_SETS_DIALOG_ZONES) or nil,
+			headerTemplate = firstRow and "Kela_GamepadMenuEntryFullWidthHeaderTemplate" or nil,
+			templateData =
+			{
+				mapIndex = mapIndex,
+				nodeIndex = nodeIndex,
+				pinName = pinName,
+				text = icon and zo_iconFormat(icon, 44, 44).." "..text or text,
+				setup = SetupDialogRow,
+				callback = ShowOnMap,
+			},
+		}
+		firstRow = false
 	end
 
-    local data = ZO_ScrollList_GetSelectedData(self.list)
-	if data.canTeleport then
-		local currentID
-		if data.setWayshrinesTrue then
-			for i = 1, #data.setWayshrines do
-			
-				local wayshrineNodeId = data.setWayshrines[i]
-				local zoneID = LibSets.GetWayshrinesZoneId(wayshrineNodeId)
-				local mapIndex = zoneID and GetMapIndexByZoneId(zoneID)
-				if mapIndex and currentID ~= wayshrineNodeId then 
-					local alliance = KelaPadUI.GetAlliance(zoneID)
-					local icon = GetAllianceSymbolIcon(alliance)
-					local zName = LibSets.GetZoneName(zoneID)
-					if icon then zName = zo_iconFormat(icon, 44, 44).." "..zName end
-					local wayshrineName = select(2, GetFastTravelNodeInfo(wayshrineNodeId))
-					
-					local function GetTemplate()
-						if firstRow then		
-							firstRow = false			
-							return
-							{
-								template = "Kela_GamepadFullWidthLabelEntryTemplate",
-								header = GetString(KELA_SETS_DIALOG_ZONES),
-								headerTemplate = "Kela_GamepadMenuEntryFullWidthHeaderTemplate",
-								templateData =
-								{
-									toChat = false,
-									setName = data.setName,
-									setZoneNames = data.setZoneNames,
-									zoneIndex = wayshrineNodeId,
-									mapIndex = mapIndex,
-									zoneID = zoneID,
-									text = zName..": "..wayshrineName,
-									setup = setupRow,
-									callback = callbackRow,
-								},
-							}
-						else
-							return 
-							{
-								template = "Kela_GamepadFullWidthLabelEntryTemplate",
-								templateData =
-								{
-									toChat = false,
-									setName = data.setName,
-									setZoneNames = data.setZoneNames,
-									zoneIndex = wayshrineNodeId,
-									mapIndex = mapIndex,
-									zoneID = zoneID,
-									text = zName..": "..wayshrineName,
-									setup = setupRow,
-									callback = callbackRow,
-								},
-							}
-						end
-					end						
-					
-					table.insert(dialog.info.parametricList, GetTemplate())
-					currentID = wayshrineNodeId
-				end
+	-- LibSets lists the same place several times in a row; one row each.
+	local currentID
+	if data.setWayshrinesTrue then
+		for _, nodeIndex in ipairs(data.setWayshrines) do
+			local zoneID = LibSets.GetWayshrinesZoneId(nodeIndex)
+			local mapIndex = zoneID and GetMapIndexByZoneId(zoneID)
+			if mapIndex and currentID ~= nodeIndex then
+				local wayshrineName = select(2, GetFastTravelNodeInfo(nodeIndex))
+				AddRow(zoneID, LibSets.GetZoneName(zoneID)..": "..wayshrineName, mapIndex, nodeIndex)
+				currentID = nodeIndex
 			end
-		else
-			if data.setZoneIds then
-				for i, zoneID in pairs(data.setZoneIds) do
-					local parentZoneID = GetParentZoneId(zoneID)
-					local zAlliance = KelaPadUI.GetAlliance(zoneID)
-					local zName = LibSets.GetZoneName(zoneID)
-					local parentName = LibSets.GetZoneName(parentZoneID)
-					local hasParent = (zName ~= parentName)				
-					local pinName = LibSets.GetZoneName(zoneID)
-					local zoneIndex = GetZoneIndex(zoneID)
-					if hasParent then zoneID = parentZoneID end
-					local mapIndex = GetMapIndexByZoneId(zoneID)
-					if mapIndex and currentID ~= zoneID then 
-						local alliance = KelaPadUI.GetAlliance(zoneID)
-						local icon = GetAllianceSymbolIcon(alliance)
-
-						if zName == parentName then 
-							zName = parentName
-						else
-							-- Multi-part zones end in a roman numeral ("... I", "... II").
-							local baseName = zName:match("^(.-)%s+I+$")
-							if baseName then
-								zName = parentName..": "..baseName
-							else
-								zName = parentName..": "..zName
-							end								
-						end
-
-						if icon then zName = zo_iconFormat(icon, 44, 44).." "..zName end
-
-
-						local function GetTemplate()
-							if firstRow then		
-								firstRow = false			
-								return
-								{
-									template = "Kela_GamepadFullWidthLabelEntryTemplate",
-									header = GetString(KELA_SETS_DIALOG_ZONES),
-									headerTemplate = "Kela_GamepadMenuEntryFullWidthHeaderTemplate",
-									templateData =
-									{
-										toChat = false,
-										setName = data.setName,
-										setZoneNames = data.setZoneNames,
-										zoneIndex = zoneIndex,
-										mapIndex = mapIndex,
-										zoneID = zoneID,
-										pinName = pinName,
-										text = zName,
-										setup = setupRow,
-										callback = callbackRow,
-									},
-								}
-							else
-								return 
-								{
-									template = "Kela_GamepadFullWidthLabelEntryTemplate",
-									templateData =
-									{
-										toChat = false,
-										setName = data.setName,
-										setZoneNames = data.setZoneNames,
-										zoneIndex = zoneIndex,
-										mapIndex = mapIndex,
-										zoneID = zoneID,
-										pinName = pinName,
-										text = zName,
-										setup = setupRow,
-										callback = callbackRow,
-									},
-								}
-							end
-						end		
-
-						
-						table.insert(dialog.info.parametricList, GetTemplate())
-						currentID = zoneID
-					end
-				end	
+		end
+	elseif data.setZoneIds then
+		for _, placeID in pairs(data.setZoneIds) do
+			local placeName = LibSets.GetZoneName(placeID)
+			local parentZoneID = GetParentZoneId(placeID)
+			local parentName = LibSets.GetZoneName(parentZoneID)
+			local isPartOfZone = placeName ~= parentName
+			local zoneID = isPartOfZone and parentZoneID or placeID
+			local mapIndex = GetMapIndexByZoneId(zoneID)
+			if mapIndex and currentID ~= zoneID then
+				AddRow(zoneID, isPartOfZone and parentName..": "..StripZonePart(placeName) or placeName, mapIndex, nil, placeName)
+				currentID = zoneID
 			end
 		end
 	end
 end
 
 function Kela_Sets_List:BuildSetsObtainableItemsData(dialog)
-
-    local data = ZO_ScrollList_GetSelectedData(self.list)
-	local setID = data.setID
-    
-	self.setsObtainableWeaponData:Clear()
-	self.setsObtainableLightArmorData:Clear()
-	self.setsObtainableMediumArmorData:Clear()
-	self.setsObtainableHeavyArmorData:Clear()
-	self.setsObtainableJewelryData:Clear()
-	self.setsObtainableUniqueData:Clear()
-	
-	local setWeaponTable = {}
-	local setLightArmorTable = {}
-	local setMediumArmorTable = {}
-	local setHeavyArmorTable = {}
-	local setJewelryTable = {}
-	local setUniqueWeaponTable = {}
-	local setUniqueArmorTable = {}
-	local setTableSortKeys = {
-		["weapon"] = {
-			WEAPONTYPE_SHIELD, 			
-			WEAPONTYPE_FIRE_STAFF, 		
-			WEAPONTYPE_FROST_STAFF, 		
-			WEAPONTYPE_LIGHTNING_STAFF, 
-			WEAPONTYPE_HEALING_STAFF,		
-			WEAPONTYPE_BOW, 				
-			WEAPONTYPE_DAGGER, 			
-			WEAPONTYPE_AXE, 				
-			WEAPONTYPE_HAMMER, 			
-			WEAPONTYPE_SWORD,				
-			WEAPONTYPE_TWO_HANDED_AXE, 
-			WEAPONTYPE_TWO_HANDED_HAMMER,
-			WEAPONTYPE_TWO_HANDED_SWORD,
-		},
-		["armor"] = {
-			EQUIP_TYPE_HEAD, 				
-			EQUIP_TYPE_CHEST, 				
-			EQUIP_TYPE_SHOULDERS,			
-			EQUIP_TYPE_WAIST, 				
-			EQUIP_TYPE_HAND, 				
-			EQUIP_TYPE_LEGS, 				
-			EQUIP_TYPE_FEET, 				
-			EQUIP_TYPE_NECK, 				
-			EQUIP_TYPE_RING, 				
-		},
-	}
-	local setTableEquipTypeSlot = {
-		["weapon"] = {
-			[WEAPONTYPE_SHIELD] 			= EQUIP_SLOT_OFF_HAND,
-			[WEAPONTYPE_FIRE_STAFF] 		= EQUIP_SLOT_MAIN_HAND,
-			[WEAPONTYPE_FROST_STAFF] 		= EQUIP_SLOT_MAIN_HAND,
-			[WEAPONTYPE_LIGHTNING_STAFF] 	= EQUIP_SLOT_MAIN_HAND,
-			[WEAPONTYPE_HEALING_STAFF] 		= EQUIP_SLOT_MAIN_HAND,
-			[WEAPONTYPE_BOW] 				= EQUIP_SLOT_MAIN_HAND,
-			[WEAPONTYPE_DAGGER] 			= EQUIP_SLOT_MAIN_HAND,
-			[WEAPONTYPE_AXE] 				= EQUIP_SLOT_MAIN_HAND,
-			[WEAPONTYPE_HAMMER] 			= EQUIP_SLOT_MAIN_HAND,
-			[WEAPONTYPE_SWORD]				= EQUIP_SLOT_MAIN_HAND,
-			[WEAPONTYPE_TWO_HANDED_AXE] 	= EQUIP_SLOT_MAIN_HAND,
-			[WEAPONTYPE_TWO_HANDED_HAMMER]	= EQUIP_SLOT_MAIN_HAND,
-			[WEAPONTYPE_TWO_HANDED_SWORD] 	= EQUIP_SLOT_MAIN_HAND,
-		},
-		["armor"] = {
-			[EQUIP_TYPE_HEAD] 				= EQUIP_SLOT_HEAD,
-			[EQUIP_TYPE_CHEST] 				= EQUIP_SLOT_CHEST,
-			[EQUIP_TYPE_SHOULDERS]			= EQUIP_SLOT_SHOULDERS,
-			[EQUIP_TYPE_WAIST] 				= EQUIP_SLOT_WAIST,
-			[EQUIP_TYPE_HAND] 				= EQUIP_SLOT_HAND,
-			[EQUIP_TYPE_LEGS] 				= EQUIP_SLOT_LEGS,
-			[EQUIP_TYPE_FEET] 				= EQUIP_SLOT_FEET,
-			[EQUIP_TYPE_NECK] 				= EQUIP_SLOT_NECK,
-			[EQUIP_TYPE_RING] 				= EQUIP_SLOT_RING1,
-		},
-	}
+	local setID = ZO_ScrollList_GetSelectedData(self.list).setID
+	for _, basicType in ipairs(SETS_DIALOG_BASIC_TYPES) do
+		self.setsObtainableData[basicType]:Clear()
+	end
 
 	local setItemIds = LibSets.GetSetItemIds(setID)
 	if not setItemIds then return end
 	-- The lowest item id of each kind is the one shown, so the choice does not depend on pairs() order.
 	local sortedItemIds = {}
 	for setItemId, isCorrect in pairs(setItemIds) do
-		if setItemId ~= nil and isCorrect == 1 then
+		if isCorrect == 1 then
 			sortedItemIds[#sortedItemIds + 1] = setItemId
 		end
 	end
 	table.sort(sortedItemIds)
+
+	-- Item ids by dropdown: weapons by weapon type, the rest by equip type. Named items (the ones with
+	-- flavor text) have their own dropdown, which holds both.
+	local weapons, worn = {}, {}
+	for _, basicType in ipairs(SETS_DIALOG_BASIC_TYPES) do
+		weapons[basicType] = {}
+		worn[basicType] = {}
+	end
 	for _, setItemId in ipairs(sortedItemIds) do
-		do
-			local itemLink = LibSets.buildItemLink(setItemId)
-			local itemType = GetItemLinkItemType(itemLink)
-			local armorType = GetItemLinkArmorType(itemLink)
-			local weaponType = GetItemLinkWeaponType(itemLink)
-			local equipType = GetItemLinkEquipType(itemLink)	
-			if itemLink then
-				if GetItemLinkFlavorText(itemLink) ~= "" then	-- named items
-					if itemType == ITEMTYPE_WEAPON then
-						if not setUniqueWeaponTable[weaponType] then
-							setUniqueWeaponTable[weaponType] = setItemId
-						end
-					else
-						if not setUniqueArmorTable[equipType] then
-							setUniqueArmorTable[equipType] = setItemId
-						end
-					end
-				elseif itemType == ITEMTYPE_ARMOR then
-					if armorType == ARMORTYPE_NONE then
-						if not setJewelryTable[equipType] then
-							setJewelryTable[equipType] = setItemId 
-						end
-					elseif armorType == ARMORTYPE_LIGHT then
-						if not setLightArmorTable[equipType] then
-							setLightArmorTable[equipType] = setItemId 
-						end
-					elseif armorType == ARMORTYPE_MEDIUM then
-						if not setMediumArmorTable[equipType] then
-							setMediumArmorTable[equipType] = setItemId 
-						end
-					elseif armorType == ARMORTYPE_HEAVY then
-						if not setHeavyArmorTable[equipType] then
-							setHeavyArmorTable[equipType] = setItemId 
-						end
-					end
-				elseif itemType == ITEMTYPE_WEAPON then
-					if not setWeaponTable[weaponType] then
-						setWeaponTable[weaponType] = setItemId 
-					end
-				end
-			end
+		local itemLink = LibSets.buildItemLink(setItemId)
+		local itemType = GetItemLinkItemType(itemLink)
+		local isNamed = GetItemLinkFlavorText(itemLink) ~= ""
+		local items, kind
+		if itemType == ITEMTYPE_WEAPON then
+			items = weapons[isNamed and KELA_SETS_DIALOG_ITEM_UNIQUE or KELA_SETS_DIALOG_ITEM_WEAPON]
+			kind = GetItemLinkWeaponType(itemLink)
+		elseif isNamed or itemType == ITEMTYPE_ARMOR then
+			items = worn[isNamed and KELA_SETS_DIALOG_ITEM_UNIQUE or DIALOG_ITEM_BY_ARMOR_TYPE[GetItemLinkArmorType(itemLink)]]
+			kind = GetItemLinkEquipType(itemLink)
+		end
+		if items and not items[kind] then
+			items[kind] = setItemId
 		end
 	end
-		
-	local gotWeapon = false
-	local gotLightArmor = false
-	local gotMediumArmor = false
-	local gotHeavyArmor = false
-	local gotJewelry = false
-	local gotUnique = false
-	local function addEntries(equipType, equipSlot, itemType, setItemId, entryData)
-		if equipType == itemType then
-			local itemLink = LibSets.buildItemLink(setItemId)
-			local name = GetItemLinkName(itemLink)
-			local entry = ZO_ComboBox_Base:CreateItemEntry(name)
+
+	local hasItems = {}
+	local function AddItem(basicType, setItemId, kind, equipSlot)
+		if setItemId then
+			local entry = ZO_ComboBox_Base:CreateItemEntry(GetItemLinkName(LibSets.buildItemLink(setItemId)))
 			entry.equipSlot = equipSlot
 			entry.setItemId = setItemId
-			entry.equipType = itemType
-			entryData:AddItem(entry)
-			return true
-		end		
-	end
-	
-	for _, val in pairs(setTableSortKeys["weapon"]) do
-		for weaponType, setItemId in pairs(setWeaponTable) do
-			local equipSlot = setTableEquipTypeSlot["weapon"][weaponType]
-			if addEntries(val, equipSlot, weaponType, setItemId, self.setsObtainableWeaponData) then gotWeapon = true end
-		end
-		for itemType, setItemId in pairs(setUniqueWeaponTable) do
-			local equipSlot = setTableEquipTypeSlot["weapon"][itemType]
-			if addEntries(val, equipSlot, itemType, setItemId, self.setsObtainableUniqueData) then gotUnique = true end
+			entry.equipType = kind
+			self.setsObtainableData[basicType]:AddItem(entry)
+			hasItems[basicType] = true
 		end
 	end
-
-	for _, val in pairs(setTableSortKeys["armor"]) do
-		for armorType, setItemId in pairs(setLightArmorTable) do
-			local equipSlot = setTableEquipTypeSlot["armor"][armorType]
-			if addEntries(val, equipSlot, armorType, setItemId, self.setsObtainableLightArmorData) then gotLightArmor = true end
+	for _, basicType in ipairs(SETS_DIALOG_BASIC_TYPES) do
+		for _, weaponType in ipairs(DIALOG_WEAPON_ORDER) do
+			AddItem(basicType, weapons[basicType][weaponType], weaponType,
+				weaponType == WEAPONTYPE_SHIELD and EQUIP_SLOT_OFF_HAND or EQUIP_SLOT_MAIN_HAND)
 		end
-		for armorType, setItemId in pairs(setMediumArmorTable) do
-			local equipSlot = setTableEquipTypeSlot["armor"][armorType]
-			if addEntries(val, equipSlot, armorType, setItemId, self.setsObtainableMediumArmorData) then gotMediumArmor = true end
+		for _, armor in ipairs(DIALOG_ARMOR_ORDER) do
+			AddItem(basicType, worn[basicType][armor.equipType], armor.equipType, armor.equipSlot)
 		end
-		for armorType, setItemId in pairs(setHeavyArmorTable) do
-			local equipSlot = setTableEquipTypeSlot["armor"][armorType]
-			if addEntries(val, equipSlot, armorType, setItemId, self.setsObtainableHeavyArmorData) then gotHeavyArmor = true end
+		if hasItems[basicType] then
+			table.insert(dialog.info.parametricList,
+				self:CreateMultiSelectionSetsDropdown(basicType, GetString(KELA_SETS_ITEM_DROPDOWN_TEXT), self.setsObtainableData[basicType]))
 		end
-		for armorType, setItemId in pairs(setJewelryTable) do
-			local equipSlot = setTableEquipTypeSlot["armor"][armorType]
-			if addEntries(val, equipSlot, armorType, setItemId, self.setsObtainableJewelryData) then gotJewelry = true end
-		end
-		for itemType, setItemId in pairs(setUniqueArmorTable) do
-			local equipSlot = setTableEquipTypeSlot["armor"][itemType]
-			if addEntries(val, equipSlot, itemType, setItemId, self.setsObtainableUniqueData) then gotUnique = true end
-		end
-	end
-
-	if gotWeapon then 
-		local obtainableWeaponDropdownEntry = self:CreateMultiSelectionSetsDropdown(KELA_SETS_DIALOG_ITEM_WEAPON, GetString(KELA_SETS_ITEM_DROPDOWN_TEXT), self.setsObtainableWeaponData, true)
-		table.insert(dialog.info.parametricList, obtainableWeaponDropdownEntry) 
-	end	
-	if gotLightArmor then 
-		local obtainableLightArmorDropdownEntry = self:CreateMultiSelectionSetsDropdown(KELA_SETS_DIALOG_ITEM_LIGHTARMOR, GetString(KELA_SETS_ITEM_DROPDOWN_TEXT), self.setsObtainableLightArmorData, true)
-		table.insert(dialog.info.parametricList, obtainableLightArmorDropdownEntry) 
-	end
-	if gotMediumArmor then 
-		local obtainableMediumArmorDropdownEntry = self:CreateMultiSelectionSetsDropdown(KELA_SETS_DIALOG_ITEM_MEDIUMARMOR, GetString(KELA_SETS_ITEM_DROPDOWN_TEXT), self.setsObtainableMediumArmorData, true)
-		table.insert(dialog.info.parametricList, obtainableMediumArmorDropdownEntry) 
-	end
-	if gotHeavyArmor then 
-		local obtainableHeavyArmorDropdownEntry = self:CreateMultiSelectionSetsDropdown(KELA_SETS_DIALOG_ITEM_HEAVYARMOR, GetString(KELA_SETS_ITEM_DROPDOWN_TEXT), self.setsObtainableHeavyArmorData, true)
-		table.insert(dialog.info.parametricList, obtainableHeavyArmorDropdownEntry) 
-	end
-	if gotJewelry then 
-		local obtainableJewelryDropdownEntry = self:CreateMultiSelectionSetsDropdown(KELA_SETS_DIALOG_ITEM_JEWELRY, GetString(KELA_SETS_ITEM_DROPDOWN_TEXT), self.setsObtainableJewelryData, true)
-		table.insert(dialog.info.parametricList, obtainableJewelryDropdownEntry) 
-	end
-	if gotUnique then 
-		local obtainableUniqueDropdownEntry = self:CreateMultiSelectionSetsDropdown(KELA_SETS_DIALOG_ITEM_UNIQUE, GetString(KELA_SETS_ITEM_DROPDOWN_TEXT), self.setsObtainableUniqueData, true)
-		table.insert(dialog.info.parametricList, obtainableUniqueDropdownEntry) 
-	end
-
-	local function setupRow (control, data, selected, reselectingDuringRebuild, enabled, active)
-		ZO_SharedGamepadEntry_OnSetup(control, data, selected, reselectingDuringRebuild, enabled, active)
-		local label = control.label
-		label:SetFont("ZoFontGamepad34")
 	end
 
 	local listItem = 
@@ -767,7 +590,7 @@ function Kela_Sets_List:BuildSetsObtainableItemsData(dialog)
         templateData = 
 		{
 			text = GetString(KELA_SETS_DIALOG_SEND).." "..zo_iconFormat("EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_textChat.dds", 44, 44),
-			setup = setupRow,
+			setup = SetupDialogRow,
 			visible = not self.setIsBoundOnUp, 
 			callback = function(dialog)
 				if self.itemTableDirty then
@@ -800,13 +623,10 @@ function Kela_Sets_List:BuildSetsObtainableItemsData(dialog)
 	table.insert(dialog.info.parametricList, listItem)
 end
 
-function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelectionText, dropdownData, isDropdownSetToDefaultFn)
-
+function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelectionText, dropdownData)
 
 	local function refreshDialogSetInfoTooltip (itemData)
-		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.LEFT_DIALOG)
-		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE)
-		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE2)	
+		ClearDialogTooltips()
 		local itemLink = LibSets.buildItemLink(itemData.setItemId, self.currentQualityDropdownIndex + 366)
 		local equipSlot = itemData.equipSlot
 		KelaPadUI.GamepadTooltips:LayoutItem(KelaPadUI.TooltipType.LEFT_DIALOG, itemLink, NOT_EQUIPPED, NO_CREATOR_NAME, FORCE_FULL_DURABILITY)
@@ -818,16 +638,7 @@ function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelecti
 			else
 				KelaPadUI.GamepadTooltips:LayoutDescriptionTooltip(KelaPadUI.TooltipType.COMPARE2, GetString("SI_EQUIPSLOT", equipSlot), GetString(KELA_SETS_DIALOG_COMPARE_WRONGEQUIPSLOT))
 			end
-		else
-			KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE)
-			KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE2)
 		end
-	end
-	
-	local function hideAllTooltip ()
-		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.LEFT_DIALOG)
-		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE)
-		KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE2)
 	end
 
     return
@@ -887,15 +698,11 @@ function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelecti
 								self.itemsIDToChat[dropdown.basicType][k["equipType"]] = k["setItemId"]
 							end
 						end
-						if next(self.itemsIDToChat) == nil then
-							self.itemTableDirty = false
-						else
-							self.itemTableDirty = true
-						end
+						self.itemTableDirty = next(self.itemsIDToChat) ~= nil
 						self.dialogSetItemsDoOne = true
 					end
 					KelaPadUI.RefreshGamepadDialogKeybinds("KELA_SETS_LIST_DIALOG")
-					hideAllTooltip ()
+					ClearDialogTooltips()
 				end
 				dropdown:RegisterCallback("OnItemSelected", callbacks.selected)
 				dropdown:RegisterCallback("OnItemDeselected", callbacks.deselected)
@@ -924,12 +731,10 @@ function Kela_Sets_List:InitializeSetDialog()
 	noChoiceOrToMap = false
 
 	-- available items
-	self.setsObtainableWeaponData = ZO_MultiSelection_ComboBox_Data_Gamepad:New()
-	self.setsObtainableLightArmorData = ZO_MultiSelection_ComboBox_Data_Gamepad:New()
-	self.setsObtainableMediumArmorData = ZO_MultiSelection_ComboBox_Data_Gamepad:New()
-	self.setsObtainableHeavyArmorData = ZO_MultiSelection_ComboBox_Data_Gamepad:New()
-	self.setsObtainableJewelryData = ZO_MultiSelection_ComboBox_Data_Gamepad:New()
-	self.setsObtainableUniqueData = ZO_MultiSelection_ComboBox_Data_Gamepad:New()
+	self.setsObtainableData = {}
+	for _, basicType in ipairs(SETS_DIALOG_BASIC_TYPES) do
+		self.setsObtainableData[basicType] = ZO_MultiSelection_ComboBox_Data_Gamepad:New()
+	end
 
 	self.setItemQuallityEntry = 		
 	{
@@ -966,10 +771,9 @@ function Kela_Sets_List:InitializeSetDialog()
 						self.currentQualityDropdownIndex = dropdown:GetHighlightedIndex()
 					end
 				end
-				dropdown:AddItem(ZO_ComboBox:CreateItemEntry(CreateColorizedLabel(2), SelectSetsQuality, ZO_COMBOBOX_SUPRESS_UPDATE))
-				dropdown:AddItem(ZO_ComboBox:CreateItemEntry(CreateColorizedLabel(3), SelectSetsQuality, ZO_COMBOBOX_SUPRESS_UPDATE))
-				dropdown:AddItem(ZO_ComboBox:CreateItemEntry(CreateColorizedLabel(4), SelectSetsQuality, ZO_COMBOBOX_SUPRESS_UPDATE))
-				dropdown:AddItem(ZO_ComboBox:CreateItemEntry(CreateColorizedLabel(5), SelectSetsQuality, ZO_COMBOBOX_SUPRESS_UPDATE))
+				for quality = 2, 5 do
+					dropdown:AddItem(ZO_ComboBox:CreateItemEntry(CreateColorizedLabel(quality), SelectSetsQuality, ZO_COMBOBOX_SUPRESS_UPDATE))
+				end
 				dropdown:UpdateItems()
 				UpdateDropdownSelection(dropdown)
 			end,
@@ -1108,209 +912,58 @@ function Kela_Sets_List:FilterScrollList()
 end
 
 function Kela_Sets_List:MainFilterScrollList()
-	local tableSources
-	local sourceIndex
-	if KELA_SETS.CurrentSetsSource then 
-		sourceIndex = KELA_SETS.CurrentSetsSource - 1
-	else
-		sourceIndex = 0
-	end
-	if sourceIndex == 0 then
-		tableSources = KelaSetsSourceToType["ALLSOURCES"]
-	elseif sourceIndex == 1 then
-		tableSources = KelaSetsSourceToType["WORLD"]
-	elseif sourceIndex == 2 then
-		tableSources = KelaSetsSourceToType["DUNGEONS"]	
-	elseif sourceIndex == 3 then
-		tableSources = KelaSetsSourceToType["CRAFT"]
-	elseif sourceIndex == 4 then
-		tableSources = KelaSetsSourceToType["MONSTERSETS"]
-	elseif sourceIndex == 5 then
-		tableSources = KelaSetsSourceToType["TRIALS"]
-	elseif sourceIndex == 6 then
-		tableSources = KelaSetsSourceToType["PVP"]
-	elseif sourceIndex == 7 then
-		tableSources = KelaSetsSourceToType["OTHER"]
-	end
-	local obtainableIndex
-	if KELA_SETS.CurrentSetsObtainable then 
-		obtainableIndex = KELA_SETS.CurrentSetsObtainable - 1
-	else
-		obtainableIndex = 0
-	end
-	local bonusIndex
-	if KELA_SETS.CurrentSetsBonus then 
-		bonusIndex = KELA_SETS.CurrentSetsBonus - 1
-	else
-		bonusIndex = 0
-	end
-	local bindIndex
-	if KELA_SETS.CurrentSetsBound then 
-		bindIndex = KELA_SETS.CurrentSetsBound - 1
-	else
-		bindIndex = 0
-	end
-	local zoneIndex
-	if KELA_SETS.CurrentSetsZoneID then 
-		zoneIndex = KELA_SETS.CurrentSetsZoneID
-	else
-		zoneIndex = 0
-	end
-	local dlcIndex
-	if KELA_SETS.CurrentSetsDLC then 
-		dlcIndex = KELA_SETS.CurrentSetsDLC - 1
-	else
-		dlcIndex = 0
-	end
+	local scrollData = ZO_ScrollList_GetDataList(self.list)
+	ZO_ClearNumericallyIndexedTable(scrollData)
 
-    local scrollData = ZO_ScrollList_GetDataList(self.list)
-    ZO_ClearNumericallyIndexedTable(scrollData)
-
-	local tableFiltered = {}
-	local tableFilteredFinal = {}
-
-	local masterList = self:GetMasterList()
-	local counts = 0
-	
-    for _, data in ipairs(masterList) do
-		for i, sources in pairs(tableSources) do	
-			if data["setSource"] == sources then
-				counts = counts + 1
-				table.insert(tableFiltered, data)
-			end		
-		end	
-		tableFilteredFinal = tableFiltered
-    end
-	
-	local header1Text = GetString("KELA_SETSSOURCE", sourceIndex).."("..counts..")"
-	local filterText = GetString(KELA_SETSLIST_HEADER_FILTER)
-	
-	
-	local header3Text = ""
-	local blnFiltered = false
-	tableFiltered = {}
-	if obtainableIndex ~= 0 then
-		local count = 0
-		for _, data in ipairs(tableFilteredFinal) do
-			for i, otype in pairs(data["setObtainableItemsTable"]) do
-				if otype == obtainableIndex then
-					table.insert(tableFiltered, data)
-					count = count + 1
-					break 
-				end
+	local rows = self:GetMasterList()
+	-- Keeps the sets `matches` accepts and returns the filter's name with how many are left.
+	local function Narrow(name, matches)
+		local kept = {}
+		for _, data in ipairs(rows) do
+			if matches(data) then
+				kept[#kept + 1] = data
 			end
-		end		
-		tableFilteredFinal = tableFiltered
-		header3Text = filterText..GetString("KELA_SETSOBTAINABLE", obtainableIndex).." ("..count..")"
-		blnFiltered = true
-	end
-
-	tableFiltered = {}
-	if bonusIndex ~= 0 then
-		local count = 0
-		for _, data in ipairs(tableFilteredFinal) do
-			for i, obonus in pairs(data["setBonusesTable"]) do
-				if obonus == bonusIndex then
-					table.insert(tableFiltered, data)
-					count = count + 1
-					break 
-				end
-			end
-		end		
-		tableFilteredFinal = tableFiltered
-		if blnFiltered then
-			header3Text = header3Text..", "..GetString("KELA_SETSBONUSGROUP", bonusIndex).." ("..count..")"
-		else
-			header3Text = filterText..GetString("KELA_SETSBONUSGROUP", bonusIndex).." ("..count..")"
 		end
-		blnFiltered = true
-	end
-	
-	tableFiltered = {}
-	if bindIndex ~= 0 then
-		local count = 0
-		for _, data in ipairs(tableFilteredFinal) do
-			if data["setBindType"] == bindIndex then
-				table.insert(tableFiltered, data)
-				count = count + 1
-			end
-		end		
-		tableFilteredFinal = tableFiltered
-		if blnFiltered then
-			header3Text = header3Text..", "..GetString("KELA_SETSBOUND", bindIndex).." ("..count..")"
-		else
-			header3Text = filterText..GetString("KELA_SETSBOUND", bindIndex).." ("..count..")"
-		end
-		blnFiltered = true
+		rows = kept
+		return name.." ("..#kept..")"
 	end
 
-	tableFiltered = {}
-	if zoneIndex ~= 0 then
-		local count = 0
-		for _, data in ipairs(tableFilteredFinal) do
-			for i, oZone in pairs(data["setParentZonesTable"]) do
-				if oZone == zoneIndex then
-					table.insert(tableFiltered, data)
-					count = count + 1
-					break 
-				end
-			end
-		end		
-		tableFilteredFinal = tableFiltered
-		if blnFiltered then
-			header3Text = header3Text..", "..LibSets.GetZoneName(zoneIndex).." ("..count..")"
-		else
-			header3Text = filterText..LibSets.GetZoneName(zoneIndex).." ("..count..")"
-		end
-		blnFiltered = true
+	-- Applies one dropdown; nothing when it is on "all".
+	local function ApplyDropdown(row)
+		local choice = KELA_SETS.selected[row]
+		return choice and Narrow(choice.name, function(data)
+			return SETS_DROPDOWNS[row].matches(data, choice.value)
+		end)
 	end
-	
-	tableFiltered = {}
-	if dlcIndex ~= 0 then
-		local count = 0
-		for _, data in ipairs(tableFilteredFinal) do
-			if data["setDLCID"] == dlcIndex - 1 then
-				table.insert(tableFiltered, data)
-				count = count + 1
-			end
-		end		
-		tableFilteredFinal = tableFiltered
-		if blnFiltered then
-			header3Text = header3Text..", "..LibSets.GetDLCName(dlcIndex - 1).." ("..count..")"
-		else
-			header3Text = filterText..LibSets.GetDLCName(dlcIndex - 1).." ("..count..")"
-		end
-		blnFiltered = true
+
+	local header1Text = ApplyDropdown(1) or GetString(KELA_SETSSOURCE0).." ("..#rows..")"
+	local filters = {}
+	for row = 2, #SETS_DROPDOWNS do
+		filters[#filters + 1] = ApplyDropdown(row)
 	end
-	
-	tableFiltered = {}
-    local searchTerm = self:GetCurrentSearch()
+	local header3Text = #filters > 0 and GetString(KELA_SETSLIST_HEADER_FILTER)..table.concat(filters, ", ") or ""
+
 	local header2Text = ""
-	if searchTerm ~= "" then 
-		local count = 0
-		local loweredSearchTerm = zo_strlower(searchTerm)
-		for _, tables in ipairs(tableFilteredFinal) do
-			for i, data in pairs(tables) do
-				if type(data) == "string" and zo_plainstrfind(zo_strlower(data), loweredSearchTerm) then
-					table.insert(tableFiltered, tables)
-					count = count + 1
-					break
+	local searchTerm = self:GetCurrentSearch()
+	if searchTerm ~= "" then
+		local needle = zo_strlower(searchTerm)
+		header2Text = GetString(KELA_SETSLIST_HEADER_SEARCH)..Narrow(searchTerm, function(data)
+			for _, value in pairs(data) do
+				if type(value) == "string" and zo_plainstrfind(zo_strlower(value), needle) then
+					return true
 				end
 			end
-		end
-		tableFilteredFinal = tableFiltered
-		header2Text = GetString(KELA_SETSLIST_HEADER_SEARCH)..searchTerm.." ("..count..")"
+			return false
+		end)
 	end
 
-    for _, data in ipairs(tableFilteredFinal) do
+	for _, data in ipairs(rows) do
 		table.insert(scrollData, ZO_ScrollList_CreateDataEntry(KELA_LIST_DATA, data))
-    end	
-	
+	end
+
 	ZO_SortFilterList.CommitScrollList(self)
 	-- The filter menu's search row shows the current search text.
-	if KELA_SETS then
-		KELA_SETS:GetMainList():RefreshVisible()
-	end
+	KELA_SETS:GetMainList():RefreshVisible()
 	
 	self.contentHeaderData.data1HeaderText = header1Text
 	self.contentHeaderData.data2HeaderText = header3Text
@@ -1323,21 +976,7 @@ function Kela_Sets_List:ClearFilterScrollList(onlySearch)
 	if onlySearch then
 		KelaPadUI.SetsList.searchEdit:SetText("")
 	else	-- full reset
-		KELA_SETS.CurrentSetsSource = 1
-		KELA_SETS.CurrentSetsObtainable = 1
-		KELA_SETS.CurrentSetsBonus = 1
-		KELA_SETS.CurrentSetsBound = 1
-		KELA_SETS.CurrentSetsZoneID = 0
-		KELA_SETS.CurrentSetsZone = 1
-		KELA_SETS.CurrentSetsDLC = 1
-		
-		KELA_SETS.currentDropdownSource:SelectItemByIndex(1, true)	
-		KELA_SETS.currentDropdownObtainable:SelectItemByIndex(1, true)	
-		KELA_SETS.currentDropdownBonus:SelectItemByIndex(1, true)	
-		KELA_SETS.currentDropdownBound:SelectItemByIndex(1, true)	
-		KELA_SETS.currentDropdownZone:SelectItemByIndex(1, true)	
-		KELA_SETS.currentDropdownDLC:SelectItemByIndex(1, true)	
-
+		KELA_SETS:ResetSelections()
 		KelaPadUI.SetsList.searchEdit:SetText("")
 		KelaPadUI.SetsList.list.currentSortKey = "setName"
 		KelaPadUI.SetsList.list.currentSortOrder = ZO_SORT_ORDER_UP	
@@ -1402,135 +1041,65 @@ function Kela_Sets_List:SetMasterSetsList()
     ZO_ClearNumericallyIndexedTable(MasterList)
 	local tableSetIDs = LibSets.GetAllSetIds()
 
-	-- Bind type of the first listed item that has one. Missing slots are nil.
-	local function GetFirstBindType(...)
-		local bindType
-		for i = 1, select("#", ...) do
-			local itemId = select(i, ...)
-			if itemId then
-				bindType = GetItemLinkBindType(LibSets.buildItemLink(itemId, 370))
-				if bindType ~= BIND_TYPE_NONE and bindType ~= BIND_TYPE_UNSET then
-					return bindType
-				end
+	-- Reads LibSets' own table of what each set holds, so no item is built to find out.
+	local function HasSlot(setID, equipTypes)
+		for _, equipType in ipairs(equipTypes) do
+			if LibSets.IsEquipTypeSet(setID, equipType) then
+				return true
 			end
 		end
-		return bindType
+		return false
 	end
 
+	-- What a set is made of: plain text to sort by, the short and full colored text, the
+	-- KelaSetObtainable values it counts as, and its bind type.
 	local function GetSetTypeByKela(setID)
-		local mayBeRing = LibSets.GetSetItemId(setID, nil, EQUIP_TYPE_RING)		
-		local mayBeNeck = LibSets.GetSetItemId(setID, nil, EQUIP_TYPE_NECK)
-		local mayBeChest = LibSets.GetSetItemId(setID, nil, EQUIP_TYPE_CHEST)
-		local mayBeFeet = LibSets.GetSetItemId(setID, nil, EQUIP_TYPE_FEET)
-		local mayBeHand = LibSets.GetSetItemId(setID, nil, EQUIP_TYPE_HAND)
-		local mayBeHead = LibSets.GetSetItemId(setID, nil, EQUIP_TYPE_HEAD)
-		local mayBeLegs = LibSets.GetSetItemId(setID, nil, EQUIP_TYPE_LEGS)
-		local mayBeShoulders = LibSets.GetSetItemId(setID, nil, EQUIP_TYPE_SHOULDERS)
-		local mayBeWaist = LibSets.GetSetItemId(setID, nil, EQUIP_TYPE_WAIST)	
-		local mayBeOneHand = LibSets.GetSetItemId(setID, nil, EQUIP_TYPE_ONE_HAND)
-		local mayBeTwoHand = LibSets.GetSetItemId(setID, nil, EQUIP_TYPE_TWO_HAND)
-		local setTypeByKela = ""
-		local setTypeByKelaFull = ""
-		local setTypeByKelaSort = ""
-		local setObtainableItemsTable = {}
-		local setColor
-		local bindType = nil
-		if mayBeChest or mayBeFeet or mayBeHand or mayBeHead or mayBeLegs or mayBeShoulders or mayBeWaist then 
-			setTypeByKela = colors.COLOR_WHITE:Colorize(GetString(KELA_SETSTYPE_ARMOR)).." "
-			setTypeByKelaSort = GetString(KELA_SETSTYPE_ARMOR).." "
-			setTypeByKelaFull = setTypeByKela
-			local armorTypesOfSet = LibSets.GetSetArmorTypes(setID)
-			local isLight, isMedium, isHeavy
-			local blnGot = false
-			-- Light, medium, heavy in that order: pairs() would give a different order from run to run.
-			for _, key in ipairs({ ARMORTYPE_LIGHT, ARMORTYPE_MEDIUM, ARMORTYPE_HEAVY }) do
-				if armorTypesOfSet and armorTypesOfSet[key] then
+		local hasArmor = HasSlot(setID, SET_ARMOR_SLOTS)
+		local hasWeapons = HasSlot(setID, SET_WEAPON_SLOTS)
+		local hasJewelry = HasSlot(setID, SET_JEWELRY_SLOTS)
+		local sortText, shortText, fullText = "", "", ""
+		local obtainable = {}
 
-					if key == ARMORTYPE_LIGHT then
-						setColor = colors.COLOR_MAGICKA
-						setTypeByKela = setTypeByKela..setColor:Colorize(GetString(KELA_SETSTYPE_ARMORTYPE_LIGHT))
-						setTypeByKelaSort = setTypeByKelaSort..GetString(KELA_SETSTYPE_ARMORTYPE_LIGHT)
-						if not blnGot then 
-							setTypeByKelaFull = setTypeByKelaFull..setColor:Colorize(GetString(KELA_SETSTYPE_ARMORTYPE_LIGHTFULL))
-							blnGot = true
-						else
-							setTypeByKelaFull = setTypeByKelaFull.."/"..setColor:Colorize(GetString(KELA_SETSTYPE_ARMORTYPE_LIGHTFULL))
-						end
-						setObtainableItemsTable[#setObtainableItemsTable + 1] = KelaSetObtainable.ARMOR_LIGHT
-						isLight = true
-					elseif key == ARMORTYPE_MEDIUM then
-						setColor = colors.COLOR_STAMINA
-						setTypeByKela = setTypeByKela..setColor:Colorize(GetString(KELA_SETSTYPE_ARMORTYPE_MEDIUM))
-						setTypeByKelaSort = setTypeByKelaSort..GetString(KELA_SETSTYPE_ARMORTYPE_MEDIUM)
-						if not blnGot then 
-							setTypeByKelaFull = setTypeByKelaFull..setColor:Colorize(GetString(KELA_SETSTYPE_ARMORTYPE_MEDIUMFULL))
-							blnGot = true
-						else
-							setTypeByKelaFull = setTypeByKelaFull.."/"..setColor:Colorize(GetString(KELA_SETSTYPE_ARMORTYPE_MEDIUMFULL))
-						end
-						setObtainableItemsTable[#setObtainableItemsTable + 1] = KelaSetObtainable.ARMOR_MEDIUM
-						isMedium = true
-					elseif key == ARMORTYPE_HEAVY then
-						setColor = colors.COLOR_HEALTH
-						setTypeByKela = setTypeByKela..setColor:Colorize(GetString(KELA_SETSTYPE_ARMORTYPE_HEAVY))
-						setTypeByKelaSort = setTypeByKelaSort..GetString(KELA_SETSTYPE_ARMORTYPE_HEAVY)
-						if not blnGot then 
-							setTypeByKelaFull = setTypeByKelaFull..setColor:Colorize(GetString(KELA_SETSTYPE_ARMORTYPE_HEAVYFULL))
-							blnGot = true
-						else
-							setTypeByKelaFull = setTypeByKelaFull.."/"..setColor:Colorize(GetString(KELA_SETSTYPE_ARMORTYPE_HEAVYFULL))
-						end
-						setObtainableItemsTable[#setObtainableItemsTable + 1] = KelaSetObtainable.ARMOR_HEAVY
-						isHeavy = true
-					end
+		if hasArmor then
+			sortText = GetString(KELA_SETSTYPE_ARMOR).." "
+			shortText = colors.COLOR_WHITE:Colorize(GetString(KELA_SETSTYPE_ARMOR)).." "
+			fullText = shortText
+			local armorTypesOfSet = LibSets.GetSetArmorTypes(setID)
+			local count = 0
+			for _, armor in ipairs(SET_ARMOR_TYPES) do
+				if armorTypesOfSet[armor.armorType] then
+					sortText = sortText..GetString(armor.short)
+					shortText = shortText..armor.color:Colorize(GetString(armor.short))
+					fullText = fullText..(count > 0 and "/" or "")..armor.color:Colorize(GetString(armor.full))
+					obtainable[#obtainable + 1] = armor.obtainable
+					count = count + 1
 				end
 			end
-					
-			if isLight and isMedium and isHeavy then 
-				setObtainableItemsTable[#setObtainableItemsTable + 1] = KelaSetObtainable.ARMOR_COMPLECT
+			if count == #SET_ARMOR_TYPES then
+				obtainable[#obtainable + 1] = KelaSetObtainable.ARMOR_COMPLECT
 			end
-			
-			bindType = GetFirstBindType(mayBeChest, mayBeFeet, mayBeHand, mayBeHead, mayBeLegs, mayBeShoulders, mayBeWaist)
 		end
-		if mayBeOneHand or mayBeTwoHand then 
-			setColor = colors.COLOR_GOLD
-			if setTypeByKela == "" then
-				setTypeByKela = setColor:Colorize(GetString(KELA_SETSTYPE_WEAPON)) 
-				setTypeByKelaSort = GetString(KELA_SETSTYPE_WEAPON)
-				setTypeByKelaFull = setTypeByKela
-			else
-				setTypeByKela = setTypeByKela..", "..setColor:Colorize(GetString(KELA_SETSTYPE_WEAPON))
-				setTypeByKelaSort = setTypeByKelaSort..", "..GetString(KELA_SETSTYPE_WEAPON)
-				setTypeByKelaFull = setTypeByKelaFull..", "..setColor:Colorize(GetString(KELA_SETSTYPE_WEAPON))				
-			end	
-			if (mayBeNeck or mayBeRing) or (mayBeChest or mayBeFeet or mayBeHand or mayBeHead or mayBeLegs or mayBeShoulders or mayBeWaist) then 
-				setObtainableItemsTable[#setObtainableItemsTable + 1] = KelaSetObtainable.WEAPON_INCOMPLECT		
-			else
-				setObtainableItemsTable[#setObtainableItemsTable + 1] = KelaSetObtainable.WEAPON	
-			end
-			bindType = GetFirstBindType(mayBeOneHand, mayBeTwoHand)
-			
+
+		local function AddPart(text, color, obtainableValue)
+			local separator = shortText ~= "" and ", " or ""
+			sortText = sortText..separator..text
+			shortText = shortText..separator..color:Colorize(text)
+			fullText = fullText..separator..color:Colorize(text)
+			obtainable[#obtainable + 1] = obtainableValue
 		end
-		if mayBeNeck or mayBeRing then 
-			setColor = colors.COLOR_VIOLET
-			if setTypeByKela == "" then
-				setTypeByKela = setColor:Colorize(GetString(KELA_SETSTYPE_JEWELRY))
-				setTypeByKelaSort = GetString(KELA_SETSTYPE_JEWELRY)
-				setTypeByKelaFull = setTypeByKela
-			else
-				setTypeByKela = setTypeByKela..", "..setColor:Colorize(GetString(KELA_SETSTYPE_JEWELRY))
-				setTypeByKelaSort = setTypeByKelaSort..", "..GetString(KELA_SETSTYPE_JEWELRY)
-				setTypeByKelaFull = setTypeByKelaFull..", "..setColor:Colorize(GetString(KELA_SETSTYPE_JEWELRY))
-			end		
-			if (mayBeOneHand or mayBeTwoHand) or (mayBeChest or mayBeFeet or mayBeHand or mayBeHead or mayBeLegs or mayBeShoulders or mayBeWaist) then 
-				setObtainableItemsTable[#setObtainableItemsTable + 1] = KelaSetObtainable.JEWELRY_INCOMPLECT		
-			else
-				setObtainableItemsTable[#setObtainableItemsTable + 1] = KelaSetObtainable.JEWELRY	
-			end
-			bindType = GetFirstBindType(mayBeNeck, mayBeRing)
-			
+		if hasWeapons then
+			AddPart(GetString(KELA_SETSTYPE_WEAPON), colors.COLOR_GOLD,
+				(hasArmor or hasJewelry) and KelaSetObtainable.WEAPON_INCOMPLECT or KelaSetObtainable.WEAPON)
 		end
-		return setTypeByKelaSort, setTypeByKela, setTypeByKelaFull, setObtainableItemsTable, bindType
+		if hasJewelry then
+			AddPart(GetString(KELA_SETSTYPE_JEWELRY), colors.COLOR_VIOLET,
+				(hasArmor or hasWeapons) and KelaSetObtainable.JEWELRY_INCOMPLECT or KelaSetObtainable.JEWELRY)
+		end
+		-- One item stands for the set's bind type: a jewelry piece, else a weapon, else armor.
+		local slots = hasJewelry and SET_JEWELRY_SLOTS or hasWeapons and SET_WEAPON_SLOTS or SET_ARMOR_SLOTS
+		local itemId = LibSets.GetSetItemId(setID, nil, slots)
+		local bindType = itemId and GetItemLinkBindType(LibSets.buildItemLink(itemId, 370))
+		return sortText, shortText, fullText, obtainable, bindType
 	end
 
 	if not tableSetIDs then 
@@ -1543,10 +1112,13 @@ function Kela_Sets_List:SetMasterSetsList()
 				local setDLCName = LibSets.GetDLCName(setDLCID)
 				local setSource = setData.setType
 				-- LibSets lists a name only for the languages it has one for: fall back to English, then the id.
-				local setNames = setData[LIBSETS_TABLEKEY_SETNAMES]
-				local setName = setNames and (setNames[LibSets.clientLang] or setNames["en"]) or ("[" .. tostring(setID) .. "]")
+				local setName = LibSets.GetSetName(setID) or LibSets.GetSetName(setID, "en") or ("[" .. tostring(setID) .. "]")
 				local setTraits = setData.traitsNeeded
+				-- A table lists the pieces, each true when only veteran mode drops it.
 				local setVeteran = setData.veteran
+				if type(setVeteran) == "table" then
+					setVeteran = ZO_IsElementInNonContiguousTable(setVeteran, true)
+				end
 				local setWayshrines = setData.wayshrines
 				local setZoneIds = setData.zoneIds
 				local setParentZonesTable = {}
@@ -1560,44 +1132,13 @@ function Kela_Sets_List:SetMasterSetsList()
 				local setObtainableItemsSort, setObtainableItems, setObtainableItemsFull, setObtainableItemsTable, setBindType = GetSetTypeByKela(setID)
 				if setBindType == 3 then setBindType = 1 end
 				
-				if setSource == LIBSETS_SETTYPE_ARENA then
-					setTypeName = colors.COLOR_ORANGE:Colorize(GetString(KELA_SETSSOURCE5))
-					setTypeNameSort = GetString(KELA_SETSSOURCE5)
-				elseif setSource == LIBSETS_SETTYPE_BATTLEGROUND then
-					setTypeName = colors.COLOR_BLUE:Colorize(GetString(KELA_SETSSOURCE6))
-					setTypeNameSort = GetString(KELA_SETSSOURCE6)
-				elseif setSource == LIBSETS_SETTYPE_CRAFTED then
-					setTypeName = colors.COLOR_PINK:Colorize(GetString(KELA_SETSSOURCE3).." ("..tostring(setTraits)..")")
-					setTypeNameSort = GetString(KELA_SETSSOURCE3).." ("..tostring(setTraits)..")"
-				elseif setSource == LIBSETS_SETTYPE_CYRODIIL then
-					setTypeName = colors.COLOR_BLUE:Colorize(GetString(KELA_SETSSOURCE6))
-					setTypeNameSort = GetString(KELA_SETSSOURCE6)
-				elseif setSource == LIBSETS_SETTYPE_DAILYRANDOMDUNGEONANDICREWARD then
-					setTypeName = colors.COLOR_TEAL:Colorize(GetString(KELA_SETSSOURCE2))
-					setTypeNameSort = GetString(KELA_SETSSOURCE2)
-				elseif setSource == LIBSETS_SETTYPE_DUNGEON then
-					setTypeName = colors.COLOR_TEAL:Colorize(GetString(KELA_SETSSOURCE2))
-					setTypeNameSort = GetString(KELA_SETSSOURCE2)
-				elseif setSource == LIBSETS_SETTYPE_IMPERIALCITY then
-					setTypeName = colors.COLOR_BLUE:Colorize(GetString(KELA_SETSSOURCE6))
-					setTypeNameSort = GetString(KELA_SETSSOURCE6)
-				elseif setSource == LIBSETS_SETTYPE_MONSTER then
-					setTypeName = colors.COLOR_BROWN1:Colorize(GetString(KELA_SETSSOURCE4))
-					setTypeNameSort = GetString(KELA_SETSSOURCE4)
-				elseif setSource == LIBSETS_SETTYPE_OVERLAND then
-					setTypeName = colors.COLOR_GREEN:Colorize(GetString(KELA_SETSSOURCE1))
-					setTypeNameSort = GetString(KELA_SETSSOURCE1)
-				elseif setSource == LIBSETS_SETTYPE_SPECIAL then
-					setTypeName = colors.COLOR_MYTHIC:Colorize(GetString(KELA_SETSSOURCE13))
-					setTypeNameSort = GetString(KELA_SETSSOURCE13)
-				elseif setSource == LIBSETS_SETTYPE_TRIAL then
-					setTypeName = colors.COLOR_ORANGE:Colorize(GetString(KELA_SETSSOURCE5))
-					setTypeNameSort = GetString(KELA_SETSSOURCE5)
-				elseif setSource == LIBSETS_SETTYPE_MYTHIC then
-					setTypeName = colors.COLOR_MYTHIC:Colorize(GetString(KELA_SETSSOURCE15))
-					setTypeNameSort = GetString(KELA_SETSSOURCE15)
+				setTypeNameSort = LibSets.GetSetTypeName(setSource) or ""
+				if setSource == LIBSETS_SETTYPE_CRAFTED then
+					setTypeNameSort = setTypeNameSort.." ("..tostring(setTraits)..")"
 				end
-				
+				local typeColor = SET_TYPE_COLORS[setSource]
+				setTypeName = typeColor and typeColor:Colorize(setTypeNameSort) or setTypeNameSort
+
 				if setVeteran then setName = setName.." ("..colors.COLOR_ORANGE:Colorize(GetString(KELA_SETS_VETERAN))..")" end				
 
 				local itemID = LibSets.GetSetItemId(setID)
@@ -1638,13 +1179,7 @@ function Kela_Sets_List:SetMasterSetsList()
 								local pAlliance = KelaPadUI.GetAlliance(parentZoneID)
 								local pIcon = GetAllianceSymbolIcon(pAlliance)
 								if pIcon then parentName = parentName..zo_iconFormat(pIcon, 24, 24) end
-								-- Multi-part zones end in a roman numeral ("... I", "... II").
-								local baseName = zName:match("^(.-)%s+I+$")
-								if baseName then
-									zName = baseName.." ("..parentName..")"
-								else
-									zName = zName.." ("..parentName..")"
-								end								
+								zName = StripZonePart(zName).." ("..parentName..")"
 							else
 								if zIcon then zName = zName..zo_iconFormat(zIcon, 24, 24) end
 							end
@@ -1753,6 +1288,8 @@ function Kela_Sets:New(...)
 end
 
 function Kela_Sets:Initialize(control)
+	self.selected = {} -- the chosen entry of each dropdown that is not on "all"
+	self.dropdowns = {}
     KELA_SETS_SCENE = ZO_Scene:New("kelaSets", SCENE_MANAGER)
     ZO_Gamepad_ParametricList_Screen.Initialize(self, control, ZO_GAMEPAD_HEADER_TABBAR_DONT_CREATE, nil, KELA_SETS_SCENE)
     local kelaSetsFragment = ZO_FadeSceneFragment:New(control)
@@ -1786,7 +1323,7 @@ function Kela_Sets:InitializeKeybindStripDescriptors()
 								editBox:TakeFocus()
 							end
 						end
-					elseif row == KELA_SETS_ROW_DROPSOURCE or row == KELA_SETS_ROW_DROPOBTAINABLE or row == KELA_SETS_ROW_DROPBONUS or row == KELA_SETS_ROW_DROPBOUND or row == KELA_SETS_ROW_DROPZONE or row == KELA_SETS_ROW_DROPDLC then
+					elseif row then
 						self:ActivateSetsDropdown(row)
 					end	
 					KEYBIND_STRIP:UpdateKeybindButtonGroup(self.keybindStripDescriptor)
@@ -1798,8 +1335,7 @@ function Kela_Sets:InitializeKeybindStripDescriptors()
             name = GetString(KELA_SETSKEY_CLEARFILTER),
 			keybind = "UI_SHORTCUT_TERTIARY",
 			visible = function()
-					local filterDirty = (self.CurrentSetsSource ~= 1 or self.CurrentSetsObtainable ~= 1 or self.CurrentSetsBonus ~= 1 or self.CurrentSetsBound ~= 1 or self.CurrentSetsZone ~= 1 or self.CurrentSetsDLC ~= 1 or KelaPadUI.SetsList:GetCurrentSearch() ~= "")
-					return filterDirty
+					return next(self.selected) ~= nil or KelaPadUI.SetsList:GetCurrentSearch() ~= ""
                 end,
             callback = function()
 					KelaPadUI.SetsList:ClearFilterScrollList()
@@ -1867,43 +1403,6 @@ function Kela_Sets:ActivateCategories()
     self:ActivateCurrentList()
 end
 
-local function SelectSetsSource(comboBox, name, entry, selectionChange)
-	if selectionChange then
-		KELA_SETS.CurrentSetsSource = KELA_SETS.currentDropdownSource:GetHighlightedIndex()
-		KelaPadUI.SetsList:MainFilterScrollList()
-	end
-end
-local function SelectSetsObtainable(comboBox, name, entry, selectionChange)	
-	if selectionChange then
-		KELA_SETS.CurrentSetsObtainable = KELA_SETS.currentDropdownObtainable:GetHighlightedIndex()
-		KelaPadUI.SetsList:MainFilterScrollList()
-	end
-end
-local function SelectSetsBonus(comboBox, name, entry, selectionChange)	
-	if selectionChange then
-		KELA_SETS.CurrentSetsBonus = KELA_SETS.currentDropdownBonus:GetHighlightedIndex()
-		KelaPadUI.SetsList:MainFilterScrollList()
-	end
-end
-local function SelectSetsBound(comboBox, name, entry, selectionChange)
-	if selectionChange then
-		KELA_SETS.CurrentSetsBound = KELA_SETS.currentDropdownBound:GetHighlightedIndex()
-		KelaPadUI.SetsList:MainFilterScrollList()
-	end
-end
-local function SelectSetsZone(comboBox, name, entry, selectionChange)
-	if selectionChange then
-		KELA_SETS.CurrentSetsZoneID = entry.index
-		KELA_SETS.CurrentSetsZone = KELA_SETS.currentDropdownZone:GetHighlightedIndex()
-		KelaPadUI.SetsList:MainFilterScrollList()
-	end
-end
-local function SelectSetsDLC(comboBox, name, entry, selectionChange)
-	if selectionChange then
-		KELA_SETS.CurrentSetsDLC = KELA_SETS.currentDropdownDLC:GetHighlightedIndex()
-		KelaPadUI.SetsList:MainFilterScrollList()
-	end
-end
 function Kela_Sets:ActivateMainList()
     local mainList = self:GetMainList()
     if not mainList:IsActive() then
@@ -1923,187 +1422,64 @@ function Kela_Sets:DeactivateMainList()
     end
 end
 function Kela_Sets:ActivateSetsDropdown(row)
-	local currentIndex 
-	local currentDropdown
-	if row == KELA_SETS_ROW_DROPSOURCE then
-		currentIndex = self.CurrentSetsSource
-		currentDropdown = self.currentDropdownSource
-	elseif row == KELA_SETS_ROW_DROPOBTAINABLE then
-		currentIndex = self.CurrentSetsObtainable
-		currentDropdown = self.currentDropdownObtainable
-	elseif row == KELA_SETS_ROW_DROPBONUS then
-		currentIndex = self.CurrentSetsBonus
-		currentDropdown = self.currentDropdownBonus
-	elseif row == KELA_SETS_ROW_DROPBOUND then
-		currentIndex = self.CurrentSetsBound
-		currentDropdown = self.currentDropdownBound
-	elseif row == KELA_SETS_ROW_DROPZONE then
-		currentIndex = self.CurrentSetsZone
-		currentDropdown = self.currentDropdownZone
-	elseif row == KELA_SETS_ROW_DROPDLC then
-		currentIndex = self.CurrentSetsDLC
-		currentDropdown = self.currentDropdownDLC
+	local dropdown = self.dropdowns[row]
+	if dropdown then
+		self:DeactivateMainList()
+		dropdown:Activate()
+		dropdown:SetHighlightedItem(self.selected[row] and self.selected[row].position or 1)
 	end
-	if currentDropdown ~= nil then
-        self:DeactivateMainList()
-        currentDropdown:Activate()
-		if not currentIndex then currentIndex = 1 end
-		currentDropdown:SetHighlightedItem(currentIndex)
-    end
 end
 function Kela_Sets:OnDropdownDeactivated()
     self:ActivateMainList()
 end
-function Kela_Sets:UpdateDropdownSelection(dropdown, row)
-    local currentIndex 
-	if row == KELA_SETS_ROW_DROPSOURCE then
-		currentIndex = self.CurrentSetsSource
-		if currentIndex then
-			dropdown:SetSelectedItemText(GetString("KELA_SETSSOURCE", currentIndex - 1))
-		else
-			dropdown:SetSelectedItemText(GetString("KELA_SETSSOURCE", 0))
-		end	
-	elseif row == KELA_SETS_ROW_DROPOBTAINABLE then
-		currentIndex = self.CurrentSetsObtainable
-		if currentIndex then
-			dropdown:SetSelectedItemText(GetString("KELA_SETSOBTAINABLE", currentIndex - 1))
-		else
-			dropdown:SetSelectedItemText(GetString("KELA_SETSOBTAINABLE", 0))
-		end		
-	elseif row == KELA_SETS_ROW_DROPBONUS then
-		currentIndex = self.CurrentSetsBonus
-		if currentIndex then
-			dropdown:SetSelectedItemText(GetString("KELA_SETSBONUSGROUP", currentIndex - 1))
-		else
-			dropdown:SetSelectedItemText(GetString("KELA_SETSBONUSGROUP", 0))
-		end		
-	elseif row == KELA_SETS_ROW_DROPBOUND then
-		currentIndex = self.CurrentSetsBound
-		if currentIndex then
-			dropdown:SetSelectedItemText(GetString("KELA_SETSBOUND", currentIndex - 1))
-		else
-			dropdown:SetSelectedItemText(GetString("KELA_SETSBOUND", 0))
-		end		
-	elseif row == KELA_SETS_ROW_DROPZONE then
-		currentIndex = self.CurrentSetsZoneID		
-		if currentIndex and currentIndex ~= 0 then
-			local zoneName = LibSets.GetZoneName(currentIndex)
-			dropdown:SetSelectedItemText(zoneName)
-		else
-			dropdown:SetSelectedItemText(GetString(KELA_SETSZONE0))
-		end		
-	elseif row == KELA_SETS_ROW_DROPDLC then
-		currentIndex = self.CurrentSetsDLC
-		if currentIndex and currentIndex ~= 1 then
-			local dlcName = LibSets.GetDLCName(currentIndex - 2)
-			dropdown:SetSelectedItemText(dlcName)
-		else
-			dropdown:SetSelectedItemText(GetString(KELA_SETSDLC0))
-		end		
+function Kela_Sets:ResetSelections()
+	ZO_ClearTable(self.selected)
+	for _, dropdown in ipairs(self.dropdowns) do
+		dropdown:SelectItemByIndex(1, true)
 	end
 end
--- Dropdown entries never change during a session (string tables, the zone
--- list, the DLC list), so each row's entries are built once and re-added on
--- every row setup instead of walking the zone and DLC lists each refresh.
+-- The choices never change during a session, so each dropdown's entries are built once and
+-- re-added on every row setup.
 local dropdownEntryCache = {}
 
 local function BuildDropdownEntries(row)
 	local entries = {}
-	local function Add(name, callback, index)
-		local entry = ZO_ComboBox:CreateItemEntry(tostring(name), callback, ZO_COMBOBOX_SUPRESS_UPDATE)
-		entry.index = index
-		entries[#entries + 1] = entry
-	end
-	if row == KELA_SETS_ROW_DROPSOURCE then
-		for k = 0, 7 do Add(GetString("KELA_SETSSOURCE", k), SelectSetsSource, k) end
-	elseif row == KELA_SETS_ROW_DROPOBTAINABLE then
-		for k = 0, 8 do Add(GetString("KELA_SETSOBTAINABLE", k), SelectSetsObtainable, k) end
-	elseif row == KELA_SETS_ROW_DROPBONUS then
-		for k = 0, KELA_SET_BONUS_GROUP_COUNT do Add(GetString("KELA_SETSBONUSGROUP", k), SelectSetsBonus, k) end
-	elseif row == KELA_SETS_ROW_DROPBOUND then
-		for k = 0, 2 do Add(GetString("KELA_SETSBOUND", k), SelectSetsBound, k) end
-	elseif row == KELA_SETS_ROW_DROPZONE then
-		Add(GetString(KELA_SETSZONE0), SelectSetsZone, 0)
-		for _, zoneData in ZONE_STORIES_MANAGER:ZoneListIterator() do
-			Add(zoneData.name, SelectSetsZone, zoneData.id)
-		end
-	elseif row == KELA_SETS_ROW_DROPDLC then
-		Add(GetString(KELA_SETSDLC0), SelectSetsDLC, 0)
-		for i = 1, #LibSets.GetAllDLCIds() + 1 do
-			Add(LibSets.GetDLCName(i - 1), SelectSetsDLC, i)
+	local function OnSelected(comboBox, name, entry, selectionChange)
+		if selectionChange then
+			KELA_SETS.selected[row] = entry.position > 1 and entry or nil
+			KelaPadUI.SetsList:MainFilterScrollList()
 		end
 	end
+	local function Add(name, value)
+		local entry = ZO_ComboBox:CreateItemEntry(tostring(name), OnSelected, ZO_COMBOBOX_SUPRESS_UPDATE)
+		entry.value = value
+		entry.position = #entries + 1
+		entries[entry.position] = entry
+	end
+	Add(GetString(SETS_DROPDOWNS[row].all))
+	SETS_DROPDOWNS[row].addChoices(Add)
 	return entries
 end
 
-local CURRENT_DROPDOWN_FIELD =
-{
-	[KELA_SETS_ROW_DROPSOURCE] = "currentDropdownSource",
-	[KELA_SETS_ROW_DROPOBTAINABLE] = "currentDropdownObtainable",
-	[KELA_SETS_ROW_DROPBONUS] = "currentDropdownBonus",
-	[KELA_SETS_ROW_DROPBOUND] = "currentDropdownBound",
-	[KELA_SETS_ROW_DROPZONE] = "currentDropdownZone",
-	[KELA_SETS_ROW_DROPDLC] = "currentDropdownDLC",
-}
-
-function Kela_Sets:SetCurrentDropdown(dropdown, row)
+local function SetsDropdown_Setup(control, data, selected, ...)
+	ZO_SharedGamepadEntry_OnSetup(control, data, selected, ...)
+	local row = data.row
+	local dropdown = control.dropdown
+	KELA_SETS.dropdowns[row] = dropdown
+	dropdown:SetSortsItems(false)
 	dropdown:ClearItems()
-	local field = CURRENT_DROPDOWN_FIELD[row]
-	if field then
-		self[field] = dropdown
-		local entries = dropdownEntryCache[row]
-		if not entries then
-			entries = BuildDropdownEntries(row)
-			dropdownEntryCache[row] = entries
-		end
-		for _, entry in ipairs(entries) do
-			dropdown:AddItem(entry)
-		end
+	local entries = dropdownEntryCache[row]
+	if not entries then
+		entries = BuildDropdownEntries(row)
+		dropdownEntryCache[row] = entries
+	end
+	for _, entry in ipairs(entries) do
+		dropdown:AddItem(entry)
 	end
 	dropdown:UpdateItems()
-	self:UpdateDropdownSelection(dropdown, row)
-end
-local function KelaSourceDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
-    ZO_SharedGamepadEntry_OnSetup(control, data, selected, selectedDuringRebuild, enabled, activated)
-    control.dropdown:SetSortsItems(false)
-    KELA_SETS:SetCurrentDropdown(control.dropdown, KELA_SETS_ROW_DROPSOURCE)
-    control.dropdown:SetDeactivatedCallback(KELA_SETS.OnDropdownDeactivated, KELA_SETS)
-    control.dropdown:SetSelectedItemTextColor(selected)
-end
-local function KelaObtainableDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
-    ZO_SharedGamepadEntry_OnSetup(control, data, selected, selectedDuringRebuild, enabled, activated)
-    control.dropdown:SetSortsItems(false)
-    KELA_SETS:SetCurrentDropdown(control.dropdown, KELA_SETS_ROW_DROPOBTAINABLE)
-    control.dropdown:SetDeactivatedCallback(KELA_SETS.OnDropdownDeactivated, KELA_SETS)
-    control.dropdown:SetSelectedItemTextColor(selected)
-end
-local function KelaBonusDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
-    ZO_SharedGamepadEntry_OnSetup(control, data, selected, selectedDuringRebuild, enabled, activated)
-    control.dropdown:SetSortsItems(false)
-    KELA_SETS:SetCurrentDropdown(control.dropdown, KELA_SETS_ROW_DROPBONUS)
-    control.dropdown:SetDeactivatedCallback(KELA_SETS.OnDropdownDeactivated, KELA_SETS)
-    control.dropdown:SetSelectedItemTextColor(selected)
-end
-local function KelaBoundDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
-    ZO_SharedGamepadEntry_OnSetup(control, data, selected, selectedDuringRebuild, enabled, activated)
-    control.dropdown:SetSortsItems(false)
-    KELA_SETS:SetCurrentDropdown(control.dropdown, KELA_SETS_ROW_DROPBOUND)
-    control.dropdown:SetDeactivatedCallback(KELA_SETS.OnDropdownDeactivated, KELA_SETS)
-    control.dropdown:SetSelectedItemTextColor(selected)
-end
-local function KelaZoneDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
-    ZO_SharedGamepadEntry_OnSetup(control, data, selected, selectedDuringRebuild, enabled, activated)
-    control.dropdown:SetSortsItems(false)
-    KELA_SETS:SetCurrentDropdown(control.dropdown, KELA_SETS_ROW_DROPZONE)
-    control.dropdown:SetDeactivatedCallback(KELA_SETS.OnDropdownDeactivated, KELA_SETS)
-    control.dropdown:SetSelectedItemTextColor(selected)
-end
-local function KelaDLCDropdown_Setup(control, data, selected, selectedDuringRebuild, enabled, activated)
-    ZO_SharedGamepadEntry_OnSetup(control, data, selected, selectedDuringRebuild, enabled, activated)
-    control.dropdown:SetSortsItems(false)
-    KELA_SETS:SetCurrentDropdown(control.dropdown, KELA_SETS_ROW_DROPDLC)
-    control.dropdown:SetDeactivatedCallback(KELA_SETS.OnDropdownDeactivated, KELA_SETS)
-    control.dropdown:SetSelectedItemTextColor(selected)
+	dropdown:SetSelectedItemText((KELA_SETS.selected[row] or entries[1]).name)
+	dropdown:SetDeactivatedCallback(KELA_SETS.OnDropdownDeactivated, KELA_SETS)
+	dropdown:SetSelectedItemTextColor(selected)
 end
 
 -- The search row edits the same text as the set list's own search box, so
@@ -2128,74 +1504,25 @@ local function KelaSetsSearchField_Setup(control, data, selected, reselectingDur
 	end
 end
 
-do
-    local function AddEntry(row, list, name, header, icon)
-		if row == KELA_SETS_ROW_SEARCH then
-			local data = ZO_GamepadEntryData:New("")
-			data.row = row
-			data.narrationText = ZO_GetDefaultParametricListEditBoxNarrationText
-			data:SetHeader(GetString(header))
-			list:AddEntryWithHeader("ZO_GamepadTextFieldItem", data)
-		elseif row == KELA_SETS_ROW_DROPSOURCE then
-			local data = ZO_GamepadEntryData:New("")
-			data.row = row
-			data:SetHeader(GetString(header))
-			list:AddEntryWithHeader("KelaSourceDropdownTemplate", data)
-		elseif row == KELA_SETS_ROW_DROPOBTAINABLE then
-			local data = ZO_GamepadEntryData:New("")
-			data.row = row
-			data:SetHeader(GetString(header))
-			list:AddEntryWithHeader("KelaObtainableDropdownTemplate", data)	
-		elseif row == KELA_SETS_ROW_DROPBONUS then
-			local data = ZO_GamepadEntryData:New("")
-			data.row = row
-			data:SetHeader(GetString(header))
-			list:AddEntryWithHeader("KelaBonusDropdownTemplate", data)	
-		elseif row == KELA_SETS_ROW_DROPBOUND then
-			local data = ZO_GamepadEntryData:New("")
-			data.row = row
-			data:SetHeader(GetString(header))
-			list:AddEntryWithHeader("KelaBoundDropdownTemplate", data)	
-		elseif row == KELA_SETS_ROW_DROPZONE then
-			local data = ZO_GamepadEntryData:New("")
-			data.row = row
-			data:SetHeader(GetString(header))
-			list:AddEntryWithHeader("KelaZoneDropdownTemplate", data)	
-		elseif row == KELA_SETS_ROW_DROPDLC then
-			local data = ZO_GamepadEntryData:New("")
-			data.row = row
-			data:SetHeader(GetString(header))
-			list:AddEntryWithHeader("KelaDLCDropdownTemplate", data)	
-		end
-    end
-		
-    function Kela_Sets:PopulateList()
-        local list = self:GetMainList()
-        list:Clear()
-		-- add templates to the list
-		list:AddDataTemplateWithHeader("ZO_GamepadTextFieldItem", KelaSetsSearchField_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction, nil, "ZO_GamepadMenuEntryHeaderTemplate")
-		list:AddDataTemplate("KelaSourceDropdownTemplate", KelaSourceDropdown_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction)
-        list:AddDataTemplateWithHeader("KelaSourceDropdownTemplate", KelaSourceDropdown_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction, nil, "ZO_GamepadMenuEntryHeaderTemplate")		
-		list:AddDataTemplate("KelaObtainableDropdownTemplate", KelaObtainableDropdown_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction)
-        list:AddDataTemplateWithHeader("KelaObtainableDropdownTemplate", KelaObtainableDropdown_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction, nil, "ZO_GamepadMenuEntryHeaderTemplate")	
-		list:AddDataTemplate("KelaBonusDropdownTemplate", KelaBonusDropdown_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction)
-        list:AddDataTemplateWithHeader("KelaBonusDropdownTemplate", KelaBonusDropdown_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction, nil, "ZO_GamepadMenuEntryHeaderTemplate")	
-		list:AddDataTemplate("KelaBoundDropdownTemplate", KelaBoundDropdown_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction)
-        list:AddDataTemplateWithHeader("KelaBoundDropdownTemplate", KelaBoundDropdown_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction, nil, "ZO_GamepadMenuEntryHeaderTemplate")	
-		list:AddDataTemplate("KelaZoneDropdownTemplate", KelaZoneDropdown_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction)
-        list:AddDataTemplateWithHeader("KelaZoneDropdownTemplate", KelaZoneDropdown_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction, nil, "ZO_GamepadMenuEntryHeaderTemplate")
-		list:AddDataTemplate("KelaDLCDropdownTemplate", KelaDLCDropdown_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction)
-        list:AddDataTemplateWithHeader("KelaDLCDropdownTemplate", KelaDLCDropdown_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction, nil, "ZO_GamepadMenuEntryHeaderTemplate")
-		-- add rows
-		AddEntry(KELA_SETS_ROW_SEARCH, list, nil, KELA_SETS_SEARCHFIELD_DEFAULTTEXT)
-		AddEntry(KELA_SETS_ROW_DROPSOURCE, list, nil, KELA_SETS_SOURCEDROPDOWN_HEADER)
-		AddEntry(KELA_SETS_ROW_DROPOBTAINABLE, list, nil, KELA_SETS_OBTAINABLEDROPDOWN_HEADER)
-		AddEntry(KELA_SETS_ROW_DROPBONUS, list, nil, KELA_SETS_BONUSDROPDOWN_HEADER)
-		AddEntry(KELA_SETS_ROW_DROPBOUND, list, nil, KELA_SETS_BOUNDDROPDOWN_HEADER)
-		AddEntry(KELA_SETS_ROW_DROPZONE, list, nil, KELA_SETS_ZONEDROPDOWN_HEADER)
-		AddEntry(KELA_SETS_ROW_DROPDLC, list, nil, KELA_SETS_DLCDROPDOWN_HEADER)
-		list:Commit()
-    end
+function Kela_Sets:PopulateList()
+	local list = self:GetMainList()
+	list:Clear()
+
+	local function AddRow(row, header, template)
+		local data = ZO_GamepadEntryData:New("")
+		data.row = row
+		data:SetHeader(GetString(header))
+		list:AddEntryWithHeader(template, data)
+		return data
+	end
+	list:AddDataTemplateWithHeader("ZO_GamepadTextFieldItem", KelaSetsSearchField_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction, nil, "ZO_GamepadMenuEntryHeaderTemplate")
+	local searchData = AddRow(KELA_SETS_ROW_SEARCH, KELA_SETS_SEARCHFIELD_DEFAULTTEXT, "ZO_GamepadTextFieldItem")
+	searchData.narrationText = ZO_GetDefaultParametricListEditBoxNarrationText
+	for row, def in ipairs(SETS_DROPDOWNS) do
+		list:AddDataTemplateWithHeader(def.template, SetsDropdown_Setup, ZO_GamepadMenuEntryTemplateParametricListFunction, nil, "ZO_GamepadMenuEntryHeaderTemplate")
+		AddRow(row, def.header, def.template)
+	end
+	list:Commit()
 end
 
 function Kela_Sets:OnSelectionChanged(list, selectedData, oldSelectedData)
@@ -2208,12 +1535,6 @@ function Kela_Sets:OnShowing()
 
 	if KELA_SETS_FIRST_SHOW then 
 		KelaPadUI.SetsList:Deactivate()
-		if not KELA_SETS.CurrentSetsSource then KELA_SETS.CurrentSetsSource = 1 end
-		if not KELA_SETS.CurrentSetsObtainable then KELA_SETS.CurrentSetsObtainable = 1 end
-		if not KELA_SETS.CurrentSetsBonus then KELA_SETS.CurrentSetsBonus = 1 end
-		if not KELA_SETS.CurrentSetsBound then KELA_SETS.CurrentSetsBound = 1 end
-		if not KELA_SETS.CurrentSetsZone then KELA_SETS.CurrentSetsZone = 1 end
-		if not KELA_SETS.CurrentSetsDLC then KELA_SETS.CurrentSetsDLC = 1 end
 		KelaPadUI.SetsList:MainFilterScrollList()	
 		KELA_SETS_FIRST_SHOW = false
 	end
@@ -2232,30 +1553,12 @@ function Kela_Sets:OnHiding()
 	KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.LEFT_DIALOG)	
 
 	-- close drop-down lists
-    if self.currentDropdownSource and self.currentDropdownSource:IsActive() then
-        local BLOCK_CALLBACK = true
-        self.currentDropdownSource:Deactivate(BLOCK_CALLBACK)
-    end
-    if self.currentDropdownObtainable and self.currentDropdownObtainable:IsActive() then
-        local BLOCK_CALLBACK = true
-        self.currentDropdownObtainable:Deactivate(BLOCK_CALLBACK)
-    end
-    if self.currentDropdownBonus and self.currentDropdownBonus:IsActive() then
-        local BLOCK_CALLBACK = true
-        self.currentDropdownBonus:Deactivate(BLOCK_CALLBACK)
-    end
-    if self.currentDropdownBound and self.currentDropdownBound:IsActive() then
-        local BLOCK_CALLBACK = true
-        self.currentDropdownBound:Deactivate(BLOCK_CALLBACK)
-    end
-    if self.currentDropdownZone and self.currentDropdownZone:IsActive() then
-        local BLOCK_CALLBACK = true
-        self.currentDropdownZone:Deactivate(BLOCK_CALLBACK)
-    end
-    if self.currentDropdownDLC and self.currentDropdownDLC:IsActive() then
-        local BLOCK_CALLBACK = true
-        self.currentDropdownDLC:Deactivate(BLOCK_CALLBACK)
-    end
+	for _, dropdown in pairs(self.dropdowns) do
+		if dropdown:IsActive() then
+			local BLOCK_CALLBACK = true
+			dropdown:Deactivate(BLOCK_CALLBACK)
+		end
+	end
 	KELA_SETS:Deactivate()
     KEYBIND_STRIP:RemoveKeybindButtonGroup(KELA_SETS.keybindStripDescriptor)
 	KelaPadUI.SetsList:Deactivate()

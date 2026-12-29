@@ -887,27 +887,22 @@ local function GetSetByName()
 		return index
 	end
 	setIndexTried = true
-	if type(LibSets) == "table" and type(LibSets.GetAllSetIds) == "function" and type(LibSets.GetSetName) == "function" then
-		local ids = LibSets.GetAllSetIds()
-		if type(ids) == "table" then
-			local count = 0
-			for setId in pairs(ids) do
-				local name = LibSets.GetSetName(setId)
-				if type(name) == "string" and name ~= "" then
-					local key = zo_strlower(zo_strformat(SI_TOOLTIP_ITEM_NAME, name))
-					local known = index[key]
-					if known == nil then
-						index[key] = setId
-						count = count + 1
-					elseif known ~= setId then
-						index[key] = false
-					end
-				end
-			end
-			if count > 0 then
-				setByName = index
+	local count = 0
+	for setId in pairs(LibSets.GetAllSetIds() or {}) do
+		local name = LibSets.GetSetName(setId)
+		if name then
+			local key = zo_strlower(zo_strformat(SI_TOOLTIP_ITEM_NAME, name))
+			local known = index[key]
+			if known == nil then
+				index[key] = setId
+				count = count + 1
+			elseif known ~= setId then
+				index[key] = false
 			end
 		end
+	end
+	if count > 0 then
+		setByName = index
 	end
 	return index
 end

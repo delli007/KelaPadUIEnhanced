@@ -601,7 +601,7 @@ local function BuildMatchRecord(s)
 	local topEnemies, enemyCount = RankEnemies(s.enemies)
 	local name = ""
 	if s.bgId and s.bgId ~= 0 then
-		name = GetBattlegroundName(s.bgId) or ""
+		name = GetBattlegroundName(s.bgId)
 	end
 	return Finish(Merge(
 	{

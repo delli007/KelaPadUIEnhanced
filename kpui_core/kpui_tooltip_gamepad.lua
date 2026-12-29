@@ -275,54 +275,51 @@ function KelaPadUI.TooltipLayouts.LayoutItemStatComparisonItemLink(self, itemLin
     end
 end
 
+-- A line of space at the bonuses' height.
+local function AddSetSpacer(tooltip, section)
+	section:AddLine(" ", tooltip:GetStyle("bodyDescription"), {customSpacing = -20})
+end
+
+local function AddSetBonuses(tooltip, data, isSpaced)
+	local itemLink = LibSets.buildItemLink(LibSets.GetSetItemId(data.setID))
+	if not itemLink then
+		return
+	end
+	local section = tooltip:AcquireSection(tooltip:GetStyle("bodySection"))
+	if isSpaced then
+		AddSetSpacer(tooltip, section)
+	end
+	section:AddLine(colors.COLOR_WHITE:Colorize(GetString(KELA_SETS_TOOLTIP_BONUSES)), tooltip:GetStyle("bodyDescription"))
+	local _, _, numBonuses = GetItemLinkSetInfo(itemLink, false)
+	for i = 1, numBonuses do
+		local _, bonusDescription = GetItemLinkSetBonusInfo(itemLink, false, i)
+		section:AddLine(bonusDescription, tooltip:GetStyle("activeBonus"), tooltip:GetStyle("bodyDescription"))
+	end
+	if isSpaced then
+		AddSetSpacer(tooltip, section)
+	end
+	tooltip:AddSection(section)
+end
+
+-- One side of a comparison: the set's name, what it is made of, and its bonuses.
+local function AddComparedSet(tooltip, data)
+	local section = tooltip:AcquireSection(tooltip:GetStyle("bodySection"))
+	section:AddLine(colors.COLOR_WHITE:Colorize(string.upper(data.setName)), tooltip:GetStyle("title"))
+	section:AddLine(GetString(KELA_SETSLIST_HEADER_OBTAINABLEITEMS)..": "..colors.COLOR_WHITE:Colorize(data.setObtainableItemsFull), tooltip:GetStyle("bodyDescription"))
+	tooltip:AddSection(section)
+	AddSetBonuses(tooltip, data)
+end
+
 function KelaPadUI.TooltipLayouts.LayoutSetTooltip(self, data)
-	
-	
-	if KelaPadUI.SetsList.comparedSetData ~= false then 
-
-		local comparedData = KelaPadUI.SetsList.comparedSetData
-		local bodySection2 = self:AcquireSection(self:GetStyle("bodySection"))	
-		local name2 = colors.COLOR_WHITE:Colorize(string.upper(comparedData.setName))
-		if name2 then bodySection2:AddLine(name2, self:GetStyle("title")) end
-		if comparedData.setObtainableItemsFull then bodySection2:AddLine(GetString(KELA_SETSLIST_HEADER_OBTAINABLEITEMS)..": "..colors.COLOR_WHITE:Colorize(comparedData.setObtainableItemsFull), self:GetStyle("bodyDescription")) end	
-		self:AddSection(bodySection2)		
-		local itemID = LibSets.GetSetItemId(comparedData.setID)
-		local itemLink = LibSets.buildItemLink(itemID, 370)
-		if itemLink then
-			local bodySection2 = self:AcquireSection(self:GetStyle("bodySection"))	
-			bodySection2:AddLine(colors.COLOR_WHITE:Colorize(GetString(KELA_SETS_TOOLTIP_BONUSES)), self:GetStyle("bodyDescription"))
-			local _, _, numBonuses = GetItemLinkSetInfo(itemLink, false)
-			for i=1, numBonuses do
-				local numRequired, bonusDescription = GetItemLinkSetBonusInfo(itemLink, false, i)
-				bodySection2:AddLine(bonusDescription, self:GetStyle("activeBonus"), self:GetStyle("bodyDescription"))
-			end		
-			self:AddSection(bodySection2)	
-		end
-
-		local bodySection2 = self:AcquireSection(self:GetStyle("bodySection"))	
-		bodySection2:AddLine(" ", self:GetStyle("bodyDescription"), {customSpacing = -20}) 
-		bodySection2:AddLine("________________________________", self:GetStyle("bodyDescription"), {customSpacing = -20, horizontalAlignment = TEXT_ALIGN_CENTER}) 
-		bodySection2:AddLine(" ", self:GetStyle("bodyDescription"), {customSpacing = -20}) 
-		self:AddSection(bodySection2)		
-
-		local bodySection = self:AcquireSection(self:GetStyle("bodySection"))	
-		local name = colors.COLOR_WHITE:Colorize(string.upper(data.setName))
-		if name then bodySection:AddLine(name, self:GetStyle("title")) end
-		if data.setObtainableItemsFull then bodySection:AddLine(GetString(KELA_SETSLIST_HEADER_OBTAINABLEITEMS)..": "..colors.COLOR_WHITE:Colorize(data.setObtainableItemsFull), self:GetStyle("bodyDescription")) end	
-		self:AddSection(bodySection)	
-		local itemID = LibSets.GetSetItemId(data.setID)
-		local itemLink = LibSets.buildItemLink(itemID, 370)
-		if itemLink then
-			local bodySection = self:AcquireSection(self:GetStyle("bodySection"))	
-			bodySection:AddLine(colors.COLOR_WHITE:Colorize(GetString(KELA_SETS_TOOLTIP_BONUSES)), self:GetStyle("bodyDescription"))
-			local _, _, numBonuses = GetItemLinkSetInfo(itemLink, false)
-			for i=1, numBonuses do
-				local numRequired, bonusDescription = GetItemLinkSetBonusInfo(itemLink, false, i)
-				bodySection:AddLine(bonusDescription, self:GetStyle("activeBonus"), self:GetStyle("bodyDescription"))
-			end		
-			self:AddSection(bodySection)	
-		end	
-		
+	local comparedData = KelaPadUI.SetsList.comparedSetData
+	if comparedData then
+		AddComparedSet(self, comparedData)
+		local divider = self:AcquireSection(self:GetStyle("bodySection"))
+		AddSetSpacer(self, divider)
+		divider:AddLine("________________________________", self:GetStyle("bodyDescription"), {customSpacing = -20, horizontalAlignment = TEXT_ALIGN_CENTER})
+		AddSetSpacer(self, divider)
+		self:AddSection(divider)
+		AddComparedSet(self, data)
 	else	
 		local bodySection = self:AcquireSection(self:GetStyle("bodySection"))	
 		local name = colors.COLOR_WHITE:Colorize(string.upper(data.setName))
@@ -383,25 +380,7 @@ function KelaPadUI.TooltipLayouts.LayoutSetTooltip(self, data)
 			self:AddSection(infoExtraSection)		
 		end	
 		
-		local itemID = LibSets.GetSetItemId(data.setID)
-		local itemLink = LibSets.buildItemLink(itemID)
-		if itemLink then
-			local bodySection = self:AcquireSection(self:GetStyle("bodySection"))	
-			bodySection:AddLine(" ", self:GetStyle("bodyDescription"), {customSpacing = -20}) 
-			bodySection:AddLine(colors.COLOR_WHITE:Colorize(GetString(KELA_SETS_TOOLTIP_BONUSES)), self:GetStyle("bodyDescription"))
-			
-
-			local _, _, numBonuses = GetItemLinkSetInfo(itemLink, false)
-		
-			
-			for i=1, numBonuses do
-				local numRequired, bonusDescription = GetItemLinkSetBonusInfo(itemLink, false, i)
-				bodySection:AddLine(bonusDescription, self:GetStyle("activeBonus"), self:GetStyle("bodyDescription"))
-			end		
-			bodySection:AddLine(" ", self:GetStyle("bodyDescription"), {customSpacing = -20}) 
-			self:AddSection(bodySection)
-		end
-
+		AddSetBonuses(self, data, true)
 
 		if data.setDropMechanic then 
 			local bodySection = self:AcquireSection(self:GetStyle("bodySection"))	

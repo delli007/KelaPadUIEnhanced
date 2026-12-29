@@ -73,7 +73,7 @@ local function KelaRunDiagnostics()
 	end
 
 	log("KelaPadUI diagnostics start | diag=2 | time=%s | gamepad=%s | api=%s",
-		tostring(GetTimeString() or "?"),
+		GetTimeString(),
 		tostring(IsInGamepadPreferredMode()),
 		tostring(GetAPIVersion()))
 
@@ -230,7 +230,7 @@ local function KelaRunDiagnostics()
 					log("C%d|name=%s|step=%s|stepType=%s|override=%s|ending=%s",
 						i, tostring(name), tostring(stepText), tostring(stepType),
 						tostring(override), tostring(IsJournalQuestStepEnding(i, 1)))
-					local numConditions = GetJournalQuestNumConditions(i, 1) or 0
+					local numConditions = GetJournalQuestNumConditions(i, 1)
 					for j = 1, numConditions do
 						local text, current, max, isFail, isComplete, isShared, isVisible, conditionType = GetJournalQuestConditionInfo(i, 1, j)
 						log("  c%d|text=%s|cur=%s|max=%s|fail=%s|complete=%s|shared=%s|visible=%s|type=%s",
@@ -378,10 +378,6 @@ local function KelaRunDiagnostics()
 	-- armor sets, and the achievements. Read it to check the style matches by eye.
 	section("dungeon finder data", function()
 		local info = KelaPadUI.DungeonInfo
-		if not info or not LibSets or not LibSets.GetAllDungeonZoneIdData then
-			log("DungeonInfo or LibSets is missing")
-			return
-		end
 		local headCategory = GetOutfitSlotDataCollectibleCategoryId(OUTFIT_SLOT_HEAD)
 		local shoulderCategory = GetOutfitSlotDataCollectibleCategoryId(OUTFIT_SLOT_SHOULDERS)
 		local headCount, shoulderCount = info.CountStyles()
@@ -391,7 +387,7 @@ local function KelaRunDiagnostics()
 
 		local zones = {}
 		for zoneId, data in pairs(LibSets.GetAllDungeonZoneIdData()) do
-			if type(data) == "table" and not data.isTrial and data.dungeonFinderId then
+			if not data.isTrial and data.dungeonFinderId then
 				zones[#zones + 1] = zoneId
 			end
 		end

@@ -569,10 +569,6 @@ function KelaPadUI.InitializeTradingHistory()
 		return true
 	end
 
-	if type(KelaPadUIEnhanced_SV) ~= "table" then
-		KelaPadUIEnhanced_SV = {}
-	end
-
 	-- The old companion add-ons' saved variables are not declared any more, so there is
 	-- nothing to import: a missing table starts empty.
 	-- Purchases, listings and guilds belong to the server they happened on.

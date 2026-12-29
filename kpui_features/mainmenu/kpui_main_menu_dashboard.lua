@@ -265,8 +265,8 @@ end
 -- run before a character is fully loaded, so a missing id returns nil rather
 -- than a junk entry.
 local function GetCharacterKey()
-    local characterId = GetCurrentCharacterId() or GetUnitName("player")
-    if not characterId or characterId == "" or characterId == 0 then
+    local characterId = GetCurrentCharacterId()
+    if characterId == "" then
         return nil
     end
     return characterId
@@ -612,7 +612,7 @@ local function GetActiveEventCampaigns()
     local events = {}
     -- The Golden Pursuit row already covers campaign 1.
     local skipPrimary = PROMOTIONAL_EVENT_MANAGER:GetNumActiveCampaigns() > 0
-    local count = GetNumActivePromotionalEventCampaigns() or 0
+    local count = GetNumActivePromotionalEventCampaigns()
     for i = 1, count do
         if not (skipPrimary and i == 1) then
             local campaignKey = GetActivePromotionalEventCampaignKey(i)
@@ -696,7 +696,7 @@ local function GetESOPlusText()
 end
 
 local function GetLevelText()
-    local level = GetUnitLevel("player") or 0
+    local level = GetUnitLevel("player")
     local maxLevel = GetMaxLevel()
     if maxLevel and maxLevel > 0 and level >= maxLevel then
         return tostring(level), colors.COLOR_LIGHT_GREEN
@@ -705,14 +705,14 @@ local function GetLevelText()
 end
 
 local function GetChampionPointText()
-    local points = GetUnitChampionPoints("player") or 0
+    local points = GetUnitChampionPoints("player")
     local color = points >= MAX_CHAMPION_POINTS and colors.COLOR_LIGHT_GREEN or nil
     return string.format("%d / %d", points, MAX_CHAMPION_POINTS), color
 end
 
 local function GetPvPRankText()
-    local rank = GetUnitAvARank("player") or 0
-    local name = GetAvARankName(GetUnitGender("player") or 1, rank)
+    local rank = GetUnitAvARank("player")
+    local name = GetAvARankName(GetUnitGender("player"), rank)
 
     local color = rank >= MAX_PVP_RANK and colors.COLOR_LIGHT_GREEN or nil
     if name and name ~= "" then
@@ -731,7 +731,7 @@ local function GetLiveUSPFMaximum()
     local zoneIds = data and data.ZId and data.ZId.ZN
     if not totals or type(totals.Tot) ~= "number" or type(totals.SSTot) ~= "number"
         or not data or type(data.zones) ~= "table" or type(zoneIds) ~= "table"
-        or (GetNumSkyshards() or 0) <= 0 then
+        or GetNumSkyshards() <= 0 then
         return nil
     end
 
@@ -825,7 +825,7 @@ local function CountAcquiredSkyShards(total)
 end
 
 local function GetSkyshardText()
-    local total = GetNumSkyshards() or 0
+    local total = GetNumSkyshards()
     if total <= 0 then
         return nil
     end
@@ -847,13 +847,13 @@ local function GetSkyshardText()
 end
 
 local function GetBagText(bagId)
-    local used = GetNumBagUsedSlots(bagId) or 0
-    local size = GetBagSize(bagId) or 0
+    local used = GetNumBagUsedSlots(bagId)
+    local size = GetBagSize(bagId)
     -- ESO Plus doubles the bank's capacity
     if bagId == BAG_BANK then
-        used = used + (GetNumBagUsedSlots(BAG_SUBSCRIBER_BANK) or 0)
+        used = used + GetNumBagUsedSlots(BAG_SUBSCRIBER_BANK)
         if IsESOPlusSubscriber() then
-            size = size + (GetBagSize(BAG_SUBSCRIBER_BANK) or 0) --size = size * 2
+            size = size + GetBagSize(BAG_SUBSCRIBER_BANK)
         end
     end
     if size <= 0 then
@@ -877,7 +877,7 @@ local function GetTransmuteMax()
 end
 
 local function GetTransmuteText()
-    local amount = GetCurrencyAmount(CURT_TRANSMUTE_CRYSTALS, CURRENCY_LOCATION_ACCOUNT) or 0
+    local amount = GetCurrencyAmount(CURT_TRANSMUTE_CRYSTALS, CURRENCY_LOCATION_ACCOUNT)
     local maxAmount = GetTransmuteMax()
     if not maxAmount then
         return tostring(amount)

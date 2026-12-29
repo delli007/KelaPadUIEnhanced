@@ -62,9 +62,6 @@ end
 -- guilds, companion progress and the daily reset time all differ between servers. Character ids are
 -- unique across the account, so data keyed by character id does not need this.
 function KelaPadUI.GetServerSaved()
-	if type(KelaPadUIEnhanced_SV) ~= "table" then
-		KelaPadUIEnhanced_SV = {}
-	end
 	local servers = KelaPadUIEnhanced_SV.servers
 	if type(servers) ~= "table" then
 		servers = {}
@@ -239,7 +236,7 @@ function KelaPadUI.LocalizedFormatNumber(number, decimal)
 	if number then 
 		if type(number) ~= "number" then return number end --number = tonumber(number) end
 		local mult = 10 ^ (decimal or 0)
-		local sep = GetString(KELA_THOUSANDS_SEPARATOR) or ","
+		local sep = GetString(KELA_THOUSANDS_SEPARATOR)
 		local newNum = math.floor(number * mult + 0.5) / mult
 		local i, j, minus, int, fraction = tostring(newNum):find('([-]?)(%d+)([.]?%d*)')
 		if not decimal or decimal < 1 then

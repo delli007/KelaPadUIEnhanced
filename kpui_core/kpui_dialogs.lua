@@ -141,6 +141,107 @@ function KelaPadUI.ParametricSelectBackButtons(name)
 	}
 end
 
+-- ---------------------------------------------------------------------------
+-- Filter dialogs: a parametric dialog of a search field, checkboxes and a Clear row
+-- ---------------------------------------------------------------------------
+
+-- A search field. `getText()` gives the text to show; `onChanged(data, text)` gets the
+-- dialog's data and the new text on every keystroke.
+function KelaPadUI.FilterSearchRow(hint, getText, onChanged)
+	local dialogControl = ZO_GenericGamepadDialog_GetControl(GAMEPAD_DIALOGS.PARAMETRIC)
+	return
+	{
+		template = "ZO_Gamepad_GenericDialog_Parametric_TextFieldItem",
+		templateData =
+		{
+			setup = function(control, data, selected)
+				control.highlight:SetHidden(not selected)
+				local editBox = control.editBoxControl
+				editBox.textChangedCallback = function(edit)
+					-- The dialog drops its data as it closes, and its rows can still report a change.
+					if dialogControl.data then
+						onChanged(dialogControl.data, edit:GetText())
+					end
+				end
+				editBox:SetMaxInputChars(100)
+				editBox:SetDefaultText(GetString(hint))
+				editBox:SetText(getText())
+				data.control = control
+			end,
+			callback = function(dialog)
+				local control = dialog.entryList:GetTargetControl()
+				if control and control.editBoxControl then
+					control.editBoxControl:TakeFocus()
+				end
+			end,
+			narrationText = ZO_GetDefaultParametricListEditBoxNarrationText,
+		},
+	}
+end
+
+-- A checkbox. `text` and the optional `header` are strings. `narration` is what the
+-- screen reader says when `text` holds color markup.
+function KelaPadUI.FilterCheckboxRow(text, header, isChecked, setChecked, narration)
+	return
+	{
+		template = "ZO_CheckBoxTemplate_WithoutIndent_Gamepad",
+		text = text,
+		header = header,
+		templateData =
+		{
+			checked = isChecked,
+			setChecked = function(_, checked)
+				setChecked(checked == true)
+			end,
+			setup = ZO_GamepadCheckBoxTemplate_Setup,
+			callback = function(dialog)
+				local control = dialog.entryList:GetTargetControl()
+				if control then
+					ZO_GamepadCheckBoxTemplate_OnClicked(control)
+				end
+			end,
+			narrationText = function(data)
+				return ZO_FormatToggleNarrationText(narration or data.text, data.checked(data))
+			end,
+		},
+	}
+end
+
+-- The Clear row: `clear(data)` resets the filters, then the rows are drawn again.
+function KelaPadUI.FilterClearRow(text, clear)
+	return
+	{
+		template = "ZO_GamepadMenuEntryTemplate",
+		templateData =
+		{
+			text = GetString(text),
+			setup = ZO_SharedGamepadEntry_OnSetup,
+			callback = function(dialog)
+				clear(dialog.data)
+				dialog:setupFunc()
+			end,
+		},
+	}
+end
+
+-- Registers a filter dialog. `addRows(rows, dialog)` fills the list each time it opens.
+function KelaPadUI.RegisterFilterDialog(name, title, addRows)
+	KelaPadUI.RegisterGamepadDialog(name,
+	{
+		gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
+		title = { text = title },
+		setup = function(dialog)
+			local rows = dialog.info.parametricList
+			ZO_ClearNumericallyIndexedTable(rows)
+			addRows(rows, dialog)
+			dialog:setupFunc()
+		end,
+		parametricList = {},
+		blockDialogReleaseOnPress = true,
+		buttons = KelaPadUI.ParametricSelectBackButtons(name),
+	})
+end
+
 -- A yes/no question: `onConfirm` runs when the player confirms, nothing happens
 -- on Cancel. The text is asked of the caller, so it can be a formatted string.
 -- It can be asked from another dialog's button: the core queues it and shows
