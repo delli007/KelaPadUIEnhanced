@@ -9,4 +9,6 @@ these bullets become the new `changelog.txt` entry and the list is emptied.
 - Event dates: the DownloadEventDates scripts are no longer in the add-on folder, because ESOUI does not accept script files. Get them from the add-on's GitHub page; the link is in the description.
 - Sets browser: 25 sets that never showed up are now listed, including the class sets from the Infinite Archive and the Imperial City, Cyrodiil and solo monster sets. The source filter now lists every type of set on its own.
 - Sets browser: the list builds with far less work the first time you open it.
+- Trading: the guild sales table in the guild store tooltip no longer goes missing after you look at an item that has none.
+- Trading: the "Price (lot)" heading above your previous listings now shows whenever one of them is a stack, and a crafting part without an ATT price shows N/A instead of an earlier item's price.
 - Under the hood: small cleanups following the ESOUI review of 3.2.1.

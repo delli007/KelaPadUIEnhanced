@@ -1,53 +1,29 @@
-# KelaPadUI Enhanced Settings
+# Settings
 
-This document covers settings storage, the setting ID blocks and current IDs,
-the settings screen, and the steps for adding or retiring a setting.
+Where settings are stored, the setting ids, and how to add or retire one.
 
-## Storage model
+## Storage
 
-Settings live in the `settingsAccountWide` table of the `KelaPadUIEnhanced_SV`
-saved variable. `kpui_core/kpui_settings_gamepad.lua` keeps three file-local views:
-
-| Local | Role |
-| --- | --- |
-| `kpuiSVSettingsDefault` | Defaults from `ZO_SavedVars` (`$AccountWide`). |
-| `kpuiSVSettingsSaved` | The saved table itself (`settingsAccountWide`). |
-| `kpuiSVSettingsCurrent` | Working copy changed by the UI. |
-
-`KelaPadUI.InitializeSettings()` creates the store with version `0.52`, rebuilds
-`settingsAccountWide` when its version does not match, and calls
-`ApplyMissingSettingDefaults()` on all three views. Missing values are filled from
-`KELA_SETTINGS_DEFAULTS` without overwriting user choices.
-
-Changes are held in `kpuiSVSettingsCurrent`. The root settings scene saves them
-when it is hidden. The reset dialogs either restore the last saved values or load
-the defaults. Do not write the saved-variable table from feature code; use
-`KelaPadUI.SetSetting()`.
-
-## Reading and writing
+Settings live in `KelaPadUIEnhanced_SV.settingsAccountWide`, as strings, under the add-on's own
+system id (`KelaPadUI.Setting.SYSTEM`, 7000). They never reach the game's `GetSetting` or
+`SetSetting`. The settings screen changes a working copy and saves it when it closes. Missing values
+are filled from `KELA_SETTINGS_DEFAULTS` without touching the player's choices.
 
 ```lua
 KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_COMPANION)
-KelaPadUI.GetSettingNumber(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD)
-KelaPadUI.SetSetting(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD, "20", true)
+KelaPadUI.GetSettingNumber(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_ACTIONBAR_RAISE)
+KelaPadUI.SetSetting(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD, "20", true)  -- true saves now
 ```
 
-- `KelaPadUI.GetSettingBool` accepts booleans, `"true"`, `"t"`, `"1"`, `"y"`, and
-  numbers greater than zero.
-- `KelaPadUI.GetSettingNumber` converts string values with `tonumber`.
-- `KelaPadUI.SetSetting` stores strings. The fourth argument saves immediately when true.
-- Setting the ATT analysis period calls `KelaPadUI.RequestGuildATTStatUpdate()`.
+Read the ATT analysis period with `KelaPadUI.GetATTAnalysisPeriod()`, which keeps it within 1-30.
 
-## Setting ID allocation
+## Setting ids
 
-`KelaPadUI.Setting.SYSTEM = 7000` is the add-on's private system id. Every setting
-ID is stored under it in `settingsAccountWide` and is never passed to the ZOS
-`GetSetting`/`SetSetting` API. IDs need to be unique within this add-on and stable
-across releases.
+The constants are fields of `KelaPadUI.Setting`. A toggle needs a reload unless noted.
 
 | Range | Purpose |
 | --- | --- |
-| `7000` | `KelaPadUI.Setting.SYSTEM` (system id, not a setting) |
+| `7000` | `SYSTEM` (system id, not a setting) |
 | `7001`-`7299` | Reserved buffer; do not allocate |
 | `7300`-`7399` | Core panels (Journals and Browsers, Fight Stats) |
 | `7400`-`7499` | Feature toggles |
@@ -57,416 +33,237 @@ across releases.
 | `7800`-`7899` | Ability Bar panel |
 | `7900`-`7999` | Reserve |
 
-Allocate the lowest free number in the block that owns the feature. Never reuse a
-number that has shipped: add a removed ID to `KELA_RETIRED_SETTING_IDS` in
-`kpui_core/kpui_settings_gamepad.lua`, and the audit rejects any live setting with
-that ID. `KELA_LEGACY_SETTING_IDS` lists IDs removed from saved values at load.
-`7405` (Features) and `7503` (Trading) are free; remove a number from
-`KELA_LEGACY_SETTING_IDS` before assigning it.
+Use the lowest free number in the block that owns the feature, and never one that has shipped: list a
+removed id in `KELA_RETIRED_SETTING_IDS`, and the audit rejects it from then on. `7405` and `7503`
+never shipped and are free once taken out of `KELA_LEGACY_SETTING_IDS`.
 
 ### Journals and Browsers
 
 | ID | Constant | Default |
 | --- | --- | --- |
-| `7304` | `KelaPadUI.Setting.PANEL_JOURNALS` (panel) | - |
-| `7301` | `KelaPadUI.Setting.PANEL_SETS_ENABLED` | `true` |
-| `7303` | `KelaPadUI.Setting.PANEL_TRAIT_RESEARCH_ENABLED` | `true` |
-| `7414` | `KelaPadUI.Setting.PANEL_FEATURES_CHARACTER_KNOWLEDGE` | `true` |
-| `7415` | `KelaPadUI.Setting.PANEL_FEATURES_LOOT_LOG` | `true` |
-| `7416` | `KelaPadUI.Setting.PANEL_FEATURES_COLLECTIBLES_TRACKER` | `true` |
-| `7417` | `KelaPadUI.Setting.PANEL_FEATURES_RAIDIFICATOR` | `true` |
+| `7304` | `PANEL_JOURNALS` (panel) | - |
+| `7301` | `PANEL_SETS_ENABLED` | `true` |
+| `7303` | `PANEL_TRAIT_RESEARCH_ENABLED` | `true` |
+| `7414` | `PANEL_FEATURES_CHARACTER_KNOWLEDGE` | `true` |
+| `7415` | `PANEL_FEATURES_LOOT_LOG` | `true` |
+| `7416` | `PANEL_FEATURES_COLLECTIBLES_TRACKER` | `true` |
+| `7417` | `PANEL_FEATURES_RAIDIFICATOR` | `true` |
 
-- One panel for the menu screens: the sets browser, the trait research matrix,
-  Character Knowledge, Loot Log, Collectibles Tracker, and Raidificator.
-- Each toggle keeps the ID it shipped with, so saved values carry over. Character
-  Knowledge (`7414`) is in the Features block but shows on this panel.
-- `7300` and `7302` (the old one-row panels) and `7407` (Extended Journal) are retired.
-- The trait research matrix is reload-gated. The sets browser, Character Knowledge,
-  Loot Log, Collectibles Tracker, and Raidificator check their setting whenever the
-  menu is built.
+Only the trait research matrix needs a reload. `7300`, `7302` and `7407` are retired.
 
 ### Fight Stats
 
 | ID | Constant | Default |
 | --- | --- | --- |
-| `7305` | `KelaPadUI.Setting.PANEL_FIGHT_STATS` (panel) | - |
-| `7418` | `KelaPadUI.Setting.PANEL_FEATURES_FIGHT_STATS` | `true` |
-| `7419` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_PVE` | `true` |
-| `7423` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_OVERLAND` | `false` |
-| `7426` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_ENDLESS` | `true` |
-| `7420` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_BATTLEGROUNDS` | `true` |
-| `7421` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_KEPT` | `10` (fights, 1-40) |
-| `7422` | `KelaPadUI.Setting.PANEL_FIGHT_STATS_LOG` | `false` |
+| `7305` | `PANEL_FIGHT_STATS` (panel) | - |
+| `7418` | `PANEL_FEATURES_FIGHT_STATS` | `true` |
+| `7419` | `PANEL_FIGHT_STATS_PVE` | `true` |
+| `7423` | `PANEL_FIGHT_STATS_OVERLAND` | `false` |
+| `7426` | `PANEL_FIGHT_STATS_ENDLESS` | `true` |
+| `7420` | `PANEL_FIGHT_STATS_BATTLEGROUNDS` | `true` |
+| `7421` | `PANEL_FIGHT_STATS_KEPT` | `10` (fights, 1-40) |
+| `7422` | `PANEL_FIGHT_STATS_LOG` | `false` |
 
-- Its own panel, after Journals and Browsers. Its settings keep their Features-block IDs.
-- Code lives in `kpui_features/journals/fightstats/` (recording in `kpui_fight_records.lua`).
-  - `7418` is the master toggle and needs LibCombat. The rows below it follow it
-    (`enabled` is a function) and fire `KELA_FIGHT_STATS_SETTINGS_CHANGED`, so
-    changes apply without a reload.
-  - `7426` records the Infinite Archive on its own (content `endless`).
-  - `7419` records PvE fights in instances: group dungeons, trials, arenas,
-    and houses. `7423` (off by default) records the open world,
-    delves, and public dungeons (content `overland`) on their own, because those
-    fights are short and would push others out of the list (`IsPveRecorded`). The
-    game reports delves and public dungeons as dungeons; only a group dungeon has a
-    difficulty (`GetCurrentZoneDungeonDifficulty`).
-  - `7420` records battlegrounds, one entry per match. Cyrodiil, Imperial City,
-    Vengeance, and Jerall Pass have no setting and are never recorded.
-  - `7421` is the number of entries kept. It is Fight Stats' own and never reads or
-    writes Combat Metrics' `fighthistory`. The slider help estimates memory at
-    `BYTES_PER_ENTRY` (40 KB per entry).
-  - `7422` records the full fight log (`kpui_fight_log.lua`): every event the tally
-    receives, as text chunks of at most 1000 bytes, cut at 8 MB per fight and kept on
-    the 3 newest entries only. Read a log with `python _tools/sv_inspect.py --log <n>`.
+All apply at once (`KELA_FIGHT_STATS_SETTINGS_CHANGED`). `7418` is the master toggle and needs
+LibCombat.
+
+- `7419` covers group dungeons, trials, arenas and houses. `7423` covers the open world, delves and
+  public dungeons, whose short fights would push the others out of the list. The game calls delves
+  and public dungeons dungeons too; only a group dungeon has a difficulty.
+- `7426` covers the Infinite Archive, and `7420` battlegrounds, one entry per match.
+- `7421` is Fight Stats' own number and has nothing to do with Combat Metrics' `fighthistory`.
+- `7422` is the full fight log. Read one with `python _tools/sv_inspect.py --log <n>`; its limits are
+  in `docs/DEVELOPMENT_NOTES.md`.
 
 ### Features
 
 | ID | Constant | Default |
 | --- | --- | --- |
-| `7400` | `KelaPadUI.Setting.PANEL_FEATURES` (panel) | - |
-| `7401` | `KelaPadUI.Setting.PANEL_FEATURES_COMPANION` | `true` |
-| `7424` | `KelaPadUI.Setting.PANEL_FEATURES_COMPANION_RAPPORT_CHAT` | `true` |
-| `7402` | `KelaPadUI.Setting.PANEL_FEATURES_DUNGEON_FINDER` | `true` |
-| `7403` | `KelaPadUI.Setting.PANEL_FEATURES_CHAT_TOOLS` | `true` |
-| `7404` | `KelaPadUI.Setting.PANEL_FEATURES_MAP_RALLY` | `true` |
-| `7406` | `KelaPadUI.Setting.PANEL_FEATURES_ANTIQUITY_LEADS` | `true` |
-| `7408` | `KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_SHORTCUTS` | `true` |
-| `7409` | `KelaPadUI.Setting.PANEL_FEATURES_MAIN_MENU_DASHBOARD` | `true` |
-| `7410` | `KelaPadUI.Setting.PANEL_FEATURES_PA_JUNK` | `true` |
-| `7411` | `KelaPadUI.Setting.PANEL_FEATURES_PS5_BUTTONS` | `false` |
-| `7412` | `KelaPadUI.Setting.PANEL_FEATURES_GAMEPAD_FILTERS` | `true` |
-| `7425` | `KelaPadUI.Setting.PANEL_FEATURES_CRAFT_FAVORITES` | `true` |
-| `7427` | `KelaPadUI.Setting.PANEL_FEATURES_TOME_CLAIM` | `true` |
-| `7428` | `KelaPadUI.Setting.PANEL_FEATURES_GROUP_FINDER_NOTIFICATIONS` | `true` |
+| `7400` | `PANEL_FEATURES` (panel) | - |
+| `7401` | `PANEL_FEATURES_COMPANION` | `true` |
+| `7424` | `PANEL_FEATURES_COMPANION_RAPPORT_CHAT` | `true` |
+| `7402` | `PANEL_FEATURES_DUNGEON_FINDER` | `true` |
+| `7403` | `PANEL_FEATURES_CHAT_TOOLS` | `true` |
+| `7404` | `PANEL_FEATURES_MAP_RALLY` | `true` |
+| `7406` | `PANEL_FEATURES_ANTIQUITY_LEADS` | `true` |
+| `7408` | `PANEL_FEATURES_MAIN_MENU_SHORTCUTS` | `true` |
+| `7409` | `PANEL_FEATURES_MAIN_MENU_DASHBOARD` | `true` |
+| `7410` | `PANEL_FEATURES_PA_JUNK` | `true` |
+| `7411` | `PANEL_FEATURES_PS5_BUTTONS` | `false` |
+| `7412` | `PANEL_FEATURES_GAMEPAD_FILTERS` | `true` |
+| `7425` | `PANEL_FEATURES_CRAFT_FAVORITES` | `true` |
+| `7427` | `PANEL_FEATURES_TOME_CLAIM` | `true` |
+| `7428` | `PANEL_FEATURES_GROUP_FINDER_NOTIFICATIONS` | `true` |
 
-`7414` is in the Features block but shows on the Journals and Browsers panel.
+- `7401` also controls the extra rows in the Collections companion tooltip.
+- `7424` (rapport changes in chat) follows `7401`. It and `7411` apply at once.
+- `7410` does nothing without PersonalAssistant or with its custom junk rules off.
+- `7412` covers the filters for Antiquities, Item Set Collections, reconstruction, recipes and
+  achievements.
+- `7427` claims a Tome challenge when it can be claimed and once after login, with one chat line per
+  claim.
+- `7428` searches only while the player watches a category, each at its own interval (10 seconds to
+  5 minutes). It pauses while the Group Finder is open, while the player has a listing or an
+  application, and in a group unless the player allows it; notifications wait for combat to end. The
+  watches are chosen on the Group Finder's Notifications screen and saved per server. The chat link
+  opens the game's own results list, and joining is the game's button. Every search puts the player's
+  own filters back.
 
-- `7427` (auto-claim Tome challenges) is reload-gated. It claims a Tamriel Tomes challenge (a timed
-  activity) as soon as it can be claimed, on each progress update and after each claim for the next
-  level, and once after login. Each claim prints one colored `[KPUI]` system line with the game's
-  "Claimed: x / y" text, and a line when the Tome reaches a new page
-  (`kpui_features/kpui_tome_claim.lua`).
-- `7428` (Group Finder notifications) is reload-gated and on by default. It searches the Group Finder
-  in the background only while the player watches at least one category. What to watch for and how
-  often are set on the Group Finder's own Notifications screen, not here. The time between searches
-  is per category, 10 seconds to 5 minutes. It pauses while the player is grouped (unless
-  "Notify while in a group" is on), has a listing or
-  an application, or has the Group Finder open, and holds notifications until combat ends
-  (`kpui_group_finder_alerts.lua`). The Join link in the chat line opens the game's own results list
-  with the watch's filters and selects the group; joining is the game's button
-  (`kpui_group_finder_join.lua`). Searches go through `kpui_features/groupfinder/kpui_group_finder_search.lua`,
-  which puts the player's own filters back after each request. The screen's own choices are saved per
-  server (`KelaPadUI.GetServerSavedTable("groupFinder")`, `kpui_group_finder_watches.lua`).
-- `7401` (Companion information) also gates the extra rows in the Collections companion tooltip.
-- `7424` (rapport changes in chat) follows the Companion information toggle and
-  applies at once: the rapport handler reads it each time it would print. The line
-  is a local system message (`CHAT_ROUTER:AddSystemMessage`) that only the player sees.
-- Except the PS5 button map (`7411`) and rapport chat (`7424`), which apply at once,
-  the Features toggles are reload-gated. The PS5 map's checkbox events call
-  `kpuiPS5ButtonMap:SetEnabled`, and `KelaPadUI_OnLoaded()` applies the saved value
-  too. Leaving the options after changing a reload-gated toggle shows a "reload
-  required" dialog (`KELA_OPTIONS_RELOAD_REQUIRED`, with Reload UI and Later). The
-  prompt is deferred off the scene-transition callstack, so the reload is requested
-  only once the player is done with the options.
-- The PersonalAssistant junk toggle (`7410`) is on by default and does nothing when
-  PersonalAssistant is not installed or its custom junk rules are disabled.
-- Additional gamepad filters (`7412`) gate Antiquities, set-name searches in Item
-  Set Collections and transmute reconstruction, provisioning and furnishing recipe
-  filters, achievement filters, and future filters.
+Leaving the settings after changing a toggle that needs a reload offers one. The dialog waits for the
+scene change to end, so the reload is not requested from inside it.
 
 ### Fixes and patches
 
 | ID | Constant | Default |
 | --- | --- | --- |
-| `7600` | `KelaPadUI.Setting.PANEL_FIXES` (panel) | - |
-| `7601` | `KelaPadUI.Setting.PANEL_FIXES_GROUP_MENU` | `true` |
-| `7413` | `KelaPadUI.Setting.PANEL_FIXES_BG_U51` | `true` |
+| `7600` | `PANEL_FIXES` (panel) | - |
+| `7601` | `PANEL_FIXES_GROUP_MENU` | `true` |
+| `7413` | `PANEL_FIXES_BG_U51` | `true` |
 
-Fixes and Patches sits directly below Features. Both toggles are reload-gated.
-
-- `7601` gates `kpui_features/fixes/kpui_group_menu_fix.lua`, and `7413` gates
-  `kpui_features/fixes/kpui_basegame_fixes.lua`. How they work, and when to delete the second, is in
-  `docs/DEVELOPMENT_NOTES.md`.
-- `7413` keeps its `KELA_SETTINGS_FEATURES_BASE_GAME_FIXES*` string ids.
+How they work, and when to delete `7413`, is in `docs/DEVELOPMENT_NOTES.md`.
 
 ### Account-wide game settings
 
 | ID | Constant | Default |
 | --- | --- | --- |
-| `7700` | `KelaPadUI.Setting.PANEL_ACCOUNT` (panel) | - |
-| `7701` | `KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_COMBAT` | `false` |
-| `7702` | `KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_CAMERA` | `false` |
-| `7703` | `KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_INTERFACE` | `false` |
-| `7704` | `KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_NAMEPLATES` | `false` |
-| `7705` | `KelaPadUI.Setting.PANEL_ACCOUNT_SYNC_SOCIAL` | `false` |
+| `7700` | `PANEL_ACCOUNT` (panel) | - |
+| `7701` | `PANEL_ACCOUNT_SYNC_COMBAT` | `false` |
+| `7702` | `PANEL_ACCOUNT_SYNC_CAMERA` | `false` |
+| `7703` | `PANEL_ACCOUNT_SYNC_INTERFACE` | `false` |
+| `7704` | `PANEL_ACCOUNT_SYNC_NAMEPLATES` | `false` |
+| `7705` | `PANEL_ACCOUNT_SYNC_SOCIAL` | `false` |
 
-The rows follow the game's Options order (Camera, Interface, Nameplates, Social,
-Combat) and are built by `KelaAccountSyncRow`, which labels each one with the game's
-own panel name.
+Each toggle shares one category of the game's Options across the account, and applies at once. The
+last change wins. `kpui_features/kpui_account_settings.lua` is the only code that calls the game's
+`GetSetting` and `SetSetting`, and only with the game's own constants.
 
-This panel sits below Fixes and Patches. Its toggles are not reload-gated: each
-checkbox fires `KELA_ACCOUNT_SETTINGS_TOGGLED` through its `events` table, and
-`kpui_features/kpui_account_settings.lua` acts on the change. That module is the only
-code that calls the base-game `GetSetting`/`SetSetting` API, and only with base-game
-setting constants, never with Kela IDs. Social and Interface also use the chat APIs
-`Get`/`SetChatCategoryColor`, `IsChatBubbleCategoryEnabled` /
-`SetChatBubbleCategoryEnabled`, and `Get`/`SetGamepadChatFontSize`.
+- **Turning one on** copies this character's values to `KelaPadUIEnhanced_SV.accountGameSettings`.
+- **At login,** values that differ are written once, at the first `EVENT_PLAYER_ACTIVATED`. Nothing is
+  read back before that, so a new character never overwrites the shared copy.
+- **Changes** are read back when the Options close, on `EVENT_INTERFACE_SETTING_CHANGED` (which covers
+  Edit HUD) and at logout.
+- **Saved keys** are the names of the game's constants, looked up when they are used.
 
-What each category leaves out, and why:
+Left out on purpose:
 
-- **Camera:** inversion, sensitivity, assassination camera, screen shake, and siege
-  camera are saved in the client's `UserSettings.txt`, so every character on the PC
-  already shares them.
-- **Interface:** the text language is a client setting that needs a UI reload.
-- **Social:** the keyboard chat text size and minimum opacity are stored per chat
-  window by the keyboard chat, and restricted communication is an account control.
+- anything already in the client's `UserSettings.txt`, which every character shares: camera
+  inversion, sensitivity, assassination camera, screen shake and siege camera;
+- the text language, which needs a reload;
+- the keyboard chat's text size and opacity, and restricted communication;
+- settings read through `GetSettingOverride`, and the Gameplay appearance options, which are per
+  character by design.
 
-Each toggle shares one base-game Options category across every character on the
-account (last change wins):
-
-- Turning it on copies the current character's values into
-  `KelaPadUIEnhanced_SV.accountGameSettings.categories[<key>].values`.
-- At the first `EVENT_PLAYER_ACTIVATED` of a session, values that differ are written
-  with `SetSetting`, then `SendAllCachedSettingMessages()` is called.
-- The shared copy is re-read when the gamepad Options scenes hide, on
-  `EVENT_INTERFACE_SETTING_CHANGED` for the UI, BUFFS, NAMEPLATES, IN_WORLD, CAMERA,
-  and CHAT_BUBBLE systems (which covers the HUD editor), and on
-  `EVENT_PLAYER_DEACTIVATED`. Nothing is re-read before the login apply has run, so a
-  new character never overwrites the shared copy with its old values.
-- Saved keys are the constant names (`SETTING_TYPE_UI|UI_SETTING_SHOW_ACTION_BAR`),
-  resolved through `_G` at runtime; chat options use `CHAT_COLOR|<category>`,
-  `CHAT_BUBBLE|<category>`, and `GAMEPAD_CHAT_FONT_SIZE`. Values are `"1"`/`"0"` for
-  booleans, integer strings for lists, formatted numbers for sliders (`%.2f` unless
-  the entry sets a format), and `"r,g,b"` for colors. The data is account-wide and
-  shared across NA, EU, and PTS.
-
-To add a category, add a `CATEGORIES` entry and its key to `CATEGORY_ORDER` in that
-module, allocate the next `77xx` ID with a `KelaAccountSyncRow` row, and list the
-settings from the base game's `optionspanel_*_shared.lua`. Skip settings that use
-`GetSettingOverride`/`SetSettingOverride`, settings already stored in the client's
-`UserSettings.txt`, and settings that are per character on purpose (Gameplay
-appearance options).
+To add a category, add it to `CATEGORIES` and `CATEGORY_ORDER` in that module and a
+`KelaAccountSyncRow` with the next `77xx` id. The game's settings are in its
+`optionspanel_*_shared.lua`.
 
 ### Trading Interface
 
-| ID | Constant | Default |
-| --- | --- | --- |
-| `7500` | `KelaPadUI.Setting.PANEL_TRADE` (panel) | - |
-| `7501` | `KelaPadUI.Setting.PANEL_TRADE_ENABLED` | `true` |
-| `7502` | `KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD` | `15` |
-| `7504` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_TRADINGHOUSE` | `true` |
-| `7505` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_BANK` | `true` |
-| `7506` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_STORE` | `true` |
-| `7507` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_CRAFTING` | `true` |
-| `7508` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_GUILDSTAT` | `true` |
-| `7509` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO` | `true` |
-| `7510` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_LISTINGS` | `true` |
-| `7511` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_QUALITY` | `true` |
-| `7512` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_PRODUCTION` | `true` |
-| `7513` | `KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_COMPONENTS` | `true` |
+| ID | Constant | Default | Controls |
+| --- | --- | --- | --- |
+| `7500` | `PANEL_TRADE` (panel) | - | |
+| `7501` | `PANEL_TRADE_ENABLED` | `true` | Everything below; needs TTC, ATT or MM. |
+| `7502` | `PANEL_TRADE_ATT_PERIOD` | `15` | ATT analysis period in days, 1-30. ATT only. |
+| `7504` | `PANEL_TRADE_TOOLTIP_TRADINGHOUSE` | `true` | Guild store tooltips. |
+| `7505` | `PANEL_TRADE_TOOLTIP_BANK` | `true` | Bank tooltips. |
+| `7506` | `PANEL_TRADE_TOOLTIP_STORE` | `true` | Vendor tooltips. |
+| `7507` | `PANEL_TRADE_TOOLTIP_CRAFTING` | `true` | Crafting station tooltips. |
+| `7508` | `PANEL_TRADE_TOOLTIP_GUILDSTAT` | `true` | Guild statistics. ATT only. |
+| `7509` | `PANEL_TRADE_TOOLTIP_ATTINFO` | `true` | Sales graph and guild sales. ATT only. |
+| `7510` | `PANEL_TRADE_TOOLTIP_LISTINGS` | `true` | Your previous listings. |
+| `7511` | `PANEL_TRADE_TOOLTIP_QUALITY` | `true` | Prices in other qualities. |
+| `7512` | `PANEL_TRADE_TOOLTIP_PRODUCTION` | `true` | What a recipe or raw material makes. |
+| `7513` | `PANEL_TRADE_TOOLTIP_COMPONENTS` | `true` | Crafting parts. ATT only. |
 
-See `docs/TRADING_HOUSE.md` for what each row controls and which provider it needs.
+Only `7501` needs a reload. The section rows show while at least one tooltip place is on.
 
 ### Ability Bar
 
 | ID | Constant | Default |
 | --- | --- | --- |
-| `7800` | `KelaPadUI.Setting.PANEL_ACTIONBAR` (panel) | - |
-| `7801` | `KelaPadUI.Setting.PANEL_ACTIONBAR_ENABLED` | `false` |
-| `7802` | `KelaPadUI.Setting.PANEL_ACTIONBAR_STACKS` | `true` |
-| `7803` | `KelaPadUI.Setting.PANEL_ACTIONBAR_EXPIRY_WARNING` | `3` (seconds, 0 = off) |
-| `7804` | `KelaPadUI.Setting.PANEL_ACTIONBAR_RAISE` | `10` (pixels, 0-40) |
-| `7805` | `KelaPadUI.Setting.PANEL_ACTIONBAR_SECONDS` (timer numbers) | `false` |
-| `7806` | `KelaPadUI.Setting.PANEL_ACTIONBAR_RESOURCE_SHIFT` | `0` (pixels) |
-| `7807` | `KelaPadUI.Setting.PANEL_ACTIONBAR_ALWAYS_SHOW` | `false` |
-| `7808` | `KelaPadUI.Setting.PANEL_ACTIONBAR_BAR` (timer progress bar) | `true` |
-| `7809` | `KelaPadUI.Setting.PANEL_ACTIONBAR_HEALTH_RAISE` | `0` (pixels, -100 to 200) |
-| `7810` | `KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ENABLED` | `false` |
-| `7812` | `KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_ORIENTATION` | `0` (0 = horizontal, 1 = vertical) |
-| `7813` | `KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_LENGTH` | `1` (0-3 = small, medium, large, extra large) |
-| `7814` | `KelaPadUI.Setting.PANEL_ACTIONBAR_GCD_WEAVE_MS` | `300` (ms; 0 = no light attack colour) |
+| `7800` | `PANEL_ACTIONBAR` (panel) | - |
+| `7801` | `PANEL_ACTIONBAR_ENABLED` | `false` |
+| `7802` | `PANEL_ACTIONBAR_STACKS` | `true` |
+| `7803` | `PANEL_ACTIONBAR_EXPIRY_WARNING` | `3` (seconds, 0 = off) |
+| `7804` | `PANEL_ACTIONBAR_RAISE` | `10` (pixels, 0-40) |
+| `7805` | `PANEL_ACTIONBAR_SECONDS` (timer numbers) | `false` |
+| `7806` | `PANEL_ACTIONBAR_RESOURCE_SHIFT` | `0` (pixels) |
+| `7807` | `PANEL_ACTIONBAR_ALWAYS_SHOW` | `false` |
+| `7808` | `PANEL_ACTIONBAR_BAR` (timer progress bar) | `true` |
+| `7809` | `PANEL_ACTIONBAR_HEALTH_RAISE` | `0` (pixels, -100 to 200) |
+| `7810` | `PANEL_ACTIONBAR_GCD_ENABLED` | `false` |
+| `7812` | `PANEL_ACTIONBAR_GCD_ORIENTATION` | `0` (0 = horizontal, 1 = vertical) |
+| `7813` | `PANEL_ACTIONBAR_GCD_LENGTH` | `1` (0-3 = small, medium, large, extra large) |
+| `7814` | `PANEL_ACTIONBAR_GCD_WEAVE_MS` | `300` (ms; 0 = no light attack colour) |
 
-The panel sits below Account-Wide Settings. `7811` is retired.
+Only `7801` and `7810` need a reload. `7811` is retired. While the settings are open,
+`kpui_hud_preview.lua` shows the bars behind them.
 
-**`7801` (master switch)**
-- Reload-gated. It gates `kpui_features/hud/kpui_action_bar.lua`
-  (`KelaPadUI.SetupActionBar`). The module decorates the game's ability bar and does
-  not replace it: it adds stack labels on the front buttons (`KelaFrontStack<slot>`)
-  and above the back row (`KelaBackBarStack<slot>`), and post-hooks
-  `ZO_ActionBarTimer.ApplyAnchor` (raise), `ZO_ActionBarTimer.ApplyStyle` (timer
-  mode), and `ZO_ActionBarTimer.UpdateFillBar` (expiry colour and seconds label).
-- It stays off when Fancy Action Bar+ (`FancyActionBar`) or Action Duration Reminder
-  is loaded, since both replace the back row (the row's `conflicts` list).
+- **`7801`, master toggle:** `kpui_features/hud/kpui_action_bar.lua` adds to the game's bar and does
+  not replace it. It stays off with Fancy Action Bar+ or Action Duration Reminder, which replace the
+  back row.
+- **`7802`, stacks:** from the slot's own effect, or from a buff in `STACK_BUFFS` for a skill that
+  spends one (Seething Fury for Molten Whip). Such a skill shows the buff's time through the game's
+  timer, which the game clears on swaps, so post-hooks put it back. Updates run at most every 100 ms.
+- **`7805` and `7808`, numbers and bar:** independent. Together they share the strip above the front
+  button, the countdown on the left and the stacks on the right. Without the bar the back row moves up
+  and its groove is trimmed; the game's `ApplyStyle` undoes the trim, so it is applied again.
+- **`7807`, always show back row:** the game shows a back slot only while an effect runs; post-hooks
+  show it again when it holds a skill. The ultimate is left out.
+- **`7806` and `7809`, attribute bars:** independent of `7801` (`kpui_resource_bars.lua`), and applied
+  again after the HUD manager resets the bars. A bar moved in Edit HUD keeps its place.
+- **`7810`, global cooldown bar:** independent of `7801` (`kpui_gcd_bar.lua`) and shown only in combat.
+  The length comes from `GetSlotCooldownInfo`; a longer cast or channel keeps it running until it ends,
+  is interrupted, or another skill is used.
+- **`7812`-`7814`** are also in Edit HUD, which saves the bar's place itself. Edit HUD names a choice
+  with `GetString(prefix, value)`, so the `KELA_GCD_WEAVE<ms>` strings are made at setup.
+- **`7814`, light attack window:** a cue the player tunes, because the game has no event for it.
 
-**`7802`-`7805`, `7807`, `7808` (shown only while `7801` is on)**
-- These and `7806` apply as soon as they change (`KELA_ACTIONBAR_SETTINGS_CHANGED`). While the
-  settings are open, `kpui_features/hud/kpui_hud_preview.lua` shows the bars behind them.
-- The progress bar (`7808`) and the numbers (`7805`) are independent. With both on they share the
-  strip above the front button. The countdown sits at the left of the slot and the stack count at
-  the right.
-- The stack font is chosen once, by measuring what fits, and logged
-  (`Action bar: back row text: ...`).
-- With the bar off, the back row moves up and its empty groove is trimmed. The game's `ApplyStyle`
-  undoes the trim, so it is applied again after it.
+## The settings screen
 
-**Stacks (`7802`)**
-- Stacks come from the slot's own effect and from the player buffs in `STACK_BUFFS`
-  (`[buff ID] = { slotted skill IDs }`, such as Seething Fury for Molten Whip).
-- A linked skill with no timer of its own shows the buff's remaining time through the game's own
-  timers. The game clears those on swaps and slot changes, so post-hooks put the time back;
-  `kelaLinkedTimer` marks a timer as ours.
-- Updates are queued and applied at most every 100 ms, because the events can fire many times a
-  second.
-
-**`7807` (always show back row)**
-- The game shows a back slot only while an effect runs on it; post-hooks show the slot again when it
-  holds a skill. The ultimate is left out. The game's own state (`timer.active`,
-  `timer.showBackRowSlot`, gamepad mode) still decides whether a slot can show.
-
-**`7806` (attribute bar shift) and `7809` (health bar height)**
-- Independent of `7801`; both are in `kpui_features/hud/kpui_resource_bars.lua` and are applied again
-  after the HUD manager resets the bars. A bar the player moved in Edit HUD keeps its position.
-
-**`7810` (global cooldown bar switch)**
-- Reload-gated. It gates `kpui_features/hud/kpui_gcd_bar.lua` (`KelaPadUI.SetupGCDBar`),
-  independent of `7801`.
-- The bar is a gamepad status bar (`ZO_GamepadStatusBarMedium`) on a dark track. It
-  drains while the global cooldown runs, and reads the cooldown's length from
-  `GetSlotCooldownInfo` (the entry with the global flag), so nothing is hard-coded.
-- A skill with a cast or channel time longer than the global cooldown keeps the bar running for
-  that whole time: `EVENT_ACTION_SLOT_ABILITY_USED` reads the time from `GetAbilityCastInfo` for
-  the used slot (channeled or not), and an interrupt on the player (`ACTION_RESULT_INTERRUPT`) or
-  using another skill ends it.
-- It shows only in combat and while the HUD is showing (`ACTION_BAR_FRAGMENT`), so it
-  hides with the ability bar.
-
-**Global cooldown bar place, `7812` orientation, `7813` length**
-- The bar is registered with Edit HUD (`HUD_MANAGER:RegisterGamepadElement`). Its
-  default place is centred under the reticle; the place is saved by the game's HUD
-  layout, not by this add-on.
-- Edit HUD offers Orientation, Length, and the light attack window as `ENUM` options
-  with `dontSave`. They read and write `7812`, `7813`, and `7814`, which the Ability
-  Bar settings show too (named sliders, `valueStringPrefix` `KELA_GCD_ORIENTATION` /
-  `KELA_GCD_LENGTH`). Both apply live. The bar is anchored by its centre, so a size
-  change keeps it where it was placed.
-- The bar shows half full while Edit HUD is open, and draws on `DT_HIGH`.
-
-**`7814` (light attack window)**
-- The bar turns `ZO_SUCCEEDED_TEXT` for the last `7814` ms of the global cooldown. The
-  game has no light attack event or acceptance window, so this is a cue the player
-  tunes, not a game rule. `0` turns it off.
-- A line on the bar marks where the colour starts, placed against the last global
-  cooldown length the game reported (1000 ms until one is seen).
-- Edit HUD offers it in 100 ms steps. Its choice names are string IDs
-  `KELA_GCD_WEAVE<ms>`, made at setup from `KELA_GCD_WEAVE_VALUE`, because Edit HUD
-  names a choice with `GetString(prefix, value)`.
-
-## Screen structure
-
-The settings scene, `kela_options_root`, is one gamepad list. `KELA_SETTINGS_CATEGORY_ORDER` in
-`kpui_core/kpui_settings_gamepad.lua` sets the order of the categories, and `RefreshOptionsList()`
-adds each one with `AddSettingGroup(panelId, header)`. The first visible setting of a group carries
-the category name as its header, so do not give that setting a header of its own; later settings can
-have one, such as `KELA_SETTING_TRADE_TOOLTIP_HEADER`.
+`kela_options_root` is one list. `KELA_SETTINGS_CATEGORY_ORDER` in
+`kpui_core/kpui_settings_gamepad.lua` sets the order of the categories. The first visible setting of
+each carries the category's name, so do not give it a header of its own.
 
 ## Adding a setting
 
-1. **Choose an ID.** Allocate the lowest free number in the feature's block (see
-   "Setting ID allocation") and add the constant next to the related group. Never
-   reuse a number that has shipped; when a setting is removed, list its ID in
-   `KELA_RETIRED_SETTING_IDS`.
-2. **Add ordering data.** Add a `{ panel, system, settingId }` entry to
-   `KELA_SETTINGS_DATA[panel]` in the desired position. Add `header` only when a
-   section heading is needed.
-3. **Add control metadata.** Add the control entry to
-   `kela_SettingsData[panel][KelaPadUI.Setting.SYSTEM][settingId]` with:
-   - `controlType`;
-   - `system`, `panel`, and `settingId`;
-   - `text` and `tooltipText`;
-   - optional `visible`, `enabled`, `requiresReload`, `requiresText`, `addons`, and
-     dependency flags.
-4. **Add a default.** Add the value to `KELA_SETTINGS_DEFAULTS` as a string.
-5. **Add English text.** Add every new `KELA_*` string to `kpui_lang/en.lua` only;
-   the other locale files are generated at commit (see AGENTS.md).
-6. **Gate load-time code.** If the setting is checked once during
-   `KelaPadUI_OnLoaded()`, add the check to the bootstrap and set `requiresReload = true`.
-7. **Run the audit.**
-8. **Test in game.** Confirm the control appears in the right category, the tooltip
-   shows the default and reload/apply text, and the value survives a reload.
+1. Add the constant, with an id from the feature's block.
+2. Add `{ panel, system, settingId }` to `KELA_SETTINGS_DATA[panel]` where it should appear.
+3. Add the control to `kela_SettingsData[panel][KelaPadUI.Setting.SYSTEM][settingId]`:
 
-### Checkbox example
+   ```lua
+   [KelaPadUI.Setting.PANEL_FEATURES_NEW] =
+   {
+       controlType = OPTIONS_CHECKBOX,
+       system = KelaPadUI.Setting.SYSTEM,
+       panel = KelaPadUI.Setting.PANEL_FEATURES,
+       settingId = KelaPadUI.Setting.PANEL_FEATURES_NEW,
+       text = KELA_SETTINGS_FEATURES_NEW,
+       tooltipText = KELA_SETTINGS_FEATURES_NEW_TOOLTIP,
+       requiresReload = true,
+   },
+   ```
 
-```lua
-[KelaPadUI.Setting.PANEL_FEATURES_NEW] =
-{
-    controlType = OPTIONS_CHECKBOX,
-    system = KelaPadUI.Setting.SYSTEM,
-    panel = KelaPadUI.Setting.PANEL_FEATURES,
-    settingId = KelaPadUI.Setting.PANEL_FEATURES_NEW,
-    text = KELA_SETTINGS_FEATURES_NEW,
-    tooltipText = KELA_SETTINGS_FEATURES_NEW_TOOLTIP,
-    requiresReload = true,
-},
-```
+4. Add the default to `KELA_SETTINGS_DEFAULTS`, as a string, and the text to `kpui_lang/en.lua`.
+5. If it is read once at startup, add the check to `KelaPadUI_OnLoaded()` and set `requiresReload`.
+6. Add it to the table above, run the audit, and test it in game.
 
-### Slider notes
+### Optional fields
 
-Sliders use `OPTIONS_SLIDER` and must define `minValue` and `maxValue`. Use
-`gamepadValueStep` for an absolute step or `gamepadValueStepPercent` for a percentage
-step. `showValue` appends the current value to the label. `valueFormat` controls the
-displayed value; the ATT period uses `"%d"`. Sliders do not support `events`; set
-`changedEvent` to a callback name instead, and it fires (with no arguments) whenever
-the value changes.
+- `visible` hides a row and `enabled` greys it out. Each is a boolean or a function.
+- `gamepadHasEnabledDependencies = true` refreshes the list when the checkbox changes.
+- `requiresText` adds a requirement line to the tooltip.
+- `addons` shows the state of other add-ons in the tooltip, from `KELA_ADDONS` (add a new one there
+  and to `## OptionalDependsOn` first). Its groups are `required`, `oneOf` (at least one), `optional`,
+  and `conflicts` (the feature stays off while one is loaded).
+- A slider (`OPTIONS_SLIDER`) needs `minValue` and `maxValue`, and takes `gamepadValueStep` or
+  `gamepadValueStepPercent`, `showValue` and `valueFormat`. It has no `events`: name a callback in
+  `changedEvent` instead.
 
-Read the ATT analysis period through `KelaPadUI.GetATTAnalysisPeriod()`. It falls back
-to 15 days and clamps the result to 1-30, so an old or malformed saved value cannot
-produce an invalid ATT query window.
+## In-game checks
 
-### Visibility and dependencies
-
-- `visible` can be a boolean or a function. A function is evaluated each time the list
-  is refreshed.
-- `enabled` can be a boolean or a function. It greys out a control without hiding it.
-- `gamepadHasEnabledDependencies = true` refreshes the list after the checkbox
-  changes, revealing or hiding dependent controls.
-- `requiresText` adds a custom requirement line to the tooltip. It can be a string or
-  a localization ID.
-- `addons` lists the other add-ons a setting depends on, using entries from
-  `KELA_ADDONS` (each has the add-on's title and an `isLoaded` check on the global the
-  feature reads). Groups, each optional:
-  - `required`: shows "found" in green or "not found" in red.
-  - `oneOf`: at least one must be loaded (the trading providers). A missing entry is
-    red only when none of them is loaded.
-  - `optional`: the feature works without it; a missing entry is grey.
-  - `conflicts`: the feature stays off while one is loaded; "loaded" is red.
-
-  The status is read each time the tooltip is drawn, so it is current without a
-  reload. Add an add-on to `KELA_ADDONS` (and to `## OptionalDependsOn` when the
-  feature reads its globals) before using it here.
-
-The information tooltip appends any add-on status, the default value, the
-immediate/reload note, and any requirement line.
-
-## Resetting settings
-
-Two gamepad dialogs are registered in `Kela_GamepadOptions:InitializeSaveReloadDialog()`:
-
-- `KELA_OPTIONS_RESET_TO_SAVED` restores the last saved account-wide values.
-- `KELA_OPTIONS_RESET_TO_DEFAULTS` loads `KELA_SETTINGS_DEFAULTS`.
-
-Both refresh the visible options list after applying the reset. The dialogs appear
-on the settings keybind strip only when the matching dirty state is true.
-
-## Testing checklist
-
-- Open KelaPadUI Enhanced, then Settings, and confirm all seven category headings
-  are visible in one scrollable list.
-- Confirm `Sets` is visible or hidden according to the Item sets setting, `Trait
-  Research` according to the Trait research setting, and that Settings still opens
-  when either is disabled.
-- Toggle each feature and confirm the tooltip says a reload is required (except the
-  PS5 button map and rapport chat).
-- Change the ATT period with the slider and confirm the value is retained.
-- Toggle trading tooltip sub-options and confirm dependent options hide/show.
-- Reset to saved values and reset to defaults from a dirty state.
-- Fully close the settings scene, reload the UI, and confirm values persist.
+- Every category heading shows, and Settings opens with the Sets browser and Trait Research off.
+- Each tooltip shows the right default and whether a reload is needed.
+- A slider value, and a value changed just before closing, survive a reload.
+- Reset to saved and Reset to defaults work, and show only when there is something to reset.
+- Turning a parent toggle off hides or greys out its rows.
