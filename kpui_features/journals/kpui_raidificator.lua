@@ -388,7 +388,8 @@ local function BuildAchievements()
 		end
 		records[#records + 1] =
 		{
-			release = index,
+			-- Sorts by the year shown, then by Raidificator's order: its list is not in year order.
+			release = entry.year * 1000 + index,
 			category = entry.category,
 			year = entry.year,
 			name = entry.name,
@@ -463,7 +464,7 @@ function achievements:GetColumns()
 	}
 end
 
--- Newest zone first, as Raidificator lists them.
+-- Newest zone first.
 function achievements:GetSortState()
 	return "release", ZO_SORT_ORDER_DOWN
 end
