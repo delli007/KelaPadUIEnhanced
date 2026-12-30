@@ -50,7 +50,7 @@ functions (`LayoutSetTooltip`, `LayoutTradingTooltip` and the others) live in
 | --- | --- |
 | 3.1.0 (comment 203107, 12/06/26) | Fixed: global functions, XML attributes, slash commands at load, local alias, 21 `pcall()`s, needless existence tests, event filters. |
 | Follow-up (12/10/26) | Fixed: one callback used with and without a filter; about 100 more needless tests. |
-| 3.2.1 (comments 203880 and 203881, 12/28/26) | Fixed: `.bat` and `.sh` files in the zip, saved variables created by hand, events registered at load, needless `or`, two existence tests. |
+| 3.2.1 (comments 203880 and 203881, 12/28/26) | Fixed: `.bat` and `.sh` files in the zip, saved variables created by hand and their old name, events registered at load, needless `or`, existence tests, every `pcall()` in released code, the DXT1 texture, the local reference in the constants file. |
 
 Before a release, `python _tools/esoui_rules.py --report` lists findings the way the moderator's scan
 does. For a new review, fix each finding or explain it here, and add a check to the script when it
