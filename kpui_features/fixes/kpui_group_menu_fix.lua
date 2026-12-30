@@ -105,7 +105,7 @@ local function KelaGroupMenuFixReset()
 		menu.currentFragmentGroup = nil
 	end
 
-	if GROUP_LIST_GAMEPAD.isActive then
+	if GROUP_LIST_GAMEPAD:IsActivated() then
 		GROUP_LIST_GAMEPAD:Deactivate()
 	end
 	GAMEPAD_GROUP_ROLES_BAR:Deactivate()

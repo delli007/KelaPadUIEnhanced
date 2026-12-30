@@ -36,13 +36,13 @@ end
 -- Master Merchant's numbers for an item, or nil: avgPrice, numSales, numItems,
 -- and low/high when it has cached the item's graph. The call is the one
 -- LibPrice makes (averageOnly, no graph); until Master Merchant has loaded its
--- sales it returns an empty table, and a failure inside it is ignored.
+-- sales it returns an empty table.
 local function GetMasterMerchantStats(itemLink)
 	if not MasterMerchant or not MasterMerchant.isInitialized or not MasterMerchant.GetTooltipStats then
 		return nil
 	end
-	local ok, stats = pcall(MasterMerchant.GetTooltipStats, MasterMerchant, itemLink, true, false)
-	if not (ok and type(stats) == "table" and type(stats.avgPrice) == "number" and stats.avgPrice > 0) then
+	local stats = MasterMerchant:GetTooltipStats(itemLink, true, false)
+	if not (stats and stats.avgPrice and stats.avgPrice > 0) then
 		return nil
 	end
 	local graph = type(stats.graphInfo) == "table" and stats.graphInfo or nil

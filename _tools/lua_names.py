@@ -47,11 +47,10 @@ MANIFEST = ROOT / "KelaPadUIEnhanced.txt"
 
 # The only globals the add-on may assign. KelaPadUI is the one table everything
 # else lives in. KelaPadUIEnhanced_SV is the saved-variables table that ESO creates
-# from the manifest; kpuiSavedVariables is its pre-3.0.2 name, still declared so
-# KelaPadUI.lua can move it on upgrade. SafeAddString and the ZO_CRAFTING_TOOLTIP_STYLES copy are the
+# from the manifest. SafeAddString and the ZO_CRAFTING_TOOLTIP_STYLES copy are the
 # documented exceptions in AGENTS.md ("Never own a name the game defines").
 ALLOWED_GLOBALS = {
-    "KelaPadUI", "KelaPadUIEnhanced_SV", "kpuiSavedVariables", "SafeAddString", "ZO_CRAFTING_TOOLTIP_STYLES",
+    "KelaPadUI", "KelaPadUIEnhanced_SV", "SafeAddString", "ZO_CRAFTING_TOOLTIP_STYLES",
 }
 # Lua 5.1 compiler limits per function (LUAI_MAXUPVALUES, LUAI_MAXVARS). Going over
 # either one is a load error in game that the Lua 5.3 syntax check does not catch.
@@ -69,7 +68,7 @@ OPTIONAL_GLOBALS = {
     "LibCombat", "LibSets", "LibGroupCombatStats", "LibFoodDrinkBuff", "LIB_FOOD_DRINK_BUFF", "LFDB_BUFF_TYPE_NONE",
     "PersonalAssistant", "CMX", "MasterMerchant", "TamrielTradeCentre", "TamrielTradeCentrePrice",
     "ArkadiusTradeTools", "LibCustomMenu", "LibItemLink", "LibDebugLogger", "USPF", "LibCharacterKnowledge",
-    "LootLog", "CollectiblesTracker", "Raidificator", "KelaPadUIEnhanced_SV", "kpuiSavedVariables", "ActionDurationReminder",
+    "LootLog", "CollectiblesTracker", "Raidificator", "KelaPadUIEnhanced_SV", "ActionDurationReminder",
     "FancyActionBar", "AddCustomMenuItem", "AddCustomSubMenuItem", "LIB_ITEM_LINK",
 }
 # Engine globals defined in C, so neither the API list nor the Lua source names them.

@@ -84,12 +84,9 @@ Minion and ESOUI installations use the same folder layout.
 
 ### Upgrading from the original KelaPadUI
 
-Settings and trading history are preserved: the original's `kpuiSavedVariables`
-move to this add-on's own `KelaPadUIEnhanced_SV` on the first load. The add-on
-deliberately does not declare the removed
-`kpuiSavedVariablesBuyingData` and `kpuiSavedVariablesListingData` files, so
-buying and listing history recorded by the old companion add-ons is not
-imported. Export anything you need from them before deleting those folders.
+Settings and trading history from the original are not imported: this add-on
+starts with its own settings. The same goes for an update from a version of
+KelaPadUI Enhanced before 3.0.2; install 3.2.1 first to keep them.
 
 ## Features
 

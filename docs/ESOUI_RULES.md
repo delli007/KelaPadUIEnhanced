@@ -16,8 +16,7 @@ is open, what we do on purpose, and which review findings were wrong. The finish
 | --- | --- |
 | Settings shared across servers | Feature toggles and layout are the same on NA, EU and PTS. Listed in `ACCOUNT_WIDE_SAVED_VARS`. |
 | `KelaPadUI = {}` instead of `KelaPadUI or {}` | The usual form would merge our table with the original add-on's. The add-on also refuses to start beside it. |
-| `traded.dds` is DXT1 | It uses DXT1's 1-bit transparency; re-encoding would lose quality. Listed in `DDS_DXT1_ALLOWED`. |
-| 13 `pcall()` sites | Each guards a call that can really raise. The reasons are in `PCALL_REASONS`. |
+| `pcall()` in `kpui_diag.lua` | The diagnostics file is off in a release. Released code has none: it checks that another add-on exists, and lets its own errors show. |
 | Dashboard checks once a second whether it is visible | Add-on code in the main menu's hide transition broke Tamriel Tomes' protected request. |
 | Trait research has a 15-second timer | No event fires when research finishes. It runs only while the page is open. |
 | Group damage taken has no unit-type filter | Hits on other members carry no unit type. It is registered only while Fight Stats records. |
@@ -30,7 +29,6 @@ is open, what we do on purpose, and which review findings were wrong. The finish
 
 ## False positives
 
-- `KelaPadUI` has no local alias in `kpui_constants.lua`: that file creates the table.
 - `MAIN_MENU_GAMEPAD_SCENE.kelaMenuHeaderRegistered` is our own flag, not a game name.
 
 ## Replaced base-game methods

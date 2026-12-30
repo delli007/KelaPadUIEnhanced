@@ -1847,11 +1847,7 @@ function KelaPadUI.FightTally.Take(fight)
 	if type(fight) ~= "table" or (not t.started and not t.firstMs) then
 		return nil
 	end
-	local ok, detail = pcall(BuildDetail, t, fight)
-	if not ok then
-		KelaPadUI.LogMessage("Warn", "Fight detail failed: %s", tostring(detail))
-		return nil
-	end
+	local detail = BuildDetail(t, fight)
 	lastFight = { startMs = detail.recapStartMs, endMs = detail.recapEndMs, recaps = detail.recaps }
 	detail.recapStartMs, detail.recapEndMs = nil, nil
 	return detail, log

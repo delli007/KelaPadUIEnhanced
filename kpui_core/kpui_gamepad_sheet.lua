@@ -574,12 +574,8 @@ function KelaPadUI.GamepadSheetScreen:GetPageAction(index)
 	if not (record and page and page.Actions) then
 		return nil
 	end
-	local ok, actions = pcall(page.Actions, self.source, record)
-	if not ok then
-		KelaPadUI.LogMessage("Warn", "Sheet page actions failed: %s", tostring(actions))
-		return nil
-	end
-	return type(actions) == "table" and actions[index] or nil
+	local actions = page.Actions(self.source, record)
+	return actions and actions[index]
 end
 
 function KelaPadUI.GamepadSheetScreen:PerformUpdate()
@@ -638,10 +634,7 @@ function KelaPadUI.GamepadSheetScreen:RenderSheet()
 	else
 		local page = self:GetPages()[self.pageIndex]
 		if page then
-			local ok, err = pcall(page.Build, self.source, sheet, record)
-			if not ok then
-				KelaPadUI.LogMessage("Warn", "Sheet page failed: %s", tostring(err))
-			end
+			page.Build(self.source, sheet, record)
 		end
 	end
 	sheet:Finish()

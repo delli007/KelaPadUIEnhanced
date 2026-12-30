@@ -158,9 +158,6 @@ end
 -- The reset time of day differs between servers, so it is learned and kept per server (the value
 -- learned before this was per server is dropped and learned again).
 local function GetLearnedResetOffset()
-    if type(KelaPadUIEnhanced_SV) ~= "table" then
-        return nil
-    end
     KelaPadUIEnhanced_SV[DAILY_RESET_OFFSET_SAVED_KEY] = nil
     local offset = KelaPadUI.GetServerSaved()[DAILY_RESET_OFFSET_SAVED_KEY]
     if type(offset) == "number" and offset >= 0 and offset < 86400 then
@@ -172,9 +169,6 @@ end
 -- Learn the reset time-of-day from the first valid positive reading so the
 -- boundary stays correct on realms where the fallback hour is wrong.
 local function RememberResetOffset(boundary)
-    if type(KelaPadUIEnhanced_SV) ~= "table" then
-        return
-    end
     local offset = SnapResetBoundary(boundary % 86400)
     if offset == 86400 then
         offset = 0
@@ -269,10 +263,6 @@ local function GetCharacterKey()
 end
 
 local function GetDailyState(savedKey, now, freshBoundary)
-    if type(KelaPadUIEnhanced_SV) ~= "table" then
-        return nil
-    end
-
     local characterId = GetCharacterKey()
     -- The populate pass can run before a character is fully loaded; never write a
     -- junk per-character entry for a missing id.

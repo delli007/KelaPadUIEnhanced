@@ -41,8 +41,8 @@ Best practices (warnings; reported, never fatal):
                 (interface settings), and a bag-filtered inventory callback
                 that still compares the bag id
   saved         an account-wide saved variable not listed with its reason
-  dds           a texture not DXT5 or DXT3 unless listed with its reason
-  pcall         a file that uses pcall() without a listed reason
+  dds           a texture that is not DXT5 or has no mipmaps
+  pcall         pcall() or xpcall() anywhere but the diagnostics file
   replaced      a base-game tooltip method this add-on replaces whose body in the game has
                 changed since the replacement was last reconciled with it
   base_guards   an existence test on a global the base game defines at load
@@ -87,12 +87,6 @@ RULES_URL = "https://www.esoui.com/forums/showthread.php?t=10790"
 
 # Paths never shipped or loaded; skipped by every check.
 SKIP_PARTS = {"_tools", "docs", ".git", ".github", ".claude", ".factory", "dist", "__pycache__"}
-
-# Saved variables other than "<ADDON_NAME>_SV", with the reason they are declared.
-LEGACY_SAVED_VARIABLES = {
-    "kpuiSavedVariables": "pre-3.0.2 name, shared with the original KelaPadUI; still declared so "
-                          "MigrateSavedVariables in KelaPadUI.lua can move it on the first load",
-}
 
 # Every source the add-on takes code, data or a method from. README.md's Credits
 # section must name each (text matched case-insensitively). Add an entry here in
@@ -211,35 +205,11 @@ PREHOOK_REASONS = {
                                                     "top of the file); the original runs whenever the scene shows",
 }
 
-# Files that use pcall(), with why each call guards a failure the game can
-# really raise. A pcall can hide a bug, so each file is listed here by review.
+# The only files that may use pcall(), with the reason. Released code does not: it checks that another
+# add-on is there before it uses it, and an error in our own code has to show, or nobody can report it.
 PCALL_REASONS = {
-    "KelaPadUI.lua": "the legacy-conflict dialog is shown two seconds after the player is in game, because dialogs "
-                     "are unreliable before the gamepad UI exists (KelaWarnLegacyAddon); the pcall keeps a failed "
-                     "dialog from raising an error, and the failure is written to the debug log",
     "kpui_core/kpui_diag.lua": "opt-in debug dump (its manifest line is commented out); each section runs on its own "
                                "so one failing game call does not stop the rest of the report",
-    "kpui_core/kpui_gamepad_browser.lua": "runs one data source call with the refresh guard set (the source can read "
-                                          "another add-on's data); the guard is cleared and the failure logged, not raised",
-    "kpui_core/kpui_gamepad_sheet.lua": "runs a sheet page's Actions and Build functions: the pages are written per "
-                                        "data source (Fight Stats, the journals), and a failing page must not close "
-                                        "the screen or repeat an error on every redraw; both failures are logged",
-    "kpui_features/journals/fightstats/kpui_fight_tally.lua": "BuildDetail assembles a whole saved fight from many "
-                                                             "counters and the group data of other players; a failure "
-                                                             "drops that one record and is logged, not raised",
-    "kpui_features/journals/kpui_loot_log.lua": "runs inside Loot Log's own refresh loop, which must not receive an "
-                                                "error raised from this add-on",
-    "kpui_features/journals/kpui_raidificator.lua": "reads Raidificator's achievement data, another add-on's function",
-    "kpui_features/tradinghouse/kpui_tradinghouse_data.lua": "calls MasterMerchant's tooltip stats, another add-on's "
-                                                             "function that runs for every item tooltip; a failure "
-                                                             "inside it must not break the tooltip",
-}
-
-# Textures that stay DXT1 on purpose, with the evidence (kpui_textures/).
-DDS_DXT1_ALLOWED = {
-    "kpui_textures/traded.dds": "a 64x64 icon whose background is transparent: most of its 4x4 blocks use the "
-                                "1-bit transparent index. DXT5 would need every colour block re-encoded, a lossy "
-                                "change, so it stays until the artist decides otherwise",
 }
 
 # Names the add-on uses that are in neither the base game's source nor the API
@@ -280,7 +250,7 @@ REGISTER_HANDLER = re.compile(r"RegisterForEvent\(\s*([^,]+?)\s*,\s*(EVENT_[A-Z0
 BAG_FILTER = re.compile(r"AddFilterForEvent\(\s*([^,]+?)\s*,\s*EVENT_INVENTORY_SINGLE_SLOT_UPDATE\s*,\s*REGISTER_FILTER_BAG_ID\b")
 FUNCTION_DEF = re.compile(r"^(\s*)(?:local\s+)?function\s+([A-Za-z_][\w.:]*)\s*\(([^)]*)\)")
 ACCOUNT_WIDE_SAVED = re.compile(r"ZO_SavedVars:NewAccountWide\(\s*[\"']([^\"']+)[\"']")
-PCALL_CALL = re.compile(r"\bpcall\(")
+PCALL_CALL = re.compile(r"\bx?pcall\b")
 PREHOOK_CALL = re.compile(r"\bZO_PreHook\(")
 # A name tested for existence: "if NAME then", "and NAME and", "and NAME ~= nil".
 # A name used as a value, as in "x and NAME or y", is not a test and is not matched.
@@ -396,9 +366,9 @@ def check_manifest() -> list[Finding]:
         findings.append(Finding("manifest", "error", where,
                                 f"the first saved variable '{saved[0]}' must be named after the add-on ({ADDON_NAME}_...)"))
     for name in saved[1:]:
-        if not name.startswith(ADDON_NAME) and name not in LEGACY_SAVED_VARIABLES:
+        if not name.startswith(ADDON_NAME):
             findings.append(Finding("manifest", "error", where,
-                                    f"saved variable '{name}' is not named after the add-on; add it to LEGACY_SAVED_VARIABLES with a reason if it must stay"))
+                                    f"saved variable '{name}' is not named after the add-on"))
     return findings
 
 
@@ -879,24 +849,13 @@ def check_saved_variables() -> list[Finding]:
     return findings
 
 
-def dds_summary(path: Path) -> tuple[str, int, int, int, int] | None:
-    """(FourCC, width, height, DXT1 blocks using the transparent index, DXT1 block count), or None."""
+def dds_summary(path: Path) -> tuple[str, int, int, int] | None:
+    """(FourCC, width, height, mipmap levels), or None when it is not a DDS file."""
     data = path.read_bytes()
     if len(data) < 128 or data[:4] != b"DDS ":
         return None
     height, width = struct.unpack_from("<II", data, 12)
-    fourcc = data[84:88].decode("ascii", "replace")
-    transparent = blocks = 0
-    if fourcc == "DXT1":
-        blocks = ((width + 3) // 4) * ((height + 3) // 4)
-        for block in range(blocks):
-            offset = 128 + block * 8
-            color0, color1 = struct.unpack_from("<HH", data, offset)
-            indices = struct.unpack_from("<I", data, offset + 4)[0]
-            # A DXT1 block with colour0 <= colour1 has a transparent index (3).
-            if color0 <= color1 and any(((indices >> (2 * i)) & 3) == 3 for i in range(16)):
-                transparent += 1
-    return fourcc, width, height, transparent, blocks
+    return data[84:88].decode("ascii", "replace"), width, height, struct.unpack_from("<I", data, 28)[0]
 
 
 def check_textures() -> list[Finding]:
@@ -907,17 +866,11 @@ def check_textures() -> list[Finding]:
         if info is None:
             findings.append(Finding("dds", "warn", where, "not a DDS file"))
             continue
-        fourcc, width, height, transparent, blocks = info
-        if fourcc in ("DXT3", "DXT5"):
-            continue
-        if fourcc == "DXT1" and where in DDS_DXT1_ALLOWED:
-            continue
-        if fourcc == "DXT1":
-            message = (f"DXT1 ({width}x{height}); {transparent} of {blocks} blocks use the 1-bit transparent index. "
-                       "ESOUI asks for DXT5 or DXT3; list it in DDS_DXT1_ALLOWED with the evidence if it must stay")
-        else:
-            message = f"{fourcc} ({width}x{height}); ESOUI asks for DXT5 or DXT3"
-        findings.append(Finding("dds", "warn", where, message))
+        fourcc, width, height, levels = info
+        if fourcc != "DXT5":
+            findings.append(Finding("dds", "error", where, f"{fourcc} ({width}x{height}); textures are DXT5"))
+        elif levels < 2:
+            findings.append(Finding("dds", "warn", where, "no mipmaps: it looks jagged when it is drawn small"))
     return findings
 
 
@@ -978,9 +931,9 @@ def check_pcall() -> list[Finding]:
         if hits:
             used.add(name)
         if hits and name not in PCALL_REASONS:
-            findings.append(Finding("pcall", "warn", f"{name}:{hits[0]}",
-                                    f"{len(hits)} pcall() call(s) with no reason on record; list the file in "
-                                    "PCALL_REASONS with why each call guards a real failure, or remove the pcall"))
+            findings.append(Finding("pcall", "error", f"{name}:{hits[0]}",
+                                    f"{len(hits)} pcall() call(s): check that the other add-on's global or function exists "
+                                    "instead, and let an error in our own code show"))
     for name in PCALL_REASONS:
         if name not in used:
             findings.append(Finding("pcall", "warn", name, "PCALL_REASONS lists a file that no longer uses pcall(); remove it"))
@@ -1327,8 +1280,8 @@ RULE_CHECKS = [
     ("saved_created", "Saved variables are not created by hand", check_saved_created),
     ("filtered_events", "Event filters: interface settings and bag-filtered callbacks", check_filtered_events),
     ("saved", "Saved variables: account-wide ones are listed with a reason", check_saved_variables),
-    ("dds", "Textures: DDS compression DXT5 or DXT3, or a listed exception", check_textures),
-    ("pcall", "Defensive pcall(): each file that uses one says why", check_pcall),
+    ("dds", "Textures: DXT5 with mipmaps", check_textures),
+    ("pcall", "No pcall() in released code", check_pcall),
     ("replaced", "Replaced base-game tooltip methods still match the game", check_replaced_methods),
     ("base_guards", "Existence checks on base-game globals that always exist", check_base_guards),
     ("unknown_names", "ZO_ and SI_ names the base game does not define", check_unknown_names),
@@ -1413,8 +1366,6 @@ def report(findings: list[Finding]) -> str:
     out += ["", "## Allowed exceptions", ""]
     for name, why in NAMED_NOT_SOURCES.items():
         out.append(f"- `{name}` named in a comment, not a source: {why}.")
-    for name, why in LEGACY_SAVED_VARIABLES.items():
-        out.append(f"- Saved variable `{name}`: {why}.")
     for name, why in CHAT_OUTPUT_ALLOWED.items():
         out.append(f"- Chat output in `{name}`: {why}.")
     for name, why in ACCOUNT_WIDE_SAVED_VARS.items():
@@ -1425,8 +1376,6 @@ def report(findings: list[Finding]) -> str:
         out.append(f"- ZO_PreHook() in `{name}`: {why}.")
     for name, why in PCALL_REASONS.items():
         out.append(f"- pcall() in `{name}`: {why}.")
-    for name, why in DDS_DXT1_ALLOWED.items():
-        out.append(f"- DXT1 texture `{name}`: {why}.")
     for name, why in UNVERIFIED_GLOBAL_REASONS.items():
         out.append(f"- Name `{name}` not in the base game sources or docs: {why}.")
     return "\n".join(out) + "\n"

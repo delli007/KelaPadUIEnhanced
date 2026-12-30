@@ -18,7 +18,7 @@ after a reload.
   from, and the deal rating.
 - `KelaPadUI.GetPriceSummary` makes the item tooltip's price lines from `PRICE_PROVIDERS`: a new
   source there is one more entry.
-- MM is read with `MasterMerchant:GetTooltipStats(link, true, false)` under `pcall`. Its price range
+- MM is read with `MasterMerchant:GetTooltipStats(link, true, false)`. Its price range
   exists only when MM has cached the item's graph.
 - The sales graph, guild statistics, guild colors and crafting parts need ATT. The other-quality,
   product and crafting-part rows show only TTC and ATT.

@@ -6,6 +6,7 @@ KelaPadUI = {
 	name = "KelaPadUIEnhanced",
 	displayName = "|cFF00FF" .. "KelaPadUI Enhanced interface for Gamepad UI" .. "|r",
 }
+local KelaPadUI = KelaPadUI
 
 KelaPadUI.Const = {}
 -- Starts every line this add-on writes to system chat.

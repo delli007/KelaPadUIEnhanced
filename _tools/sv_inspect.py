@@ -41,7 +41,7 @@ SAVED = ROOT.parents[1] / "SavedVariables" / "KelaPadUIEnhanced.lua"
 
 SCRIPT = r"""
 dofile(arg[1])
-local sv = KelaPadUIEnhanced_SV or kpuiSavedVariables
+local sv = KelaPadUIEnhanced_SV
 local history = sv and sv.fightStatsHistory
 if not history then print("No fightStatsHistory in the saved variables.") return end
 local last = tonumber(arg[2]) or #history.records
@@ -67,7 +67,7 @@ end
 # Writes one fight's full fight log as CSV and prints event counts per stream.
 LOG_SCRIPT = r"""
 dofile(arg[1])
-local sv = KelaPadUIEnhanced_SV or kpuiSavedVariables
+local sv = KelaPadUIEnhanced_SV
 local history = sv and sv.fightStatsHistory
 local r = history and history.records[tonumber(arg[2])]
 if not r then print("No saved fight #" .. arg[2] .. ".") os.exit(1) end

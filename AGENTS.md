@@ -148,16 +148,16 @@ lists in that script, each with a reason. Decisions are in `docs/ESOUI_RULES.md`
 - **No needless tests:** no existence test on something the game always defines, and no `or`
   fallback after an API call that always returns a value. If you cannot verify a name, ask the user
   to check it in game (`/script d(NAME)`) instead of adding a guard.
-- **`pcall`** only around a call that can really raise; keep it small and log the failure
-  (`PCALL_REASONS`).
-- **Textures** are DXT5 or DXT3.
+- **No `pcall`.** For another add-on, check that its global and the function exist, then call it. Do not
+  wrap our own code: an error has to show, or nobody can report it. Only the diagnostics file, which
+  is off in a release, may use it; the audit fails on any other.
+- **Textures** (`.dds`) are DXT5 with mipmaps; the check fails on any other format.
 - **A new review comment** becomes a decision in `docs/ESOUI_RULES.md` and, when possible, a check.
 
 ## Must stay true
 
 - **Add-on identity:** the folder name, the manifest file name and `KelaPadUI.name` are identical.
   Never rename it back to `KelaPadUI`, the abandoned original; the two cannot run together.
-- `MigrateSavedVariables` and the old `kpuiSavedVariables` declaration stay.
 - Gamepad UI only; features show information or shorten a path, never automate gameplay.
 - Trading works with any mix of TTC, ATT and Master Merchant, and with none.
 - The larger text sizes: `RedefineTooltipStyles` in `kpui_core/kpui_tooltip_styles.lua` and the

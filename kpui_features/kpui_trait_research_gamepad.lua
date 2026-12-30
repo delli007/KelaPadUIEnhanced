@@ -365,9 +365,6 @@ end
 -- ---------------------------------------------------------------------------
 
 local function GetCompletionStorage()
-	if type(KelaPadUIEnhanced_SV) ~= "table" then
-		return nil
-	end
 	if type(KelaPadUIEnhanced_SV.traitResearchCompletions) ~= "table" then
 		KelaPadUIEnhanced_SV.traitResearchCompletions = {}
 	end

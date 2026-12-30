@@ -18,8 +18,7 @@
 --                             `key` is the sort key
 --   GetRows(source)           array of records, already filtered
 --   GetCellTexts(source, record)  { text per column }, icon path; without it a cell shows record[key]
---   GetSortState(source)      key, order of the first sort
---   Sort(source, key, order)  sorts the source; without it the table sorts records by record[key]
+--   GetSortState(source)      key, order of the first sort; the table sorts records by record[key]
 --   GetFilters(source)        array made with the filter builders at the end of this file
 --   GetActions(source, record)    { { label, action, keybind } }; those without a keybind share A
 --   GetTooltip(source, record)    kind, ...: a key of DETAIL_LAYOUTS and what that layout takes
@@ -283,7 +282,7 @@ end
 
 -- Sources that sort themselves return their rows in order already.
 function BrowserTable:SortScrollList()
-	if self.source.Sort or self.currentSortKey == nil then
+	if self.currentSortKey == nil then
 		return
 	end
 	local key, ascending = self.currentSortKey, self.currentSortOrder ~= ZO_SORT_ORDER_DOWN
@@ -301,19 +300,6 @@ function BrowserTable:SortScrollList()
 		end
 		return valueA > valueB
 	end)
-end
-
-function BrowserTable:OnSortHeaderClicked(key, order)
-	self.currentSortKey = key
-	self.currentSortOrder = order
-	if self.source.Sort then
-		self.browser:RunSourceCall(function()
-			self.source:Sort(key, order)
-		end)
-		self:RefreshData()
-	else
-		self:RefreshSort()
-	end
 end
 
 function BrowserTable:CommitScrollList()
@@ -460,16 +446,6 @@ function KelaPadUI.GamepadBrowser:OnSceneStateChanged(newState)
 	self:OnStateChanged(self.scene, newState)
 end
 
--- Calls into a source while ignoring the refreshes it causes.
-function KelaPadUI.GamepadBrowser:RunSourceCall(fn)
-	self.inSourceCall = true
-	local ok, err = pcall(fn)
-	self.inSourceCall = false
-	if not ok then
-		KelaPadUI.LogMessage("Warn", "Gamepad browser source call failed: %s", tostring(err))
-	end
-end
-
 function KelaPadUI.GamepadBrowser:SetupList(list)
 	list:AddDataTemplate("ZO_GamepadMenuEntryTemplate", ZO_SharedGamepadEntry_OnSetup, ZO_GamepadMenuEntryTemplateParametricListFunction)
 	list:AddDataTemplateWithHeader("ZO_GamepadMenuEntryTemplate", ZO_SharedGamepadEntry_OnSetup, ZO_GamepadMenuEntryTemplateParametricListFunction, nil, "ZO_GamepadMenuEntryHeaderTemplate")
@@ -607,7 +583,7 @@ end
 -- Called by a source when its data changed.
 function KelaPadUI.GamepadBrowser:RefreshSource(source)
 	local browserTable = self.tables[source]
-	if browserTable and not self.inSourceCall and self:IsShowing() then
+	if browserTable and self:IsShowing() then
 		browserTable:RefreshData()
 		self:GetMainList():RefreshVisible()
 		self:RefreshKeybinds()
@@ -645,9 +621,7 @@ function KelaPadUI.GamepadBrowser:SelectSource(index)
 	end
 	self.sourceIndex = index
 	if source.Activate then
-		self:RunSourceCall(function()
-			source:Activate()
-		end)
+		source:Activate()
 	end
 	self.filters = source.GetFilters and source:GetFilters() or {}
 	local browserTable = self.tables[source] or self:CreateTable(source)

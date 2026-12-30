@@ -68,6 +68,9 @@ local function AddColumns(container, columns, isHeader)
 		end
 		if isHeader then
 			label:SetText(KelaPadUI.ResolveText(column.title))
+		else
+			-- A row is one line high: a long text ends in dots instead of running into the next row.
+			label:SetMaxLineCount(1)
 		end
 		labels[index] = label
 	end
@@ -114,6 +117,19 @@ local function AddRow(control, texts)
 	SetTexts(row, texts)
 	control.lastControl = PlaceBelow(row, control.lastControl)
 	return row
+end
+
+-- Makes a column as wide as its longest text; the columns to its left move with it.
+local function FitColumn(control, key)
+	local width = 0
+	local containers = { control.header, unpack(control.rows, 1, control.rowCount) }
+	for _, container in ipairs(containers) do
+		local label = container.labels[key]
+		width = zo_max(width, label:GetStringWidth(label:GetText()) / GetUIGlobalScale())
+	end
+	for _, container in ipairs(containers) do
+		container.labels[key]:SetWidth(zo_ceil(width))
+	end
 end
 
 -- Hides the rows not used this time and returns the footer, for the next control to go below.
@@ -345,6 +361,9 @@ local function FillListings(control, listingItemsTable, lastControl)
 		if control.rowCount == MAX_PREVIOUS_LISTINGS then break end
 	end
 	SetTexts(control.header, { Title = GetString(KELA_SETTING_TRADE_TOOLTIP_LISTINGS), PriceForLot = hasStack and GetString(KELA_TRADING_PRICEFORLOT) or "" })
+	FitColumn(control, "PriceForLot")
+	FitColumn(control, "PriceForOne")
+	FitColumn(control, "Period")
 	return EndTable(control)
 end
 
@@ -494,10 +513,11 @@ local TABLES =
 	} },
 	listings = { headerHeight = 97, hasTitle = true, Fill = FillListings, columns =
 	{
-		{ key = "Guild", title = KELA_TRADING_TRADING_GUILD },
-		{ key = "PriceForLot", width = 92 },
-		{ key = "PriceForOne", title = KELA_TRADING_PRICE_TITLE, width = 65 },
-		{ key = "Period", title = KELA_TRADING_PERIOD, width = 110 },
+		-- The guild gets what the other columns, as wide as their texts, leave.
+		{ key = "Guild", title = KELA_TRADING_TRADING_GUILD, align = TEXT_ALIGN_LEFT, fill = true, gap = 10 },
+		{ key = "PriceForLot", gap = 10 },
+		{ key = "PriceForOne", title = KELA_TRADING_PRICE_TITLE, gap = 10 },
+		{ key = "Period", title = KELA_TRADING_PERIOD, gap = 5 },
 		{ key = "Result", title = " ", align = TEXT_ALIGN_CENTER, width = 33 },
 	} },
 	quality = { headerHeight = 43, titleHeight = 10, Fill = FillQualities, columns =

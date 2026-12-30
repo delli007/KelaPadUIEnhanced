@@ -368,20 +368,10 @@ local function HasFlag(flags, letter)
 	return flag ~= nil and BitAnd(flags, flag) == flag
 end
 
-local failureLogged = false
-
 -- The static part of each record: the zone and its achievements.
 local function BuildAchievements()
-	local ok, data = pcall(Raidificator.GetAchievementData)
-	if not ok or type(data) ~= "table" then
-		if not failureLogged then
-			failureLogged = true
-			KelaPadUI.LogMessage("Warn", "Raidificator achievement data unavailable: %s", tostring(data))
-		end
-		return {}
-	end
 	local records = {}
-	for index, entry in ipairs(data) do
+	for index, entry in ipairs(Raidificator.GetAchievementData()) do
 		local names = {}
 		for _, achievement in ipairs(entry.achs) do
 			names[#names + 1] = GetAchievementName(achievement.id)

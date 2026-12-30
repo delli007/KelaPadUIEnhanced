@@ -276,7 +276,7 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("daily writ tracking", function()
-		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyWrits or nil
+		local all = KelaPadUIEnhanced_SV.dailyWrits
 		local characterId = (GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
@@ -310,7 +310,7 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("daily archive tracking", function()
-		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyArchive or nil
+		local all = KelaPadUIEnhanced_SV.dailyArchive
 		local characterId = (GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 
@@ -341,7 +341,7 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("daily pledge tracking", function()
-		local all = type(KelaPadUIEnhanced_SV) == "table" and KelaPadUIEnhanced_SV.dailyPledges or nil
+		local all = KelaPadUIEnhanced_SV.dailyPledges
 		local characterId = (GetCurrentCharacterId()) or "?"
 		local state = type(all) == "table" and all[characterId] or nil
 

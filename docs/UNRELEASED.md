@@ -18,5 +18,7 @@ these bullets become the new `changelog.txt` entry and the list is emptied.
 - Trading: the "Price (lot)" heading above your previous listings now shows whenever one of them is a stack, and a crafting part without an ATT price shows N/A instead of an earlier item's price.
 - Trading: the dates of your previous listings and purchases are now in your own time zone; they could be a day off.
 - Trading: the headings in the price tooltips now line up with their columns, and the number of lots shows for every quality once one was sold as a stack.
+- Trading: in your previous listings, the period no longer runs into the price or onto the line below; the columns are as wide as their texts.
 - Raidificator: sorting the achievements table by release now follows the year shown.
+- Updating straight from a version older than 3.0.2 starts with default settings. Install 3.2.1 first to keep yours.
 - Under the hood: small cleanups following the ESOUI review of 3.2.1.

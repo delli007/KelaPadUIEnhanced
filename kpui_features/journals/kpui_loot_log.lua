@@ -527,14 +527,8 @@ local function RegisterRefreshCallback()
 	end
 	callbackRegistered = true
 	table.insert(LootLog.refreshCallbacks, function()
-		-- Runs inside Loot Log's own refresh loop: never raise into it.
-		local ok, err = pcall(function()
-			for _, source in ipairs(sources) do
-				KelaPadUI.GamepadBrowser.Changed(source)
-			end
-		end)
-		if not ok then
-			KelaPadUI.LogMessage("Warn", "Loot Log refresh failed: %s", tostring(err))
+		for _, source in ipairs(sources) do
+			KelaPadUI.GamepadBrowser.Changed(source)
 		end
 	end)
 end

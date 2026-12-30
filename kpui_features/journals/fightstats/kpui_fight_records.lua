@@ -477,9 +477,6 @@ local function BuildFightRecord(fight, detail)
 end
 
 local function SaveRecords()
-	if type(KelaPadUIEnhanced_SV) ~= "table" then
-		return
-	end
 	local saved = {}
 	for index, record in ipairs(records) do
 		local copy = ZO_ShallowTableCopy(record)
@@ -520,7 +517,7 @@ local function TrimRecords()
 end
 
 local function LoadRecords()
-	if recordsLoaded or type(KelaPadUIEnhanced_SV) ~= "table" then
+	if recordsLoaded then
 		return
 	end
 	recordsLoaded = true
