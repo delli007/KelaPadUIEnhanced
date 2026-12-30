@@ -77,7 +77,7 @@ end
 -- Shared text styles.  Every user-facing label in KelaPadUI should take one of
 -- these so the add-on reads consistently: bold gold section titles, white body
 -- text, and one semantic colour per value state.  Apply a style with
--- KelaPadUI.ApplyTextStyle (plain labels) or KelaPadUI.ApplyEntryTextStyle (gamepad rows).
+-- KelaPadUI.ApplyTextStyle.
 KelaPadUI.Const.TextStyles = {
 	-- Screen and page titles.
 	Title 					= { font = "ZoFontGamepadCondensed54", color = KelaPadUI.Const.Colors.COLOR_WHITE },

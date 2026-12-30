@@ -346,7 +346,7 @@ function KelaPadUI.PreviousListingsOnInitialize(control)
 			SetTexts(lastControl, {
 				Guild = TradingHouse.GetGuildColor(listing["guildName"]):Colorize(listing["guildName"]),
 				Result = KelaPadUI.ListingResultIcons[listing["result"]] or "",
-				Period = KelaPadUI.TimeStampToDateTimeString(listingTime).." ("..periodText..")",
+				Period = GetDateStringFromTimestamp(listingTime).." ("..periodText..")",
 				PriceForOne = FormatNumber(price / stackCount),
 				PriceForLot = stackCount > 1 and FormatNumber(price).." ("..stackCount..")" or "",
 			})

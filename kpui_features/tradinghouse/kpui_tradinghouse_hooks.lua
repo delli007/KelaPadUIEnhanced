@@ -595,7 +595,7 @@ local function SetUpGuildStore()
 			end
 			local container = control.control:GetNamedChild("Mask"):GetNamedChild("Container")
 			SetListingRow("KPUI_ListingPrice", container, -265, KELA_TRADING_SALE_PRICE,
-				stackCount > 1 and PriceText(KelaPadUI.RoundNumber(price / stackCount, 2), errorColor or colors.COLOR_WHITE))
+				stackCount > 1 and PriceText(zo_roundToNearest(price / stackCount, 0.01), errorColor or colors.COLOR_WHITE))
 			local purchase = TradingHouse.GetPurchase(GetItemUniqueId(control.itemBag, control.itemIndex))
 			local buyPrice = purchase and purchase["buyPricePerUnit"] * stackCount
 			SetListingRow("KPUI_ListingProfit", container, 95, KELA_TRADING_SALE_CLEARPROFIT,

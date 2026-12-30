@@ -17,15 +17,6 @@ local KelaPadUI = KelaPadUI
 
 local registeredGroups = {}
 
-local function ResolveText(text, dialog)
-	if type(text) == "function" then
-		return text(dialog)
-	elseif type(text) == "number" then
-		return GetString(text)
-	end
-	return text
-end
-
 local function ResolveFlag(value, dialog)
 	if type(value) == "function" then
 		return value(dialog)
@@ -57,7 +48,7 @@ function KelaPadUI.RegisterGamepadDialog(name, info)
 			sound = sound,
 			ethereal = button.ethereal,
 			name = function()
-				return ResolveText(button.text or button.name, entry.dialog)
+				return KelaPadUI.ResolveText(button.text or button.name, entry.dialog)
 			end,
 			visible = function()
 				return button.visible == nil or ResolveFlag(button.visible, entry.dialog)
@@ -145,6 +136,14 @@ end
 -- Filter dialogs: a parametric dialog of a search field, checkboxes and a Clear row
 -- ---------------------------------------------------------------------------
 
+-- The callback of a dialog's text field row: starts typing in it.
+function KelaPadUI.FocusDialogEditBox(dialog)
+	local control = dialog.entryList:GetTargetControl()
+	if control and control.editBoxControl then
+		control.editBoxControl:TakeFocus()
+	end
+end
+
 -- A search field. `getText()` gives the text to show; `onChanged(data, text)` gets the
 -- dialog's data and the new text on every keystroke.
 function KelaPadUI.FilterSearchRow(hint, getText, onChanged)
@@ -168,12 +167,7 @@ function KelaPadUI.FilterSearchRow(hint, getText, onChanged)
 				editBox:SetText(getText())
 				data.control = control
 			end,
-			callback = function(dialog)
-				local control = dialog.entryList:GetTargetControl()
-				if control and control.editBoxControl then
-					control.editBoxControl:TakeFocus()
-				end
-			end,
+			callback = KelaPadUI.FocusDialogEditBox,
 			narrationText = ZO_GetDefaultParametricListEditBoxNarrationText,
 		},
 	}

@@ -102,9 +102,7 @@ end
 
 -- Detail helpers: skills, damage profile, effects, caps ------------------------
 
-local function GetAbilityText(id)
-	return zo_strformat(SI_ABILITY_NAME, GetAbilityName(id))
-end
+local GetAbilityText = KelaPadUI.FightStats.GetAbilityText
 
 -- A skill that hits an area (a radius or a cone) rather than a single target.
 local function IsAreaAbility(id)

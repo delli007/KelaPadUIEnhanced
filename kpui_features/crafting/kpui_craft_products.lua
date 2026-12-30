@@ -218,10 +218,7 @@ end
 -- ---------------------------------------------------------------------------
 
 function ProductsScreen:New(options, state, name)
-    local root = CreateTopLevelWindow(name .. "Root")
-    root:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 0, 0)
-    root:SetAnchor(BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, 0, 0)
-    local control = CreateControlFromVirtual(name, root, "ZO_Gamepad_ParametricList_Screen")
+    local _, control = KelaPadUI.CreateScreenControls(name)
     local screen = ZO_Object.New(self)
     screen:Initialize(control, options, state, name)
     return screen
@@ -235,15 +232,7 @@ function ProductsScreen:Initialize(control, options, state, name)
     -- The same interaction as the station's own scenes, so moving between them does not end it.
     local scene = ZO_InteractScene:New(self.sceneName, SCENE_MANAGER, options.interaction())
     scene:SetInputPreferredMode(INPUT_PREFERRED_MODE_ALWAYS_GAMEPAD)
-    scene:AddFragment(ZO_FadeSceneFragment:New(control))
-    for _, group in ipairs({ FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW, FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_RIGHT }) do
-        for _, fragment in pairs(group) do
-            scene:AddFragment(fragment)
-        end
-    end
-    scene:AddFragment(GAMEPAD_NAV_QUADRANT_1_BACKGROUND_FRAGMENT)
-    scene:AddFragment(MINIMIZE_CHAT_FRAGMENT)
-    scene:AddFragment(GAMEPAD_MENU_SOUND_FRAGMENT)
+    KelaPadUI.AddScreenFragments(scene, ZO_FadeSceneFragment:New(control))
 
     local ACTIVATE_ON_SHOW = true
     ZO_Gamepad_ParametricList_Screen.Initialize(self, control, ZO_GAMEPAD_HEADER_TABBAR_DONT_CREATE, ACTIVATE_ON_SHOW, scene)

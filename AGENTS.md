@@ -93,17 +93,21 @@ in `KELA_RETIRED_SETTING_IDS`. A row's `enabled` may be a function; read it with
 
 ### Shared helpers worth knowing
 
+- The game's own first: `ZO_DeepTableCopy`, `ZO_ShallowTableCopy`, `ZO_DeepAcyclicTableCompare`,
+  `zo_roundToNearest`, `GetDateStringFromTimestamp` (already local time).
 - `kpui_core/kpui_utils.lua`: `CompareLink` (same item, whatever the link style),
-  `LocalizedFormatNumber`, `GetServerSavedTable`. Text styles: `ApplyTextStyle`,
-  `ApplyEntryTextStyle`.
+  `LocalizedFormatNumber`, `GetServerSavedTable`, `ApplyTextStyle`, `ResolveText` (string, string id
+  or function), `LogMessage(level, format, ...)`. For a full-screen screen: `CreateScreenControls`
+  and `AddScreenFragments`.
 - `kpui_core/kpui_dialogs.lua`: `RegisterGamepadDialog`, `ParametricSelectBackButtons`,
   `ShowConfirmDialog`. For a filter menu: `RegisterFilterDialog` with `FilterSearchRow`,
-  `FilterCheckboxRow` and `FilterClearRow`.
+  `FilterCheckboxRow` and `FilterClearRow`. A text field row's callback: `FocusDialogEditBox`.
 - `kpui_core/kpui_gamepad_browser.lua`: `GamepadBrowser`, filters and a sortable table for any data
-  source (Loot Log, Collectibles Tracker, Raidificator, Character Knowledge).
+  source (Loot Log, Collectibles Tracker, Raidificator, Character Knowledge). Build filters with
+  `SearchFilter`, `ChoiceFilter`, `ToggleFilter`, `GetQualityOptions` and `GetOptionLabel`.
 - `kpui_core/kpui_gamepad_sheet.lua`: `Sheet` and `GamepadSheetScreen`, a list and a scrolling
   panel (Fight Stats).
-- `KelaPadUI.TradingHouse`, `KelaPadUI.DungeonInfo.Get(zoneId)`, `KelaPadUI.GetDailyResetBoundary`,
+- `KelaPadUI.TradingHouse`, `KelaPadUI.GetItemPrices` and `GetDeal`, `KelaPadUI.DungeonInfo.Get(zoneId)`, `KelaPadUI.GetDailyResetBoundary`,
   `KelaPadUI.GetPledgeZoneId`.
 
 ## Hooks and core safety

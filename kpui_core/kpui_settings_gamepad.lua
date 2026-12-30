@@ -1270,12 +1270,12 @@ function KelaPadUI.InitializeSettings()
 	if not KelaPadUIEnhanced_SV["settingsAccountWide"] or next(KelaPadUIEnhanced_SV["settingsAccountWide"]) == nil or KelaPadUIEnhanced_SV["settingsAccountWide"]["version"] ~= KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]["version"] then
         KelaPadUIEnhanced_SV["settingsAccountWide"] = nil
         -- A copy: the saved view must not be the same table as the defaults view.
-        KelaPadUIEnhanced_SV["settingsAccountWide"] = KelaPadUI.GetTableCopy(KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"])
+        KelaPadUIEnhanced_SV["settingsAccountWide"] = ZO_DeepTableCopy(KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"])
     end
 	
 	kpuiSVSettingsDefault 	= KelaPadUIEnhanced_SV["Default"][GetDisplayName()]["$AccountWide"]
 	kpuiSVSettingsSaved 	= KelaPadUIEnhanced_SV["settingsAccountWide"]
-	kpuiSVSettingsCurrent 	= KelaPadUI.GetTableCopy(KelaPadUIEnhanced_SV["settingsAccountWide"])
+	kpuiSVSettingsCurrent 	= ZO_DeepTableCopy(KelaPadUIEnhanced_SV["settingsAccountWide"])
 
 	if not KelaPadUIEnhanced_SV.settingsLegacyPurge then
 		PurgeLegacySettingIds(kpuiSVSettingsDefault)
@@ -1291,11 +1291,13 @@ function KelaPadUI.InitializeSettings()
 end
 
 -- settings helper functions
+-- More than the saved settings hold; the game's compare stops past it.
+local MAX_COMPARED_TABLES = 100
 local function IsSettingsDirty (need)
 	if need == KELA_SETTINGS_DIRTY_DEFAULT then
-		return not KelaPadUI.DeepCompare(kpuiSVSettingsDefault, kpuiSVSettingsSaved, true)
+		return not ZO_DeepAcyclicTableCompare(kpuiSVSettingsDefault, kpuiSVSettingsSaved, MAX_COMPARED_TABLES)
 	elseif need == KELA_SETTINGS_DIRTY then 
-		return not KelaPadUI.DeepCompare(kpuiSVSettingsCurrent, kpuiSVSettingsSaved, true)			
+		return not ZO_DeepAcyclicTableCompare(kpuiSVSettingsCurrent, kpuiSVSettingsSaved, MAX_COMPARED_TABLES)			
 	end
 end
 local function SaveSettings (whatDo)
@@ -1304,7 +1306,7 @@ local function SaveSettings (whatDo)
 	-- prompt. The stored ZO_SavedVars defaults can predate a changed default.
 	if whatDo == KELA_LOAD_DEFAULT then
 		for system, defaults in pairs(KELA_SETTINGS_DEFAULTS) do
-			kpuiSVSettingsCurrent[system] = KelaPadUI.GetTableCopy(defaults)
+			kpuiSVSettingsCurrent[system] = ZO_DeepTableCopy(defaults)
 		end
 		return
 	end
@@ -1316,7 +1318,7 @@ local function SaveSettings (whatDo)
 			KelaPadUIEnhanced_SV["settingsAccountWide"] = kpuiSVSettingsSaved
 		end
 		kpuiSVSettingsSaved = KelaPadUIEnhanced_SV["settingsAccountWide"]
-		kpuiSVSettingsCurrent = KelaPadUI.GetTableCopy(KelaPadUIEnhanced_SV["settingsAccountWide"])
+		kpuiSVSettingsCurrent = ZO_DeepTableCopy(KelaPadUIEnhanced_SV["settingsAccountWide"])
 	end
 end
 
@@ -1432,6 +1434,12 @@ local function FormatSliderValue(data, valueString)
     end
     return tostring(valueString)
 end
+local function UpdateSliderLabel(control, value)
+    local data = control.data
+    if data.showValue then
+        GetControl(control, "Name"):SetText(KelaPadUI.ResolveText(data.text, control).." ("..FormatSliderValue(data, value)..")")
+    end
+end
 local function GetSliderOptionValues(control, value)
     local data = control.data
     local oldValueString = KelaGetSettingFromControl(control)
@@ -1451,21 +1459,7 @@ local function OptionsSlider_SelectChoice(control, value, eventReason)
     if data.changedEvent and tonumber(oldValueString) ~= formattedValue then
         CALLBACK_MANAGER:FireCallbacks(data.changedEvent)
     end
-
-
-	local valueLabelControl = GetControl(control, "Name")
-	if data.showValue and valueLabelControl then
-		local text = nil
-		if type(data.text) == "string" then
-			text = data.text
-		elseif type(data.text) == "function" then
-			text = data.text(control)
-		else
-			text = GetString(data.text)
-		end
-		valueLabelControl:SetText(text.." ("..FormatSliderValue(data, formattedValueString)..")")
-	end
-
+    UpdateSliderLabel(control, formattedValueString)
 end
 local function Kela_Options_SliderOnValueChanged(sliderControl, value, eventReason)
     OptionsSlider_SelectChoice(sliderControl:GetParent(), value, eventReason)
@@ -1519,18 +1513,7 @@ local updateControlFromSettings =
                                 slider:SetValue(currentChoice)
                                 slider:SetHandler("OnValueChanged", Kela_Options_SliderOnValueChanged)
 								
-                                local valueLabelControl = GetControl(control, "Name")
-                                if data.showValue and valueLabelControl then
-									local text = nil
-									if type(data.text) == "string" then
-										text = data.text
-									elseif type(data.text) == "function" then
-										text = data.text(control)
-									else
-										text = GetString(data.text)
-									end
-									valueLabelControl:SetText(text.." ("..FormatSliderValue(data, currentChoice)..")")
-                                end
+                                UpdateSliderLabel(control, currentChoice)
 								
                                 return currentChoice
                             end,

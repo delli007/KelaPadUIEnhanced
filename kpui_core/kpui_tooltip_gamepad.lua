@@ -27,9 +27,7 @@ local function LayoutFunction(self, tooltipType, ...)
         -- once per name so it does not fail silently.
         if not unknownLayoutsLogged[self.currentLayoutFunctionName] then
             unknownLayoutsLogged[self.currentLayoutFunctionName] = true
-            if LibDebugLogger then
-                LibDebugLogger:Create(KelaPadUI.name):Warn("Unknown tooltip layout: " .. tostring(self.currentLayoutFunctionName))
-            end
+            KelaPadUI.LogMessage("Warn", "Unknown tooltip layout: %s", tostring(self.currentLayoutFunctionName))
         end
         return nil
     end

@@ -690,11 +690,10 @@ function Kela_Sets_List:CreateMultiSelectionSetsDropdown(basicType, multiSelecti
 				callbacks.hidden = function()
 					if not self.dialogSetItemsDoOne then
 						local dropdownData = dropdown.dropdownData
-						KelaPadUI.RemoveValueByKey(self.itemsIDToChat, dropdown.basicType)
+						self.itemsIDToChat[dropdown.basicType] = nil
 						for i, k in pairs(dropdownData.selectedItems) do
 							if (k["equipType"] and k["setItemId"]) then
-								KelaPadUI.SetValueIfNil(self.itemsIDToChat, dropdown.basicType, {})
-								KelaPadUI.SetValueIfNil(self.itemsIDToChat[dropdown.basicType], k["equipType"], {})
+								self.itemsIDToChat[dropdown.basicType] = self.itemsIDToChat[dropdown.basicType] or {}
 								self.itemsIDToChat[dropdown.basicType][k["equipType"]] = k["setItemId"]
 							end
 						end

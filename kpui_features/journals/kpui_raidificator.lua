@@ -49,14 +49,7 @@ function KelaPadUI.IsRaidificatorAvailable()
 		and KelaPadUI.GetSettingBool(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_FEATURES_RAIDIFICATOR)
 end
 
-local function GetLabel(options, value)
-	for _, option in ipairs(options) do
-		if option.value == value then
-			return option.label
-		end
-	end
-	return ""
-end
+local GetLabel = KelaPadUI.GamepadBrowser.GetOptionLabel
 
 -- A ratio of 0 to 1 as a colour: done, in progress, not started.
 local function ColorizeByRatio(text, ratio)
@@ -381,9 +374,9 @@ local failureLogged = false
 local function BuildAchievements()
 	local ok, data = pcall(Raidificator.GetAchievementData)
 	if not ok or type(data) ~= "table" then
-		if not failureLogged and KelaPadUI.log then
+		if not failureLogged then
 			failureLogged = true
-			KelaPadUI.log:Warn("Raidificator achievement data unavailable: %s", tostring(data))
+			KelaPadUI.LogMessage("Warn", "Raidificator achievement data unavailable: %s", tostring(data))
 		end
 		return {}
 	end

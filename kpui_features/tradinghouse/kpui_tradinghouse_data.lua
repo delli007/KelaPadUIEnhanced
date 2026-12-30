@@ -8,9 +8,7 @@ local function GetATTSalesModule()
 	return ArkadiusTradeTools and ArkadiusTradeTools.Modules and ArkadiusTradeTools.Modules.Sales
 end
 
-local function GetAnalysisStart()
-	return GetTimeStamp() - KelaPadUI.GetATTAnalysisPeriod() * ZO_ONE_DAY_IN_SECONDS
-end
+local GetAnalysisStart = KelaPadUI.TradingHouse.GetAnalysisStart
 
 -- An item's ATT sales in the analysis period with their lowest and highest unit price, average unit
 -- price and quantity; nil without any. ATT returns its sales under the link it is asked for.

@@ -52,14 +52,7 @@ local FILTER_SEARCH = "search"
 local FILTER_CHOICE = "choice"
 local FILTER_TOGGLE = "toggle"
 
-local function ResolveText(value, ...)
-	if type(value) == "function" then
-		return value(...)
-	elseif type(value) == "number" then
-		return GetString(value)
-	end
-	return value or ""
-end
+local ResolveText = KelaPadUI.ResolveText
 
 -- ---------------------------------------------------------------------------
 -- Choice dialog (choice filters and row actions)
@@ -399,10 +392,7 @@ KelaPadUI.GamepadBrowser = ZO_Gamepad_ParametricList_Screen:Subclass()
 -- `name` prefixes every control and names the browser's own scene, ready to
 -- push.
 function KelaPadUI.GamepadBrowser:New(name)
-	local root = CreateTopLevelWindow(name .. "Root")
-	root:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, 0, 0)
-	root:SetAnchor(BOTTOMRIGHT, GuiRoot, BOTTOMRIGHT, 0, 0)
-	local control = CreateControlFromVirtual(name, root, "ZO_Gamepad_ParametricList_Screen")
+	local root, control = KelaPadUI.CreateScreenControls(name)
 	local browser = ZO_Object.New(self)
 	browser:Initialize(control, name, root)
 	return browser
@@ -417,21 +407,8 @@ function KelaPadUI.GamepadBrowser:Initialize(control, name, root)
 	self.headerData = { tabBarEntries = {} }
 	ZO_Gamepad_ParametricList_Screen.Initialize(self, control, ZO_GAMEPAD_HEADER_TABBAR_CREATE, true)
 
-	self.fragments = { ZO_FadeSceneFragment:New(control) }
-	for _, group in ipairs({ FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW, FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_RIGHT }) do
-		for _, fragment in pairs(group) do
-			self.fragments[#self.fragments + 1] = fragment
-		end
-	end
-	self.fragments[#self.fragments + 1] = GAMEPAD_NAV_QUADRANT_1_BACKGROUND_FRAGMENT
-	self.fragments[#self.fragments + 1] = GAMEPAD_NAV_QUADRANT_2_3_4_BACKGROUND_FRAGMENT
-	self.fragments[#self.fragments + 1] = MINIMIZE_CHAT_FRAGMENT
-	self.fragments[#self.fragments + 1] = GAMEPAD_MENU_SOUND_FRAGMENT
-
 	local scene = ZO_Scene:New(name, SCENE_MANAGER)
-	for _, fragment in ipairs(self.fragments) do
-		scene:AddFragment(fragment)
-	end
+	KelaPadUI.AddScreenFragments(scene, ZO_FadeSceneFragment:New(control), GAMEPAD_NAV_QUADRANT_2_3_4_BACKGROUND_FRAGMENT)
 	scene:RegisterCallback("StateChange", function(oldState, newState)
 		self:OnSceneStateChanged(newState)
 	end)
@@ -456,8 +433,8 @@ function KelaPadUI.GamepadBrowser:RunSourceCall(fn)
 	self.inSourceCall = true
 	local ok, err = pcall(fn)
 	self.inSourceCall = false
-	if not ok and KelaPadUI.log then
-		KelaPadUI.log:Warn("Gamepad browser source call failed: %s", tostring(err))
+	if not ok then
+		KelaPadUI.LogMessage("Warn", "Gamepad browser source call failed: %s", tostring(err))
 	end
 end
 
@@ -898,6 +875,29 @@ function KelaPadUI.GamepadBrowser.ChoiceFilter(source, field, caption, GetOption
 			end
 		end,
 	}
+end
+
+-- The label of a choice's current value, for the summary above the table.
+function KelaPadUI.GamepadBrowser.GetOptionLabel(options, value)
+	for _, option in ipairs(options) do
+		if option.value == value then
+			return option.label
+		end
+	end
+	return ""
+end
+
+-- Options of a quality filter: all, then normal to legendary in their colours.
+function KelaPadUI.GamepadBrowser.GetQualityOptions()
+	local options = { { label = GetString(KELA_ACHIEVEMENT_FILTER_ALL) } }
+	for quality = ITEM_DISPLAY_QUALITY_NORMAL, ITEM_DISPLAY_QUALITY_LEGENDARY do
+		options[#options + 1] =
+		{
+			label = GetItemQualityColor(quality):Colorize(GetString("SI_ITEMDISPLAYQUALITY", quality)),
+			value = quality,
+		}
+	end
+	return options
 end
 
 -- Starts a new section of the filter list, named `header`, at this filter.

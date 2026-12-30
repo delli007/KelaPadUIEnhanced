@@ -97,7 +97,7 @@ end
 
 local function GetPurchaseText(purchase, itemLink)
 	local buyPrice, buyPricePerUnit = purchase["buyPrice"], purchase["buyPricePerUnit"]
-	local text = "* "..GetString(KELA_TRADING_BOUGHT)..colors.COLOR_WHITE:Colorize(KelaPadUI.TimeStampToDateTimeString(purchase["buyingTimeStamp"]))
+	local text = "* "..GetString(KELA_TRADING_BOUGHT)..colors.COLOR_WHITE:Colorize(GetDateStringFromTimestamp(purchase["buyingTimeStamp"]))
 		..GetString(KELA_TRADING_BOUGHT_FOR)..colors.COLOR_WHITE:Colorize(KelaPadUI.LocalizedFormatNumber(buyPrice)..zo_iconFormat(GetCurrencyGamepadIcon(CURT_MONEY), 20, 20))
 		.." ("..KelaPadUI.LocalizedFormatNumber(buyPrice / buyPricePerUnit).."*"..KelaPadUI.LocalizedFormatNumber(buyPricePerUnit)..")"
 	local guildName = purchase["guildName"]

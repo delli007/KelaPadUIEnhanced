@@ -82,9 +82,8 @@ crafting favorites and Fight Stats history are shared on purpose.
 ## Text and tooltip styles
 
 Pick a style from `KelaPadUI.Const.TextStyles` (`kpui_core/kpui_constants.lua`) instead of a font or
-color. Use `KelaPadUI.ApplyTextStyle(label, style)` for a label and
-`KelaPadUI.ApplyEntryTextStyle(entryData, style)` for a list row, because the game re-applies row
-colors on every refresh.
+color, and apply it with `KelaPadUI.ApplyTextStyle(label, style)`. For a list row, set the colors on
+its entry data (`SetNameColors`), because the game re-applies row colors on every refresh.
 
 `kpui_core/kpui_tooltip_styles.lua` changes only what differs from the game's `ZO_TOOLTIP_STYLES`
 (`KelaOverrideTooltipStyle`). After a game update, compare it with the game's `tooltipstyles.lua`.
@@ -183,7 +182,7 @@ Translate (`--offline` uses argostranslate).
 
 ## Diagnostics and profiling
 
-- Gamepad chat cannot be copied, so log through `KelaPadUI.log` (LibDebugLogger; nil when it is not
+- Gamepad chat cannot be copied, so log through `KelaPadUI.LogMessage` (LibDebugLogger; silent when it is not
   installed). `/debuglogger level debug` turns on debug lines.
 - `/keladiag` logs settings, daily tracking, dungeon data and recent errors. Enable
   `kpui_core/kpui_diag.lua` in the manifest first.

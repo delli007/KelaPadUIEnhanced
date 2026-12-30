@@ -1849,9 +1849,7 @@ function KelaPadUI.FightTally.Take(fight)
 	end
 	local ok, detail = pcall(BuildDetail, t, fight)
 	if not ok then
-		if KelaPadUI and KelaPadUI.log then
-			KelaPadUI.log:Warn("Fight detail failed: %s", tostring(detail))
-		end
+		KelaPadUI.LogMessage("Warn", "Fight detail failed: %s", tostring(detail))
 		return nil
 	end
 	lastFight = { startMs = detail.recapStartMs, endMs = detail.recapEndMs, recaps = detail.recaps }
