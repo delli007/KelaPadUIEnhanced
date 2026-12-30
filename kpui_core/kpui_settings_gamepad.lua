@@ -2008,11 +2008,6 @@ function Kela_GamepadOptions:InitializeControl(control, selected)
     Kela_Options_UpdateOption(control)
 end
 
--- Called by name from the <OnInitialized> body in kpui_settings_gamepad.xml.
-function KelaPadUI.GamepadOptionsOnInitialize(control)
-    KelaPadUI.Options = Kela_GamepadOptions:New(control)
-    SYSTEMS:RegisterGamepadObject("kelaOptions", KelaPadUI.Options)
-end
 
 local TEMPLATE_NAMES = 
 {
@@ -2188,3 +2183,7 @@ function Kela_GamepadOptions:InitializeSaveReloadDialog()
     })
 
 end
+
+local _, optionsControl = KelaPadUI.CreateScreenControls("Kela_Settings")
+KelaPadUI.Options = Kela_GamepadOptions:New(optionsControl)
+SYSTEMS:RegisterGamepadObject("kelaOptions", KelaPadUI.Options)

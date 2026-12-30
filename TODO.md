@@ -5,5 +5,5 @@ and remove it here.
 
 ## Open work
 
-- Remove the seven frozen legacy XML files by porting their controls to Lua, and delete each
-  entry from `XML_ALLOWLIST` in `_tools/audit_addon.py` as it goes.
+- Move the Sets browser onto the shared `GamepadBrowser` and remove its two XML files, the last ones,
+  with their entries in `XML_ALLOWLIST` in `_tools/audit_addon.py`.

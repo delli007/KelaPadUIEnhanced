@@ -33,16 +33,20 @@ All in `kpui_features/tradinghouse/`:
   part every price tooltip shares: price table, graph, purchase note, listings, other qualities.
   `UseControl` and `HideControls` keep a set of custom controls for each surface: trading, source,
   result, creation, enchanting, alchemy, provisioner.
-- `kpui_tradinghouse_controls.lua`: fills the `KPUI_*` controls of `kpui_tradinghouse_gamepad.xml`.
-  The XML is frozen and does not depend on ATT, so the graph and the MM column are added in Lua.
+- `kpui_tradinghouse_controls.lua`: the tables. `TABLES` lists each kind's columns and what fills it,
+  `CreateTable(kind, tooltip)` builds one, and `control:Fill(...)` shows its data. A new column or
+  table is an entry there.
 - `kpui_tradinghouse_data.lua`: prices, sales and deal ratings.
 - `kpui_tradinghouse_tooltips.lua`: `LayoutTradingTooltip` (guild store, bank, vendors, extraction),
   `LayoutSmithingTradingTooltip` (improvement) and `LayoutStationPrices` (the other stations).
 - `kpui_tradinghouse_hooks.lua`: `SetupTradingHouse` and `SetupCraftingStation`. `ShowPrices` shows
-  the tooltip beside the game's own.
+  the tooltip beside the game's own. This file loads last: it takes functions from the others when
+  it loads.
 
 ### Pitfalls
 
+- **Station tooltips:** the template sets the price tooltip up, so never initialize it again. It would
+  share the game's text pools, and each price refresh would empty the game's item tooltip.
 - **Provisioning cleanup:** recipe mode is also part of the alchemy station, where the root
   provisioner scene never shows. Clean up on `GAMEPAD_PROVISIONER_CREATION_SCENE`.
   `RefreshRecipeDetails(nil)` closes the screen and must not re-anchor anything.

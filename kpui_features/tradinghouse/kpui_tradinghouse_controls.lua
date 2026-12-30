@@ -1,5 +1,5 @@
--- KelaPadUI custom trading-house tooltip controls (KPUI_* templates).
--- Each fills its rows, then returns its footer for the next control to go below.
+-- The tables in the trading tooltips. TABLES at the end lists each one's columns and what fills it; one
+-- builder makes them all.
 
 local KelaPadUI = KelaPadUI
 
@@ -8,238 +8,219 @@ local colors = KelaPadUI.Const.Colors
 local PlaceBelow = TradingHouse.PlaceBelow
 local FormatNumber = KelaPadUI.LocalizedFormatNumber
 
--- Sets the text of a control's children by name.
-local function SetTexts(control, texts)
-	for name, text in pairs(texts) do
-		control:GetNamedChild(name):SetText(text)
-	end
-end
+-- The builder
 
--- The row control of this name, created on first use.
-local function GetRow(control, template, name)
-	return GetControl(control:GetName()..name) or CreateControlFromVirtual("$(parent)"..name, control, template)
-end
+local ROW_HEIGHT = 25
+local TABLE_FONT = KelaPadUI.Const.TextStyles.Body.font
 
-local function HideRow(control, name)
-	local row = GetControl(control:GetName()..name)
-	if row then
-		row:SetHidden(true)
-	end
-end
-
--- Shows a row below another control at the row's own width.
-local function PlaceRow(row, lastControl)
-	row:ClearAnchors()
-	row:SetAnchor(TOPLEFT, lastControl, BOTTOMLEFT)
-	row:SetHidden(false)
-	return row
-end
-
--- Hides the numbered rows after the last one in use.
-local function HideRowsAfter(control, count)
-	local index = count + 1
-	local row = GetControl(control:GetName().."row"..index)
-	while row do
-		row:SetHidden(true)
-		index = index + 1
-		row = GetControl(control:GetName().."row"..index)
-	end
-end
-
-function KelaPadUI.ItemTypeGuildStatOnInitialize(control)
-	control.SetItemTypeGuildStat = function(itemTradeCategory, lastControl)
-		local header = PlaceBelow(control:GetNamedChild("Header"), lastControl)
-		SetTexts(header, {
-			StatGuild = GetString(KELA_TRADING_TRADING_GUILD),
-			QuantityGuild = GetString(KELA_TRADING_TRADING_QUANTITY),
-			PriceGuild = GetString(KELA_TRADING_PRICE_TITLE),
-			ValueGuild = GetString(KELA_TRADING_TRADING_PROFIT_COEF),
-		})
-		lastControl = header:GetNamedChild("Divider")
-
-		-- One entry per guild, sorted by the profit ratio.
-		local guilds = {}
-		for guildName, stat in pairs(KelaPadUI.ATTGuildStat[itemTradeCategory]) do
-			guilds[#guilds + 1] = { name = guildName, price = stat["price"], quantity = stat["quantity"], ratio = 1 - 100 / (stat["price"] / stat["quantity"]) }
-		end
-		table.sort(guilds, function(a, b)
-			if a.ratio == b.ratio then
-				return a.name < b.name
-			end
-			return a.ratio > b.ratio
-		end)
-		for index, guild in ipairs(guilds) do
-			lastControl = PlaceBelow(GetRow(control, "KPUI_ItemTypeGuildStatRow", "row"..index), lastControl)
-			SetTexts(lastControl, {
-				StatGuild = TradingHouse.GetGuildColor(guild.name):Colorize(guild.name),
-				QuantityGuild = guild.quantity,
-				PriceGuild = guild.price,
-				ValueGuild = FormatNumber(guild.ratio, 3),
-			})
-		end
-		HideRowsAfter(control, #guilds)
-		return PlaceBelow(control:GetNamedChild("Footer"), lastControl)
-	end
-end
-
--- The footer holds the recommended-price row and an optional per-lot or
--- per-writ row. Its XML height is a placeholder, so the real height is set
--- from the rows shown and following sections never overlap. The XML's big
--- 1-5 rating number is hidden; the named rating sits under the item title.
-local function SetupFooterLayout(footer)
-	if footer.kelaLayoutReady then return end
-	footer.kelaLayoutReady = true
-	local divider = footer:GetNamedChild("Divider")
-	divider:ClearAnchors()
-	divider:SetAnchor(TOPLEFT, footer, TOPLEFT)
-	divider:SetAnchor(TOPRIGHT, footer, TOPRIGHT)
-	local number = footer:GetNamedChild("EffectOfDeal")
-	number:SetDimensions(0, 0)
-	number:SetHidden(true)
-end
-
-local function LayoutFooterRows(footer, hasSecondRow)
-	local rows = hasSecondRow and 2 or 1
-	footer:SetHeight(footer:GetNamedChild("Divider"):GetHeight() + rows * footer:GetNamedChild("Recomend"):GetFontHeight())
-end
-
--- Master Merchant gets a column of its own in the main table, built here so
--- the frozen XML needs no change: a label to the left of ATT, with the label
--- that used to end at ATT now ending at it. `follower` is the sibling anchored
--- to the left of ATT (the row's "Stat", or the footer's "AVG" at -10).
-local MM_COLUMN_WIDTH = 80
-
-local function GetMMColumn(container, follower, followerOffsetX)
-	local label = container:GetNamedChild("MM")
-	if not label then
-		local att = container:GetNamedChild("ATT")
-		label = CreateControl(container:GetName() .. "MM", container, CT_LABEL)
-		label:SetFont(att:GetFont())
-		label:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-		label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-		label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-		label:SetWidth(MM_COLUMN_WIDTH)
-		label:SetAnchor(TOPRIGHT, att, TOPLEFT, 0, 0)
-		local nextLabel = container:GetNamedChild(follower)
-		nextLabel:ClearAnchors()
-		if follower == "Stat" then
-			nextLabel:SetAnchor(LEFT)
-		end
-		nextLabel:SetAnchor(TOPRIGHT, label, TOPLEFT, followerOffsetX or 0, 0)
-	end
+local function AddLabel(container, key, align, color)
+	local label = CreateControl("$(parent)"..key, container, CT_LABEL)
+	label:SetFont(TABLE_FONT)
+	label:SetColor(color:UnpackRGBA())
+	label:SetHorizontalAlignment(align)
+	label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
+	label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+	container.labels[key] = label
 	return label
 end
 
-function KelaPadUI.MainInfoOnInitialize(control)
-	control.SetItemInfo = function(prices, currentScene, selectedData, stackCount)
-		local ttc, att, mm = prices.TTC, prices.ATT, prices.MM
-		local isMasterWrit = att.Vouchers ~= 0
+-- A control that holds one line of the table: `labels` has its labels by column key.
+local function AddContainer(control, name, height)
+	local container = CreateControl("$(parent)"..name, control, CT_CONTROL)
+	container:SetHeight(height)
+	container.labels = {}
+	return container
+end
 
-		local function Format(provider, value)
-			-- A Master Merchant figure of 0 is a value it does not have.
-			if not provider.Available or (provider == mm and value == 0) then
-				return "N/A"
-			end
-			return FormatNumber(value)
-		end
-		local function SetMM(row, text)
-			if mm.Available then
-				local label = GetMMColumn(row, "Stat")
-				label:SetColor(ZO_SELECTED_TEXT:UnpackRGBA())
-				label:SetText(text)
-			end
-		end
+local function AddDivider(container)
+	local divider = CreateControlFromVirtual("$(parent)Divider", container, "ZO_GamepadHeaderHorizontalDivider")
+	divider:SetDrawTier(DT_HIGH)
+	return divider
+end
 
-		local header = control:GetNamedChild("Header")
-		SetTexts(header, {
-			Stat = GetString(KELA_TRADING_INDICATOR_SALES_OFFERS),
-			ATT = colors.COLOR_ATT:Colorize("ATT"),
-			TTC = colors.COLOR_TTC:Colorize("TTC"),
-		})
-		SetMM(header, colors.COLOR_MM:Colorize("MM"))
-		local lastControl = header
-
-		-- A row with each provider's value of a field; attText and otherText replace it.
-		local function AddRow(name, label, field, attText, otherText)
-			local row = PlaceRow(GetRow(control, "KPUI_MainRow", name), lastControl)
-			SetTexts(row, {
-				Stat = GetString(label),
-				ATT = attText or Format(att, att[field]),
-				TTC = otherText or Format(ttc, ttc[field]),
-			})
-			SetMM(row, otherText or Format(mm, mm[field]))
-			lastControl = row
-		end
-
-		if stackCount > 1 or isMasterWrit then
-			AddRow("rowEntryCount", KELA_TRADING_ENTRYCOUNT, "EntryCount")
-		else
-			HideRow(control, "rowEntryCount")
-		end
-		AddRow("rowAmountCount", isMasterWrit and KELA_TRADING_VOUCHERSCOUNT or KELA_TRADING_AMOUNTCOUNT, "AmountCount")
-		AddRow("rowMin", KELA_TRADING_MINPRICE, "Min")
-		AddRow("rowMax", KELA_TRADING_MAXPRICE, "Max")
-		if isMasterWrit then
-			AddRow("rowVoucherPrice", KELA_TRADING_VOUCHERPRICE, "Avg", nil, "N/A")
-			AddRow("rowAvg", KELA_TRADING_AVGPRICE_MASTERWRIT, "Avg", Format(att, att.Avg * att.Vouchers))
-		else
-			HideRow(control, "rowVoucherPrice")
-			AddRow("rowAvg", KELA_TRADING_AVGPRICE, "Avg")
-		end
-
-		local footer = PlaceBelow(control:GetNamedChild("Footer"), lastControl)
-		SetupFooterLayout(footer)
-		local deal = KelaPadUI.GetDeal(prices, selectedData, currentScene, stackCount)
-		-- One row of recommended prices: for one, then for the stack or the writ (its labels end in "Stack").
-		local function SetFooterRow(suffix, label, scale, average)
-			for _, name in ipairs({ "Recomend", "ATT", "TTC", "AVG" }) do
-				footer:GetNamedChild(name..suffix):SetHidden(false)
-			end
-			SetTexts(footer, {
-				["Recomend"..suffix] = label,
-				["ATT"..suffix] = colors.COLOR_ATT:Colorize(Format(att, deal.suggested.ATT * scale)),
-				["TTC"..suffix] = colors.COLOR_TTC:Colorize(Format(ttc, deal.suggested.TTC * scale)),
-				-- An average needs two sources with a price.
-				["AVG"..suffix] = deal.count > 1 and FormatNumber(average).." ~" or "N/A",
-			})
-			if mm.Available then
-				local label = suffix == "" and GetMMColumn(footer, "AVG", -10) or footer:GetNamedChild("MMStack")
-				label:SetColor(colors.COLOR_MM:UnpackRGBA())
-				label:SetText(Format(mm, deal.suggested.MM * scale))
-				label:SetHidden(false)
-			end
-		end
-		SetFooterRow("", GetString(KELA_TRADING_RECOMENDEDPRICE_SYSTEM), 1, deal.average)
-		if mm.Available and not footer:GetNamedChild("MMStack") then
-			local mmFooter = footer:GetNamedChild("MM")
-			local label = CreateControl(footer:GetName() .. "MMStack", footer, CT_LABEL)
-			label:SetFont(mmFooter:GetFont())
-			label:SetHorizontalAlignment(TEXT_ALIGN_RIGHT)
-			label:SetVerticalAlignment(TEXT_ALIGN_CENTER)
-			label:SetWidth(MM_COLUMN_WIDTH)
-			label:SetAnchor(TOPLEFT, mmFooter, BOTTOMLEFT, 0, 0)
-		end
-		local hasSecondRow = isMasterWrit or stackCount > 1
-		if hasSecondRow then
-			SetFooterRow("Stack", GetString(isMasterWrit and KELA_TRADING_TRADING_FORWRIT or KELA_TRADING_TRADING_FORLOT).."("..deal.scale..")", deal.scale, deal.price)
-		else
-			for _, name in ipairs({ "RecomendStack", "ATTStack", "TTCStack", "AVGStack", "MMStack" }) do
-				local label = footer:GetNamedChild(name)
-				if label then
-					label:SetHidden(true)
-				end
-			end
-		end
-		LayoutFooterRows(footer, hasSecondRow)
-
-		-- The buy dialog repeats the rating of the result it is for.
-		local dealText
-		if currentScene == "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS" and deal.rating then
-			dealText = deal.color:Colorize(GetString("KELA_TRADING_RESUMEPRICEDIALOG", deal.rating))..deal.suffix
-		end
-		return footer, dealText
+local function SetTexts(container, texts)
+	for key, text in pairs(texts) do
+		container.labels[key]:SetText(text)
 	end
 end
+
+-- The table's title on the left and a second one on the right.
+local function AddTitle(container)
+	for key, point in pairs({ Title = LEFT, TitleValue = RIGHT }) do
+		local label = AddLabel(container, key, TEXT_ALIGN_LEFT, ZO_SELECTED_TEXT)
+		label:SetModifyTextType(MODIFY_TEXT_TYPE_UPPERCASE)
+		label:SetAnchor(point)
+		-- Never empty: the column titles hang from both.
+		label:SetText(" ")
+	end
+end
+
+-- A label for each column. The first `columns.left` (one, unless it is given) follow each other from the
+-- left edge, the rest from the right edge, `gap` apart. A `fill` column takes the space between the two.
+local function AddColumns(container, columns, isHeader)
+	local left = columns.left or 1
+	local title, titleValue = container.labels.Title, container.labels.TitleValue
+	local labels = {}
+	for index, column in ipairs(columns) do
+		local label = AddLabel(container, column.key, column.align or TEXT_ALIGN_RIGHT, (isHeader or column.isDim) and ZO_NORMAL_TEXT or ZO_SELECTED_TEXT)
+		if column.width then
+			label:SetWidth(column.width)
+		end
+		if isHeader then
+			label:SetText(KelaPadUI.ResolveText(column.title))
+		end
+		labels[index] = label
+	end
+	if title then
+		labels[1]:SetAnchor(TOPLEFT, title, BOTTOMLEFT)
+		labels[#labels]:SetAnchor(TOPRIGHT, titleValue, BOTTOMRIGHT)
+	else
+		labels[1]:SetAnchor(LEFT)
+		labels[#labels]:SetAnchor(RIGHT)
+	end
+	for index = 2, left do
+		labels[index]:SetAnchor(TOPLEFT, labels[index - 1], TOPRIGHT, columns[index].gap or 0, 0)
+	end
+	for index = #labels - 1, left, -1 do
+		if index > left or columns[index].fill then
+			labels[index]:SetAnchor(TOPRIGHT, labels[index + 1], TOPLEFT, -(columns[index].gap or 0), 0)
+		end
+	end
+	if isHeader then
+		local divider = AddDivider(container)
+		divider:SetAnchor(TOPLEFT, labels[1], BOTTOMLEFT)
+		divider:SetAnchor(TOPRIGHT, labels[#labels], BOTTOMRIGHT)
+	end
+end
+
+-- Starts filling a table below another control.
+local function BeginTable(control, lastControl, inset)
+	control.rowCount = 0
+	if control.title then
+		lastControl = PlaceBelow(control.title, lastControl)
+	end
+	control.lastControl = PlaceBelow(control.header, lastControl, inset)
+end
+
+-- Puts the next row in the table and returns it.
+local function AddRow(control, texts)
+	control.rowCount = control.rowCount + 1
+	local row = control.rows[control.rowCount]
+	if not row then
+		row = AddContainer(control, "Row"..control.rowCount, ROW_HEIGHT)
+		AddColumns(row, control.definition.columns)
+		control.rows[control.rowCount] = row
+	end
+	SetTexts(row, texts)
+	control.lastControl = PlaceBelow(row, control.lastControl)
+	return row
+end
+
+-- Hides the rows not used this time and returns the footer, for the next control to go below.
+local function EndTable(control)
+	for index = control.rowCount + 1, #control.rows do
+		control.rows[index]:SetHidden(true)
+	end
+	return PlaceBelow(control.footer, control.lastControl)
+end
+
+-- A row below the footer's line, one line of text high; `columns` are its own.
+local function SetSummaryRow(control, index, columns, texts)
+	local row = control.summary[index]
+	if not row then
+		row = AddContainer(control, "Summary"..index, 0)
+		AddColumns(row, columns)
+		row:SetHeight(row.labels[columns[1].key]:GetFontHeight())
+		control.summary[index] = row
+	end
+	SetTexts(row, texts)
+	return PlaceBelow(row, control.summary[index - 1] or control.footer.divider)
+end
+
+-- Main table: each source's prices, and the recommended ones below
+
+local PRICE_WIDTH = 80
+local SUMMARY_COLUMNS = { { key = "Label", isDim = true, width = 100 }, { key = "AVG", width = 100, gap = 10 } }
+local MAIN_COLUMNS = { { key = "Label", title = KELA_TRADING_INDICATOR_SALES_OFFERS, align = TEXT_ALIGN_LEFT, isDim = true, fill = true } }
+-- Adds a column for each source. Runs with the first table: Master Merchant can load after this file.
+local function AddSourceColumns()
+	local sources = { "ATT", "TTC" }
+	if MasterMerchant then
+		table.insert(sources, 1, "MM")
+	end
+	for _, id in ipairs(sources) do
+		MAIN_COLUMNS[#MAIN_COLUMNS + 1] = { key = id, title = colors["COLOR_"..id]:Colorize(id), width = PRICE_WIDTH }
+		SUMMARY_COLUMNS[#SUMMARY_COLUMNS + 1] = { key = id, width = PRICE_WIDTH }
+	end
+end
+
+local function FillPrices(control, prices, currentScene, selectedData, stackCount)
+	local att = prices.ATT
+	local isMasterWrit = att.Vouchers ~= 0
+	control.rowCount = 0
+	control.lastControl = control.header
+
+	local function Format(id, value)
+		-- A Master Merchant figure of 0 is a value it does not have.
+		if not prices[id].Available or (id == "MM" and value == 0) then
+			return "N/A"
+		end
+		return FormatNumber(value)
+	end
+	-- The text of each source that has a column.
+	local function GetSourceTexts(label, getText)
+		local texts = { Label = label }
+		for index = 2, #MAIN_COLUMNS do
+			local id = MAIN_COLUMNS[index].key
+			texts[id] = getText(id)
+		end
+		return texts
+	end
+	local function AddPrices(label, field)
+		AddRow(control, GetSourceTexts(GetString(label), function(id) return Format(id, prices[id][field]) end))
+	end
+
+	if stackCount > 1 or isMasterWrit then
+		AddPrices(KELA_TRADING_ENTRYCOUNT, "EntryCount")
+	end
+	AddPrices(isMasterWrit and KELA_TRADING_VOUCHERSCOUNT or KELA_TRADING_AMOUNTCOUNT, "AmountCount")
+	AddPrices(KELA_TRADING_MINPRICE, "Min")
+	AddPrices(KELA_TRADING_MAXPRICE, "Max")
+	if isMasterWrit then
+		-- Only ATT prices vouchers.
+		AddRow(control, GetSourceTexts(GetString(KELA_TRADING_VOUCHERPRICE), function(id) return id == "ATT" and Format(id, att.Avg) or "N/A" end))
+		AddRow(control, GetSourceTexts(GetString(KELA_TRADING_AVGPRICE_MASTERWRIT), function(id)
+			return Format(id, prices[id].Avg * (id == "ATT" and att.Vouchers or 1))
+		end))
+	else
+		AddPrices(KELA_TRADING_AVGPRICE, "Avg")
+	end
+	EndTable(control)
+
+	local deal = KelaPadUI.GetDeal(prices, selectedData, currentScene, stackCount)
+	-- The recommended prices for one, then for the stack or the writ.
+	local function AddSummary(index, label, scale, average)
+		local texts = GetSourceTexts(label, function(id) return colors["COLOR_"..id]:Colorize(Format(id, deal.suggested[id] * scale)) end)
+		-- An average needs two sources with a price.
+		texts.AVG = deal.count > 1 and FormatNumber(average).." ~" or "N/A"
+		return SetSummaryRow(control, index, SUMMARY_COLUMNS, texts)
+	end
+	local lastControl = AddSummary(1, GetString(KELA_TRADING_RECOMENDEDPRICE_SYSTEM), 1, deal.average)
+	if isMasterWrit or stackCount > 1 then
+		lastControl = AddSummary(2, GetString(isMasterWrit and KELA_TRADING_TRADING_FORWRIT or KELA_TRADING_TRADING_FORLOT).."("..deal.scale..")", deal.scale, deal.price)
+	elseif control.summary[2] then
+		control.summary[2]:SetHidden(true)
+	end
+
+	-- The buy dialog repeats the rating of the result it is for.
+	local dealText
+	if currentScene == "GAMEPAD_TRADING_HOUSE_BROWSE_RESULTS" and deal.rating then
+		dealText = deal.color:Colorize(GetString("KELA_TRADING_RESUMEPRICEDIALOG", deal.rating))..deal.suffix
+	end
+	return lastControl, dealText
+end
+
+-- ATT's sales graph with the guilds that sold the item
 
 -- Dot drawing for Kela's own ATT graphs: same placement as ATT's AddDot, but
 -- the current TTC and ATT suggested prices are drawn as wider markers on
@@ -275,249 +256,290 @@ local function KelaAddGraphDot(graph, x, y, color)
 	graph.drawArea:SetInsets(graph.numDots, left - 2, right + 2, top - 2, bottom + 2)
 end
 
-function KelaPadUI.GraphOnInitialize(control)
-	-- Keep the XML independent of ATT: create the ATT graph child only when available.
+local function AddGraph(control)
+	control:SetHeight(150)
+	control:SetDrawTier(DT_HIGH)
 	if ArkadiusTradeTools and ArkadiusTradeToolsSalesGraph then
 		local graph = CreateControlFromVirtual("$(parent)ATTGraph", control, "ArkadiusTradeToolsSalesGraph")
-		graph:SetAnchor(TOPLEFT, control, TOPLEFT, 0, 0)
-		graph:SetAnchor(BOTTOMRIGHT, control, BOTTOMRIGHT, 0, 0)
+		graph:SetAnchorFill(control)
 		graph:SetDrawTier(DT_LOW)
 		control.object = graph.object
 		if control.object then control.object.AddDot = KelaAddGraphDot end
 	end
-	-- The guilds that sold the item, most sold first; one row of dashes when none did.
-	control.SetGuildSalesInfo = function(att, stackCount, lastControl)
-		stackCount = math.floor(stackCount)
-		local isStack = stackCount > 1
-		local hasSales = next(att.GuildsInfo) ~= nil
-		local header = PlaceBelow(control:GetNamedChild("Header"), lastControl, -10)
-		local averageText = GetString(KELA_TRADING_AVGPRICE_SHORT)
-		SetTexts(header, {
-			Stat = GetString(KELA_TRADING_TRADING_GUILD),
-			AVG = averageText,
-			AVGStack = averageText.." ("..(hasSales and stackCount or "-")..")",
-			Value = GetString(KELA_TRADING_SOLD),
-		})
-		header:GetNamedChild("AVGStack"):SetHidden(not isStack)
-		lastControl = header
-
-		local count = 0
-		local function AddRow(name, stackPrice, price, sold)
-			count = count + 1
-			lastControl = PlaceBelow(GetRow(control, "KPUI_GraphRow", "row"..count), lastControl)
-			SetTexts(lastControl, { Stat = name, AVGStack = stackPrice, AVG = price, Value = sold })
-			lastControl:GetNamedChild("AVGStack"):SetHidden(not isStack)
-		end
-		for guildName, sold in KelaPadUI.SortedPairs(att.GuildsInfo, function(t, a, b)
-			if t[a] == t[b] then
-				return a < b
-			end
-			return t[a] > t[b]
-		end) do
-			local price = math.floor(att.GuildsPrice[guildName])
-			AddRow(TradingHouse.GetGuildColor(guildName):Colorize(guildName), FormatNumber(price * stackCount), FormatNumber(price), sold)
-		end
-		if not hasSales then
-			AddRow("-", "-", "-", "-")
-		end
-		HideRowsAfter(control, count)
-		return PlaceBelow(control:GetNamedChild("Footer"), lastControl)
-	end
 end
+
+-- The guilds that sold the item, most sold first; one row of dashes when none did.
+local function FillGuildSales(control, att, stackCount)
+	stackCount = math.floor(stackCount)
+	local isStack = stackCount > 1
+	local hasSales = next(att.GuildsInfo) ~= nil
+	BeginTable(control, control, -10)
+	SetTexts(control.header, { AVGStack = isStack and GetString(KELA_TRADING_AVGPRICE_SHORT).." ("..(hasSales and stackCount or "-")..")" or "" })
+	for guildName, sold in KelaPadUI.SortedPairs(att.GuildsInfo, function(t, a, b)
+		if t[a] == t[b] then
+			return a < b
+		end
+		return t[a] > t[b]
+	end) do
+		local price = math.floor(att.GuildsPrice[guildName])
+		AddRow(control, {
+			Guild = TradingHouse.GetGuildColor(guildName):Colorize(guildName),
+			AVGStack = isStack and FormatNumber(price * stackCount) or "",
+			AVG = FormatNumber(price),
+			Sold = sold,
+		})
+	end
+	if not hasSales then
+		AddRow(control, { Guild = "-", AVGStack = isStack and "-" or "", AVG = "-", Sold = "-" })
+	end
+	return EndTable(control)
+end
+
+-- How the guilds do with a type of item
+
+local function FillGuildStat(control, itemTradeCategory, lastControl)
+	BeginTable(control, lastControl)
+	-- One entry per guild, sorted by the profit ratio.
+	local guilds = {}
+	for guildName, stat in pairs(KelaPadUI.ATTGuildStat[itemTradeCategory]) do
+		guilds[#guilds + 1] = { name = guildName, price = stat["price"], quantity = stat["quantity"], ratio = 1 - 100 / (stat["price"] / stat["quantity"]) }
+	end
+	table.sort(guilds, function(a, b)
+		if a.ratio == b.ratio then
+			return a.name < b.name
+		end
+		return a.ratio > b.ratio
+	end)
+	for _, guild in ipairs(guilds) do
+		AddRow(control, {
+			Guild = TradingHouse.GetGuildColor(guild.name):Colorize(guild.name),
+			Quantity = guild.quantity,
+			Price = guild.price,
+			Ratio = FormatNumber(guild.ratio, 3),
+		})
+	end
+	return EndTable(control)
+end
+
+-- The player's own listings of the item
 
 local MAX_PREVIOUS_LISTINGS = 5
 
-function KelaPadUI.PreviousListingsOnInitialize(control)
-	control.SetPreviousListings = function(listingItemsTable, lastControl)
-		local header = PlaceBelow(control:GetNamedChild("Header"), lastControl)
-		lastControl = header
-
-		local count = 0
-		local hasStack = false
-		for listingTime, listing in KelaPadUI.SortedPairs(listingItemsTable, function(t, a, b) return a > b end) do
-			count = count + 1
-			-- How long it was listed, or has been until now.
-			local period = listing["period"] or GetTimeStamp() - listingTime
-			local periodText = period == 0 and "-" or zo_strformat(SI_TRADING_HOUSE_BROWSE_ITEM_REMAINING_TIME,
-				ZO_FormatTime(period, TIME_FORMAT_STYLE_SHOW_LARGEST_UNIT, TIME_FORMAT_PRECISION_SECONDS, TIME_FORMAT_DIRECTION_DESCENDING))
-			local price, stackCount = listing["desiredPrice"], listing["stackCount"]
-			hasStack = hasStack or stackCount > 1
-			lastControl = PlaceBelow(GetRow(control, "KPUI_PreviousListingsRow", "row"..count), lastControl)
-			SetTexts(lastControl, {
-				Guild = TradingHouse.GetGuildColor(listing["guildName"]):Colorize(listing["guildName"]),
-				Result = KelaPadUI.ListingResultIcons[listing["result"]] or "",
-				Period = GetDateStringFromTimestamp(listingTime).." ("..periodText..")",
-				PriceForOne = FormatNumber(price / stackCount),
-				PriceForLot = stackCount > 1 and FormatNumber(price).." ("..stackCount..")" or "",
-			})
-			if count == MAX_PREVIOUS_LISTINGS then break end
-		end
-		HideRowsAfter(control, count)
-
-		SetTexts(header, {
-			Title = GetString(KELA_SETTING_TRADE_TOOLTIP_LISTINGS),
-			TitleValue = " ",
-			Guild = GetString(KELA_TRADING_TRADING_GUILD),
-			Result = " ",
-			Period = GetString(KELA_TRADING_PERIOD),
-			PriceForOne = GetString(KELA_TRADING_PRICE_TITLE),
-			PriceForLot = hasStack and GetString(KELA_TRADING_PRICEFORLOT) or "",
+local function FillListings(control, listingItemsTable, lastControl)
+	BeginTable(control, lastControl)
+	local hasStack = false
+	for listingTime, listing in KelaPadUI.SortedPairs(listingItemsTable, function(t, a, b) return a > b end) do
+		-- How long it was listed, or has been until now.
+		local period = listing["period"] or GetTimeStamp() - listingTime
+		local periodText = period == 0 and "-" or zo_strformat(SI_TRADING_HOUSE_BROWSE_ITEM_REMAINING_TIME,
+			ZO_FormatTime(period, TIME_FORMAT_STYLE_SHOW_LARGEST_UNIT, TIME_FORMAT_PRECISION_SECONDS, TIME_FORMAT_DIRECTION_DESCENDING))
+		local price, stackCount = listing["desiredPrice"], listing["stackCount"]
+		hasStack = hasStack or stackCount > 1
+		AddRow(control, {
+			Guild = TradingHouse.GetGuildColor(listing["guildName"]):Colorize(listing["guildName"]),
+			Result = KelaPadUI.ListingResultIcons[listing["result"]] or "",
+			Period = GetDateStringFromTimestamp(listingTime).." ("..periodText..")",
+			PriceForOne = FormatNumber(price / stackCount),
+			PriceForLot = stackCount > 1 and FormatNumber(price).." ("..stackCount..")" or "",
 		})
-		return PlaceBelow(control:GetNamedChild("Footer"), lastControl)
+		if control.rowCount == MAX_PREVIOUS_LISTINGS then break end
 	end
+	SetTexts(control.header, { Title = GetString(KELA_SETTING_TRADE_TOOLTIP_LISTINGS), PriceForLot = hasStack and GetString(KELA_TRADING_PRICEFORLOT) or "" })
+	return EndTable(control)
 end
 
--- The two price tables below list these providers, one after the other.
+-- Prices of other items: the item in its other qualities, and what a recipe or a raw material makes
+
+-- These tables list these sources, one after the other.
 local TABLE_PROVIDERS =
 {
 	{ id = "ATT", name = colors.COLOR_ATT:Colorize("Arkadius Trade Tools") },
 	{ id = "TTC", name = colors.COLOR_TTC:Colorize("Tamriel Trade Centre") },
 }
 
-local function SetPriceTableHeader(header)
-	SetTexts(header, {
-		TradeSystem = GetString(KELA_TRADING_TRADESYSTEM),
-		PriceRec = GetString(KELA_TRADING_PRICEREC),
-		PriceAvg = GetString(KELA_TRADING_PRICEAVG),
-		AmountCount = GetString(KELA_TRADING_GOODUNIT),
-		EntryCount = GetString(KELA_TRADING_LOTS),
-	})
-end
+local PRICE_COLUMNS =
+{
+	Source = { key = "Source", title = KELA_TRADING_TRADESYSTEM, align = TEXT_ALIGN_LEFT },
+	Lots = { key = "Lots", title = KELA_TRADING_LOTS, width = 40, gap = 3 },
+	Amount = { key = "Amount", title = KELA_TRADING_GOODUNIT, width = 70, gap = 3 },
+	Average = { key = "Average", title = KELA_TRADING_PRICEAVG, width = 65, gap = 3 },
+	Recommended = { key = "Recommended", title = KELA_TRADING_PRICEREC, width = 70 },
+}
 
--- One provider's row in a price table; `color` is optional. Returns the row.
-local function AddPriceTableRow(control, template, name, lastControl, providerName, info, color)
-	local row = PlaceRow(GetRow(control, template, name), lastControl)
+-- One source's row; `color` is optional.
+local function AddPriceRow(control, sourceName, info, color)
 	local function Text(value)
 		return color and color:Colorize(FormatNumber(value)) or FormatNumber(value)
 	end
-	SetTexts(row, {
-		TradeSystem = providerName,
-		PriceRec = Text(info.SuggestedPrice),
-		PriceAvg = Text(info.Avg),
-		AmountCount = Text(info.AmountCount),
-		EntryCount = Text(info.EntryCount),
+	return AddRow(control, {
+		Source = sourceName,
+		Recommended = Text(info.SuggestedPrice),
+		Average = Text(info.Avg),
+		Amount = Text(info.AmountCount),
+		Lots = Text(info.EntryCount),
 	})
-	return row
 end
 
-function KelaPadUI.OtherQualityInfoOnInitialize(control)
-	-- links: the item in its other qualities, [quality] = link. Also returns whether any has a price.
-	control.SetOtherQualityPrices = function(itemLink, links, lastControl)
-		-- What the item was before: its trait when it is transmuted, or its name when that differs.
-		local normalLink = links[ITEM_QUALITY_NORMAL]
-		local before = " "
-		if normalLink and GetItemTraitInformationFromItemLink(itemLink) == ITEM_TRAIT_INFORMATION_RETRAITED then
-			before = GetString(KELA_TRADING_BEFORETRANSMUTE)..GetString("SI_ITEMTRAITTYPE", (GetItemLinkTraitInfo(normalLink)))
-		elseif normalLink and GetItemLinkName(itemLink) ~= GetItemLinkName(normalLink) then
-			before = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(normalLink))
-		end
-		local header = PlaceBelow(control:GetNamedChild("Header"), lastControl)
-		SetTexts(header, { Title = GetString(KELA_TRADING_INANOTHERQUALITY), TitleValue = colors.COLOR_POISON:Colorize(before) })
-		local columnTitle = PlaceBelow(control:GetNamedChild("ColumnTitle"), header)
-		SetPriceTableHeader(columnTitle)
-		lastControl = columnTitle
+-- links: the item in its other qualities, [quality] = link. Also returns whether any has a price.
+local function FillQualities(control, itemLink, links, lastControl)
+	-- What the item was before: its trait when it is transmuted, or its name when that differs.
+	local normalLink = links[ITEM_QUALITY_NORMAL]
+	local before = " "
+	if normalLink and GetItemTraitInformationFromItemLink(itemLink) == ITEM_TRAIT_INFORMATION_RETRAITED then
+		before = GetString(KELA_TRADING_BEFORETRANSMUTE)..GetString("SI_ITEMTRAITTYPE", (GetItemLinkTraitInfo(normalLink)))
+	elseif normalLink and GetItemLinkName(itemLink) ~= GetItemLinkName(normalLink) then
+		before = zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(normalLink))
+	end
+	SetTexts(control.title, { Title = GetString(KELA_TRADING_INANOTHERQUALITY), TitleValue = colors.COLOR_POISON:Colorize(before) })
+	BeginTable(control, lastControl)
 
-		local pricesByQuality = {}
-		for quality, link in pairs(links) do
-			pricesByQuality[quality] = KelaPadUI.GetItemPrices(link)
-		end
-		local hasRows, hasStack = false, false
-		for _, provider in ipairs(TABLE_PROVIDERS) do
-			local providerName = provider.name
-			for _, quality in ipairs(TradingHouse.ITEM_QUALITIES) do
-				local name = "row"..provider.id..quality
-				local info = pricesByQuality[quality] and pricesByQuality[quality][provider.id]
-				if info and info.Avg ~= 0 then
-					local color = GetItemQualityColor(GetItemLinkDisplayQuality(links[quality]))
-					lastControl = AddPriceTableRow(control, "KPUI_OtherQualityInfoRow", name, lastControl, providerName, info, color)
-					-- The number of lots says something only once a lot held more than one.
-					hasStack = hasStack or info.AmountCount ~= info.EntryCount
-					if not hasStack then
-						SetTexts(lastControl, { EntryCount = "" })
-					end
-					hasRows = true
-					providerName = " "
-				else
-					HideRow(control, name)
+	local pricesByQuality = {}
+	for quality, link in pairs(links) do
+		pricesByQuality[quality] = KelaPadUI.GetItemPrices(link)
+	end
+	local hasStack = false
+	for _, provider in ipairs(TABLE_PROVIDERS) do
+		local sourceName = provider.name
+		for _, quality in ipairs(TradingHouse.ITEM_QUALITIES) do
+			local info = pricesByQuality[quality] and pricesByQuality[quality][provider.id]
+			if info and info.Avg ~= 0 then
+				local row = AddPriceRow(control, sourceName, info, GetItemQualityColor(GetItemLinkDisplayQuality(links[quality])))
+				-- The number of lots says something only once a lot held more than one.
+				hasStack = hasStack or info.AmountCount ~= info.EntryCount
+				if not hasStack then
+					SetTexts(row, { Lots = "" })
 				end
+				sourceName = " "
 			end
 		end
-		if not hasStack then
-			SetTexts(columnTitle, { EntryCount = "" })
-		end
-		return PlaceBelow(control:GetNamedChild("Footer"), lastControl), hasRows
 	end
+	SetTexts(control.header, { Lots = hasStack and GetString(KELA_TRADING_LOTS) or "" })
+	return EndTable(control), control.rowCount > 0
 end
 
-function KelaPadUI.ProductMaterialInfoOnInitialize(control)
-	control.SetRawProductPrices = function(productLink, prices, lastControl)
-		local header = PlaceBelow(control:GetNamedChild("Header"), lastControl)
-		SetPriceTableHeader(header)
-		SetTexts(header, {
-			Title = TradingHouse.HasQualities(GetItemLinkItemType(productLink)) and " " or GetString(KELA_PRODUCT),
-			TitleValue = GetItemQualityColor(GetItemLinkDisplayQuality(productLink)):Colorize(zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(productLink))),
-		})
-		lastControl = header
-		for _, provider in ipairs(TABLE_PROVIDERS) do
-			local info = prices[provider.id]
-			if info.Avg ~= 0 then
-				lastControl = AddPriceTableRow(control, "KPUI_ProductMaterialInfoRow", "row"..provider.id, lastControl, provider.name, info)
-			else
-				HideRow(control, "row"..provider.id)
-			end
+local function FillProduct(control, productLink, prices, lastControl)
+	BeginTable(control, lastControl)
+	SetTexts(control.header, {
+		Title = TradingHouse.HasQualities(GetItemLinkItemType(productLink)) and " " or GetString(KELA_PRODUCT),
+		TitleValue = GetItemQualityColor(GetItemLinkDisplayQuality(productLink)):Colorize(zo_strformat(SI_TOOLTIP_ITEM_NAME, GetItemLinkName(productLink))),
+	})
+	for _, provider in ipairs(TABLE_PROVIDERS) do
+		local info = prices[provider.id]
+		if info.Avg ~= 0 then
+			AddPriceRow(control, provider.name, info)
 		end
-		return PlaceBelow(control:GetNamedChild("Footer"), lastControl)
 	end
+	return EndTable(control)
 end
+
+-- What a recipe or a master writ needs
 
 local MAX_COMPONENTS = 7
+local COMPONENT_COLUMNS =
+{
+	left = 2,
+	{ key = "Owned", align = TEXT_ALIGN_LEFT, isDim = true, width = 40,
+		title = zo_iconFormatInheritColor("EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_inventory.dds", 15, 15)
+			..zo_iconFormatInheritColor("esoui/art/icons/servicemappins/servicepin_bank.dds", 15, 15) },
+	{ key = "Item", title = KELA_TRADING_ITEM, align = TEXT_ALIGN_LEFT, isDim = true, gap = 3, fill = true },
+	{ key = "ATT", title = GetString(KELA_TRADING_ITEM).."|cf58585ATT|r", width = 70 },
+	{ key = "TTC", title = GetString(KELA_TRADING_ITEM).."|cf23d8eTTC|r", width = 75 },
+}
 
-function KelaPadUI.CraftingInfoOnInitialize(control)
-	-- components: { itemLink, quantity, price } each, price from ATT (see GetCurrentATTCraftingInfo)
-	control.SetItemPrices = function(components, lastControl)
-		local header = PlaceBelow(control:GetNamedChild("Header"), lastControl)
-		SetTexts(header, {
-			Title = GetString(SI_PROVISIONER_INGREDIENTS_HEADER),
-			Quantity = zo_iconFormatInheritColor("EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_inventory.dds", 15, 15)
-				..zo_iconFormatInheritColor("esoui/art/icons/servicemappins/servicepin_bank.dds", 15, 15),
-			ItemName = GetString(KELA_TRADING_ITEM),
-			CurrencyTTC = GetString(KELA_TRADING_ITEM).."|cf23d8eTTC|r",
-			CurrencyATT = GetString(KELA_TRADING_ITEM).."|cf58585ATT|r",
+-- components: { itemLink, quantity, price } each, price from ATT (see GetCurrentATTCraftingInfo)
+local function FillComponents(control, components, lastControl)
+	BeginTable(control, lastControl)
+	SetTexts(control.header, { Title = GetString(SI_PROVISIONER_INGREDIENTS_HEADER) })
+	local totalATT, totalTTC = 0, 0
+	for index = 1, math.min(#components, MAX_COMPONENTS) do
+		local component = components[index]
+		local quantity = component.quantity
+		local bagCount, bankCount, craftBagCount = GetItemLinkStacks(component.itemLink)
+		local owned = bagCount + bankCount + craftBagCount
+		local isShort = quantity > owned
+
+		local infoTTC = TamrielTradeCentre and TamrielTradeCentrePrice and TamrielTradeCentrePrice:GetPriceInfo(component.itemLink)
+		local priceTTC = infoTTC and infoTTC.Avg and infoTTC.Avg * quantity
+		local priceATT = component.price and component.price * quantity
+		totalTTC = totalTTC + (priceTTC or 0)
+		totalATT = totalATT + (priceATT or 0)
+		local row = AddRow(control, {
+			Owned = (isShort and "|cDC8122" or "|cFFFFFF")..owned.."|r",
+			Item = component.itemLink.." *"..quantity,
+			TTC = priceTTC and FormatNumber(priceTTC) or "N/A",
+			ATT = priceATT and FormatNumber(priceATT) or "N/A",
 		})
-		lastControl = header
-
-		local totalATT, totalTTC = 0, 0
-		local count = math.min(#components, MAX_COMPONENTS)
-		for index = 1, count do
-			local component = components[index]
-			local quantity = component.quantity
-			lastControl = PlaceRow(GetRow(control, "KPUI_CraftingInfoRow", "row"..index), lastControl)
-
-			local bagCount, bankCount, craftBagCount = GetItemLinkStacks(component.itemLink)
-			local owned = bagCount + bankCount + craftBagCount
-			local isShort = quantity > owned
-			lastControl:GetNamedChild("Quantity"):SetFont(isShort and "ZoFontGamepad22" or "ZoFontGamepad20")
-
-			local infoTTC = TamrielTradeCentre and TamrielTradeCentrePrice and TamrielTradeCentrePrice:GetPriceInfo(component.itemLink)
-			local priceTTC = infoTTC and infoTTC.Avg and infoTTC.Avg * quantity
-			local priceATT = component.price and component.price * quantity
-			totalTTC = totalTTC + (priceTTC or 0)
-			totalATT = totalATT + (priceATT or 0)
-			SetTexts(lastControl, {
-				Quantity = (isShort and "|cDC8122" or "|cFFFFFF")..owned.."|r",
-				ItemName = component.itemLink.." *"..quantity,
-				CurrencyTTC = priceTTC and FormatNumber(priceTTC) or "N/A",
-				CurrencyATT = priceATT and FormatNumber(priceATT) or "N/A",
-			})
-		end
-		HideRowsAfter(control, count)
-
-		local footer = PlaceBelow(control:GetNamedChild("Footer"), lastControl)
-		SetTexts(footer, {
-			SummaryLabel = GetString(KELA_TRADING_SUMMARY)..":",
-			SummaryValueTTC = "|cf23d8e"..FormatNumber(totalTTC).."|r",
-			SummaryValueATT = "|cf58585"..FormatNumber(totalATT).."|r",
-		})
-		return footer
+		row.labels.Owned:SetFont(isShort and "ZoFontGamepad22" or TABLE_FONT)
 	end
+	local footer = EndTable(control)
+	SetSummaryRow(control, 1, COMPONENT_COLUMNS, {
+		Item = GetString(KELA_TRADING_SUMMARY)..":",
+		TTC = "|cf23d8e"..FormatNumber(totalTTC).."|r",
+		ATT = "|cf58585"..FormatNumber(totalATT).."|r",
+	})
+	return footer
+end
+
+-- Each kind of table: its columns from left to right, its header's height, and what fills it. `hasTitle`
+-- puts a title line in the header; `titleHeight` puts it above, that high.
+local TABLES =
+{
+	info = { columns = MAIN_COLUMNS, headerHeight = 37, Fill = FillPrices },
+	graph = { headerHeight = 47, Setup = AddGraph, Fill = FillGuildSales, columns =
+	{
+		{ key = "Guild", title = KELA_TRADING_TRADING_GUILD, isDim = true },
+		{ key = "AVGStack", width = 90 },
+		{ key = "AVG", title = KELA_TRADING_AVGPRICE_SHORT, width = 80 },
+		{ key = "Sold", title = KELA_TRADING_SOLD, width = 70 },
+	} },
+	listings = { headerHeight = 97, hasTitle = true, Fill = FillListings, columns =
+	{
+		{ key = "Guild", title = KELA_TRADING_TRADING_GUILD },
+		{ key = "PriceForLot", width = 92 },
+		{ key = "PriceForOne", title = KELA_TRADING_PRICE_TITLE, width = 65 },
+		{ key = "Period", title = KELA_TRADING_PERIOD, width = 110 },
+		{ key = "Result", title = " ", align = TEXT_ALIGN_CENTER, width = 33 },
+	} },
+	quality = { headerHeight = 43, titleHeight = 10, Fill = FillQualities, columns =
+		{ PRICE_COLUMNS.Source, PRICE_COLUMNS.Lots, PRICE_COLUMNS.Amount, PRICE_COLUMNS.Average, PRICE_COLUMNS.Recommended } },
+	guildStat = { headerHeight = 44, Fill = FillGuildStat, columns =
+	{
+		{ key = "Guild", title = KELA_TRADING_TRADING_GUILD, isDim = true },
+		{ key = "Quantity", title = KELA_TRADING_TRADING_QUANTITY, width = 100 },
+		{ key = "Price", title = KELA_TRADING_PRICE_TITLE, width = 100 },
+		{ key = "Ratio", title = KELA_TRADING_TRADING_PROFIT_COEF, width = 60 },
+	} },
+	product = { headerHeight = 97, hasTitle = true, Fill = FillProduct, columns =
+		{ PRICE_COLUMNS.Source, PRICE_COLUMNS.Amount, PRICE_COLUMNS.Lots, PRICE_COLUMNS.Average, PRICE_COLUMNS.Recommended } },
+	components = { headerHeight = 97, hasTitle = true, Fill = FillComponents, columns = COMPONENT_COLUMNS },
+}
+
+-- Creates a table of a kind in a tooltip; control:Fill(...) shows its data.
+function TradingHouse.CreateTable(kind, tooltip)
+	if #MAIN_COLUMNS == 1 then
+		AddSourceColumns()
+	end
+	local definition = TABLES[kind]
+	local control = CreateControl("$(parent)Kela"..kind, tooltip, CT_CONTROL)
+	control.definition, control.Fill = definition, definition.Fill
+	control.rows, control.summary = {}, {}
+	if definition.Setup then
+		definition.Setup(control)
+	end
+	if definition.titleHeight then
+		control.title = AddContainer(control, "Title", definition.titleHeight)
+		AddTitle(control.title)
+	end
+	control.header = AddContainer(control, "Header", definition.headerHeight)
+	control.header:SetAnchor(LEFT)
+	control.header:SetAnchor(RIGHT)
+	if definition.hasTitle then
+		AddTitle(control.header)
+	end
+	AddColumns(control.header, definition.columns, true)
+	control.footer = AddContainer(control, "Footer", 10)
+	control.footer.divider = AddDivider(control.footer)
+	control.footer.divider:SetAnchor(LEFT)
+	control.footer.divider:SetAnchor(RIGHT)
+	return control
 end

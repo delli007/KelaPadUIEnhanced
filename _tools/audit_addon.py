@@ -225,13 +225,8 @@ SETTING_BLOCKS = (
 # so the set can only shrink. Adding a file here is a deliberate exception to
 # the Lua-first rule in AGENTS.md, not a routine step.
 XML_ALLOWLIST = {
-    "kpui_core/kpui_templates.xml",
-    "kpui_core/kpui_tooltip_gamepad.xml",
-    "kpui_core/kpui_settings_gamepad.xml",
-    "kpui_features/tradinghouse/kpui_tradinghouse_gamepad.xml",
     "kpui_features/sets/kpui_sets_list_gamepad.xml",
     "kpui_features/sets/kpui_sets_gamepad.xml",
-    "kpui_features/mainmenu/kpui_main_menu_dashboard.xml",
 }
 CHANGELOG = ROOT / "changelog.txt"
 QUOTED_KELA_GETSTRING = re.compile(r'GetString\(\s*"(KELA_[A-Z0-9_]+)"\s*\)')

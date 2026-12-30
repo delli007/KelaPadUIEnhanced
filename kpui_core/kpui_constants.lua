@@ -103,8 +103,7 @@ KelaPadUI.Const.TextStyles = {
 	ValueTimer 				= { color = KelaPadUI.Const.Colors.COLOR_GOLD },
 }
 
--- Tooltip size. kpui_tradinghouse_gamepad.xml repeats CONTENT_WIDTH as the
--- literal 390 (XML reads only plain globals), so change both together.
+-- Tooltip size.
 KelaPadUI.TooltipSize = {
 	WIDTH = 470, --650
 	CONTENT_WIDTH = 470 - 2 * 40,

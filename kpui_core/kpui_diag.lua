@@ -111,7 +111,7 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("dashboard state", function()
-		local dashboard = Kela_MainMenuDashboard
+		local dashboard = GetControl("Kela_MainMenuDashboard")
 		log("control=%s | hidden=%s | children=%s | sceneShowing=%s",
 			tostring(dashboard ~= nil),
 			tostring(dashboard and dashboard:IsHidden()),
@@ -148,9 +148,9 @@ local function KelaRunDiagnostics()
 	end)
 
 	section("dashboard rows", function()
-		local dashboard = Kela_MainMenuDashboard
+		local dashboard = GetControl("Kela_MainMenuDashboard")
 		if not dashboard then
-			log("Kela_MainMenuDashboard is nil")
+			log("the dashboard is not built")
 			return
 		end
 		local title = dashboard:GetNamedChild("Title")

@@ -54,9 +54,12 @@ Each rule below exists because breaking it shipped a bug or drew an ESOUI review
   `KelaPadUI.Setup*()` function called from `KelaPadUI_OnLoaded`, never when a file loads. Startup
   is eager; do not add lazy loading for sets or trading history.
 - **UI is built in Lua** (`WINDOW_MANAGER:CreateControl`, `CreateControlFromVirtual` for core
-  templates, `ZO_ObjectPool`, `KelaPadUI.Const.TextStyles`). The seven XML files are frozen
-  legacy, and the audit fails on any other. A new virtual template may go in
-  `kpui_core/kpui_templates.xml`.
+  templates, `ZO_ObjectPool`, `KelaPadUI.Const.TextStyles`). Only the Sets browser's two XML files
+  remain, and the audit fails on any other. A list row or dialog that needs a template by name uses
+  one of the game's.
+- **Never initialize a game control a second time** (`CreateControlFromVirtual` already runs the
+  template's own setup). A tooltip set up twice shares its text with every tooltip in the game and
+  empties them all when it is cleared.
 - **Names are shared with every installed add-on:** prefix controls and templates with `Kela` or
   `KPUI_`. When recycling pooled controls, reset anchors, colors and texture coords.
 - **Sizes come from the content,** not from magic offsets.
@@ -157,6 +160,8 @@ lists in that script, each with a reason. Decisions are in `docs/ESOUI_RULES.md`
 - `MigrateSavedVariables` and the old `kpuiSavedVariables` declaration stay.
 - Gamepad UI only; features show information or shorten a path, never automate gameplay.
 - Trading works with any mix of TTC, ATT and Master Merchant, and with none.
+- The larger text sizes: `RedefineTooltipStyles` in `kpui_core/kpui_tooltip_styles.lua` and the
+  `SetFont` calls in the row setups make the game's own text easier to read.
 - Keep the five tooltip types, the `QUAD1*` styles, `GetStyleHeaderLine`, the flattened settings
   list, and the KELAPADUI menu entry directly below Options (do not renumber `ZO_MENU_ENTRIES`).
 

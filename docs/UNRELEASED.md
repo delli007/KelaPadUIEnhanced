@@ -12,5 +12,6 @@ these bullets become the new `changelog.txt` entry and the list is emptied.
 - Trading: the guild sales table in the guild store tooltip no longer goes missing after you look at an item that has none.
 - Trading: the "Price (lot)" heading above your previous listings now shows whenever one of them is a stack, and a crafting part without an ATT price shows N/A instead of an earlier item's price.
 - Trading: the dates of your previous listings and purchases are now in your own time zone; they could be a day off.
+- Trading: the headings in the price tooltips now line up with their columns.
 - Raidificator: sorting the achievements table by release now follows the year shown.
 - Under the hood: small cleanups following the ESOUI review of 3.2.1.

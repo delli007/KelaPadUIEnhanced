@@ -117,7 +117,7 @@ function KelaPadUI.TooltipLayouts.LayoutTradingTooltip(self, currentScene, itemL
 	KelaPadUI.TradingHouseSelectedData = selectedData
 
 	local tooltipInfo = KelaPadUI.GamepadTooltips:GetTooltipInfo(KelaPadUI.TooltipType.TRADING)
-	tooltipInfo.bgType = options.isLeft and KelaPadUI.TooltipBackground.DARK or KelaPadUI.TooltipBackground.NORMAL
+	tooltipInfo.bgType = options.isLeft and GAMEPAD_TOOLTIP_DARK_BG or GAMEPAD_TOOLTIP_NORMAL_BG
 
 	if SCENE_MANAGER:GetCurrentScene():GetName() == "tradingHousePreview_Gamepad" or ITEM_PREVIEW_GAMEPAD:IsInteractionCameraPreviewEnabled() then
 		KelaPadUI.GamepadTooltips:HideTooltip(KelaPadUI.TooltipType.TRADING)
@@ -167,7 +167,7 @@ function KelaPadUI.TooltipLayouts.LayoutTradingTooltip(self, currentScene, itemL
 	lastControl = AddTextSection(self, lastControl, 10, itemName..(purchase and " *" or ""), self:GetStyle("title"))
 
 	if hasGuildStat then
-		lastControl = UseControl("trading", "guildStat", self).SetItemTypeGuildStat(tradeCategory, lastControl)
+		lastControl = UseControl("trading", "guildStat", self):Fill(tradeCategory, lastControl)
 		-- Keep the Sales/Offers table a line below the guild statistics table above it.
 		if prices.hasPrice then
 			lastControl = AddClearLine(self, lastControl)
@@ -185,7 +185,7 @@ function KelaPadUI.TooltipLayouts.LayoutTradingTooltip(self, currentScene, itemL
 	local productLink = IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_PRODUCTION) and TradingHouse.GetProductLink(itemLink)
 	local productPrices = productLink and KelaPadUI.GetItemPrices(productLink)
 	if productPrices and productPrices.hasPrice then
-		lastControl = UseControl("trading", "product", self).SetRawProductPrices(productLink, productPrices, lastControl)
+		lastControl = UseControl("trading", "product", self):Fill(productLink, productPrices, lastControl)
 	else
 		HideControls("trading", "product")
 	end
@@ -193,7 +193,7 @@ function KelaPadUI.TooltipLayouts.LayoutTradingTooltip(self, currentScene, itemL
 	-- What a recipe or a master writ needs. Check the setting first: the lookup queries ATT for every part.
 	local components = IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_COMPONENTS) and KelaPadUI.GetCurrentATTCraftingInfo(itemLink)
 	if components then
-		lastControl = UseControl("trading", "components", self).SetItemPrices(components, lastControl)
+		lastControl = UseControl("trading", "components", self):Fill(components, lastControl)
 	else
 		HideControls("trading", "components")
 	end

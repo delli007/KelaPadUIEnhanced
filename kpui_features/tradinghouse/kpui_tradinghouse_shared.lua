@@ -148,25 +148,15 @@ local function AddClearLine(tooltip, lastControl, offsetY)
 end
 TradingHouse.AddClearLine = AddClearLine
 
--- The custom controls of each surface (trading, source, result, creation, enchanting, alchemy,
--- provisioner), created on first use.
-local TEMPLATES =
-{
-	info = "KPUI_MainInfo",
-	graph = "KPUI_Graph",
-	listings = "KPUI_PreviousListings",
-	quality = "KPUI_OtherQualityInfo",
-	guildStat = "KPUI_ItemTypeGuildStat",
-	product = "KPUI_ProductMaterialInfo",
-	components = "KPUI_CraftingInfo",
-}
+-- The tables of each surface (trading, source, result, creation, enchanting, alchemy, provisioner),
+-- created on first use.
 local surfaceControls = {}
 
 local function UseControl(surface, kind, tooltip)
 	surfaceControls[surface] = surfaceControls[surface] or {}
 	local control = surfaceControls[surface][kind]
 	if not control then
-		control = CreateControlFromVirtual("$(parent)Kela"..kind, tooltip, TEMPLATES[kind])
+		control = TradingHouse.CreateTable(kind, tooltip)
 		surfaceControls[surface][kind] = control
 	end
 	control:SetHidden(false)
@@ -193,7 +183,7 @@ local function SetGraph(control, lastControl, itemLink, prices, stackCount)
 	PlaceBelow(control, lastControl, 10, KPUI_GRAPH_GAP)
 	KelaPadUI.UpdateATTGraph(itemLink, control, prices)
 	local vouchers = prices.ATT.Vouchers
-	local graphBottom = control.SetGuildSalesInfo(prices.ATT, vouchers ~= 0 and vouchers or stackCount, control)
+	local graphBottom = control:Fill(prices.ATT, vouchers ~= 0 and vouchers or stackCount)
 	if not control.kelaBottomGap then
 		control.kelaBottomGap = WINDOW_MANAGER:CreateControl("$(parent)BottomGap", control, CT_CONTROL)
 		control.kelaBottomGap:SetHeight(KPUI_GRAPH_BOTTOM_GAP)
@@ -210,7 +200,7 @@ function TradingHouse.AddPriceSections(surface, tooltip, lastControl, itemLink, 
 	HideControls(surface, "graph")
 	if prices.hasPrice then
 		local info = PlaceBelow(UseControl(surface, "info", tooltip), lastControl, 0, 15)
-		lastControl, dealText = info.SetItemInfo(prices, options.scene, options.selectedData, stackCount)
+		lastControl, dealText = info:Fill(prices, options.scene, options.selectedData, stackCount)
 		lastControl = AddClearLine(tooltip, lastControl)
 		if ArkadiusTradeTools and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_ATTINFO) then
 			lastControl = SetGraph(UseControl(surface, "graph", tooltip), lastControl, itemLink, prices, stackCount)
@@ -227,7 +217,7 @@ function TradingHouse.AddPriceSections(surface, tooltip, lastControl, itemLink, 
 
 	local listings = KelaPadUI.GetItemLinkListingTable(itemLink)
 	if next(listings) and IsKPUITradingHouseSettingEnabled(KelaPadUI.Setting.PANEL_TRADE_TOOLTIP_LISTINGS) then
-		lastControl = UseControl(surface, "listings", tooltip).SetPreviousListings(listings, lastControl)
+		lastControl = UseControl(surface, "listings", tooltip):Fill(listings, lastControl)
 		lastControl = AddClearLine(tooltip, lastControl, -15)
 	else
 		HideControls(surface, "listings")
@@ -238,7 +228,7 @@ function TradingHouse.AddPriceSections(surface, tooltip, lastControl, itemLink, 
 		local links = GetQualityLinks(itemLink)
 		if next(links) then
 			lastControl = AddClearLine(tooltip, lastControl, 15)
-			lastControl, hasRows = UseControl(surface, "quality", tooltip).SetOtherQualityPrices(itemLink, links, lastControl)
+			lastControl, hasRows = UseControl(surface, "quality", tooltip):Fill(itemLink, links, lastControl)
 		end
 	end
 	if hasRows then

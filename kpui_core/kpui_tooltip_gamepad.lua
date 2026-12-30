@@ -1,6 +1,7 @@
 local KelaPadUI = KelaPadUI
 
-local KPUI_GamepadTooltip = {}
+-- The game's tooltip class, with tooltips, backgrounds and layouts of our own.
+local KPUI_GamepadTooltip = setmetatable({}, { __index = ZO_GamepadTooltip })
 local colors = KelaPadUI.Const.Colors
 
 -- The add-on's own layout functions, called as Layout...(tooltip, ...) with the tooltip to
@@ -73,58 +74,56 @@ KelaPadUI.TooltipType = {
     LEFT_DIALOG = "KPUI_GAMEPAD_LEFT_DIALOG_TOOLTIP",
 }
 
-KelaPadUI.TooltipBackground = {
-    NORMAL = 1,
-    DARK = 2,
-}
-
 -- Not a layout name, so it is a real method: it clears the tooltip control itself.
 function KPUI_GamepadTooltip:ClearLines(tooltipType)
     self.currentLayoutFunctionName = "ClearLines"
     return LayoutFunction(self, tooltipType)
 end
 
-function KPUI_GamepadTooltip:New(...)
-    local gamepadTooltip = {}
-    setmetatable(gamepadTooltip, self.metaTable)
-    gamepadTooltip:Initialize(...)
-    return gamepadTooltip
+local function CreateTooltipWindow(name, drawTier)
+    local window = CreateTopLevelWindow(name)
+    window:SetAnchorFill(GuiRoot)
+    window:SetDrawTier(drawTier)
+    return window
 end
 
-function KPUI_GamepadTooltip:Initialize(control, dialogControl)
-    self.control = control
-    self.dialogControl = dialogControl
+function KPUI_GamepadTooltip:Initialize()
     self.tooltips = {}
 
-    local AUTO_SHOW_BG = true
-    self:InitializeTooltip(KelaPadUI.TooltipType.RIGHT, self.control, "Right", AUTO_SHOW_BG, LEFT)
-    self:InitializeTooltip(KelaPadUI.TooltipType.TRADING, self.control, "Trading", AUTO_SHOW_BG, RIGHT)
-    self:InitializeTooltip(KelaPadUI.TooltipType.COMPARE, self.control, "Compare", AUTO_SHOW_BG, LEFT)
-    self:InitializeTooltip(KelaPadUI.TooltipType.COMPARE2, self.control, "Compare2", AUTO_SHOW_BG, LEFT)
-    self:InitializeTooltip(KelaPadUI.TooltipType.LEFT_DIALOG, self.dialogControl, "Left", AUTO_SHOW_BG, RIGHT)
+    -- Above the dialogs, for the tooltip that stands next to one.
+    local dialogWindow = CreateTooltipWindow("KPUI_GamepadDialogTooltipTopLevel", DT_HIGH)
+    local window = CreateTooltipWindow("KPUI_GamepadTooltipTopLevel", DT_MEDIUM)
+    self:InitializeTooltip(KelaPadUI.TooltipType.RIGHT, window, "Right", 4, GAMEPAD_TOOLTIP_NORMAL_BG, LEFT)
+    self:InitializeTooltip(KelaPadUI.TooltipType.TRADING, window, "Trading", 4, GAMEPAD_TOOLTIP_NORMAL_BG, RIGHT)
+    self:InitializeTooltip(KelaPadUI.TooltipType.COMPARE, window, "Compare", 4, GAMEPAD_TOOLTIP_DARK_BG, LEFT)
+    self:InitializeTooltip(KelaPadUI.TooltipType.COMPARE2, window, "Compare2", 4, GAMEPAD_TOOLTIP_DARK_BG, LEFT)
+    self:InitializeTooltip(KelaPadUI.TooltipType.LEFT_DIALOG, dialogWindow, "Left", 2, GAMEPAD_TOOLTIP_DARK_BG, RIGHT)
 end
 
-function KPUI_GamepadTooltip:InitializeTooltip(tooltipType, baseControl, prefix, autoShowBg, scrollIndicatorSide)
-    local control = baseControl:GetNamedChild(prefix.."Tooltip")
-    local bgControl = baseControl:GetNamedChild(prefix.."TooltipBg")
-    local darkBgControl = baseControl:GetNamedChild(prefix.."TooltipDarkBg")
+-- `layers`: the background is drawn once for each name, so two make a darker one.
+local function CreateBackground(tooltipControl, suffix, quadrant, layers)
+    local background = CreateControl(tooltipControl:GetName()..suffix, tooltipControl:GetParent(), CT_CONTROL)
+    background:SetHidden(true)
+    background:SetAnchorFill(tooltipControl)
+    for _, layer in ipairs(layers) do
+        CreateControlFromVirtual("$(parent)"..layer, background, "ZO_SharedGamepadNavQuadrant_"..quadrant.."_Background_Template")
+    end
+    return background, ZO_FadeSceneFragment:New(background, true)
+end
 
-    local container = control:GetNamedChild("Container")
-    container.tip = container:GetNamedChild("Tip")
-    container.tip.initialized = false
-    control.container = container
+-- Replaces the game's version, which looks its controls up by name and stores fragments in globals.
+function KPUI_GamepadTooltip:InitializeTooltip(tooltipType, window, prefix, quadrant, bgType, scrollIndicatorSide)
+    local control = CreateControlFromVirtual("$(parent)"..prefix.."Tooltip", window, "ZO_GamepadGrid_NavQuadrant_"..quadrant.."_Anchors")
+    control:SetHidden(true)
+    control.container = CreateControlFromVirtual("$(parent)Container", control, "ZO_GamepadGrid_NavQuadrant_ContainerAnchors")
+    local tip = CreateControlFromVirtual("$(parent)Tip", control.container, "ZO_ScrollTooltip_Gamepad")
+    tip:SetAnchorFill(control.container)
+    tip:SetDrawTier(DT_MEDIUM)
+    tip.initialized = false
+    control.container.tip = tip
 
-    local bgFragment = ZO_FadeSceneFragment:New(bgControl, true)
-    bgControl:SetAnchorFill(control)
-
-    local darkBgFragment = ZO_FadeSceneFragment:New(darkBgControl, true)
-    darkBgControl:SetAnchorFill(control)
-
-    local needBG = KelaPadUI.TooltipBackground.NORMAL
-    if tooltipType == KelaPadUI.TooltipType.LEFT_DIALOG then needBG = KelaPadUI.TooltipBackground.DARK end
-    if tooltipType == KelaPadUI.TooltipType.COMPARE then needBG = KelaPadUI.TooltipBackground.DARK end
-    if tooltipType == KelaPadUI.TooltipType.COMPARE2 then needBG = KelaPadUI.TooltipBackground.DARK end
-
+    local bgControl, bgFragment = CreateBackground(control, "Bg", quadrant, { "Bg" })
+    local darkBgControl, darkBgFragment = CreateBackground(control, "DarkBg", quadrant, { "Bg", "Darkener" })
     self.tooltips[tooltipType] =
     {
         control = control,
@@ -133,95 +132,23 @@ function KPUI_GamepadTooltip:InitializeTooltip(tooltipType, baseControl, prefix,
         fragment = ZO_FadeSceneFragment:New(control, true),
         bgFragment = bgFragment,
         darkBgFragment = darkBgFragment,
-        autoShowBg = autoShowBg,
-        defaultAutoShowBg = autoShowBg,
-        bgType = needBG,
+        autoShowBg = true,
+        bgType = bgType,
         resetScroll = true,
-        scrollIndicatorSide = scrollIndicatorSide,
     }
-
     self:SetScrollIndicatorSide(tooltipType, scrollIndicatorSide)
 end
-
 
 function KPUI_GamepadTooltip:HideTooltip(tooltipType)
 	SCENE_MANAGER:RemoveFragment(self:GetTooltipFragment(tooltipType))
 	SCENE_MANAGER:RemoveFragment(self:GetTooltipBgFragment(tooltipType))
 end
---Set retainFragment to true if you intend to re-layout this tooltip immediately after calling ClearTooltip
---This saves us the performance cost of removing the fragment just to add it right back in again
---Particularly when done in an update loop
-function KPUI_GamepadTooltip:ClearTooltip(tooltipType, retainFragment)
-	
-	local tooltipContainer = self:GetTooltipContainer(tooltipType)
-    if tooltipContainer then
-        local tooltipContainerTip = self:GetAndInitializeTooltipContainerTip(tooltipType)
 
-        local tooltipInfo = self:GetTooltipInfo(tooltipType)
-        tooltipContainerTip:ClearLines(tooltipInfo.resetScroll)
-        if not retainFragment then
-            SCENE_MANAGER:RemoveFragment(self:GetTooltipFragment(tooltipType))
-            if self:DoesAutoShowTooltipBg(tooltipType) then
-                SCENE_MANAGER:RemoveFragment(self:GetTooltipBgFragment(tooltipType))
-            end
-        end
-    end
+-- The game's ClearTooltip calls this; these tooltips have no status label.
+function KPUI_GamepadTooltip:ClearStatusLabel()
 end
 
-
-function KPUI_GamepadTooltip:SetScrollIndicatorSide(tooltipType, side)
-    local tooltipContainer = self:GetTooltipContainer(tooltipType)
-    if tooltipContainer then
-        local tooltipInfo = self:GetTooltipInfo(tooltipType)
-        local scrollIndicator = tooltipContainer.tip:GetNamedChild("ScrollIndicator")
-        ZO_Scroll_Gamepad_SetScrollIndicatorSide(scrollIndicator, tooltipInfo.bgControl, side)
-    end
-end
-
-
-function KPUI_GamepadTooltip:GetTooltipContainer(tooltipType)
-    return self:GetTooltipInfo(tooltipType).control.container
-end
-
-function KPUI_GamepadTooltip:GetAndInitializeTooltipContainerTip(tooltipType)
-    local tooltipContainer = self:GetTooltipContainer(tooltipType)
-
-    if tooltipContainer then
-        local tooltipContainerTip = tooltipContainer.tip
-        if tooltipContainerTip.initialized == false then
-            tooltipContainerTip.initialized = true
-            ZO_ScrollTooltip_Gamepad:Initialize(tooltipContainerTip, ZO_TOOLTIP_STYLES)
-        end
-        return tooltipContainerTip
-    end
-end
-
-function KPUI_GamepadTooltip:GetTooltipFragment(tooltipType)
-    return self:GetTooltipInfo(tooltipType).fragment
-end
-
-function KPUI_GamepadTooltip:GetTooltipBgFragment(tooltipType)
-    local info = self:GetTooltipInfo(tooltipType)
-    if info.bgType == KelaPadUI.TooltipBackground.NORMAL then
-        return info.bgFragment
-    elseif info.bgType == KelaPadUI.TooltipBackground.DARK then
-        return info.darkBgFragment
-    end
-end
-
-
-function KPUI_GamepadTooltip:DoesAutoShowTooltipBg(tooltipType)
-    return self:GetTooltipInfo(tooltipType).autoShowBg
-end
-
-function KPUI_GamepadTooltip:GetTooltipInfo(tooltipType)
-    return self.tooltips[tooltipType]
-end
-
--- Called by name from the <OnInitialized> body in kpui_tooltip_gamepad.xml.
-function KelaPadUI.GamepadTooltipOnInitialized(control, dialogControl)
-    KelaPadUI.GamepadTooltips = KPUI_GamepadTooltip:New(control, dialogControl)
-end
+KelaPadUI.GamepadTooltips = KPUI_GamepadTooltip:New()
 
 
 function KelaPadUI.TooltipLayouts.LayoutDescriptionTooltip(self, title, desc)

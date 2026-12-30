@@ -474,9 +474,9 @@ function Kela_Sets_List:CreateMapPinRows(dialog)
 		local icon = GetAllianceSymbolIcon(KelaPadUI.GetAlliance(zoneID))
 		rows[#rows + 1] =
 		{
-			template = "Kela_GamepadFullWidthLabelEntryTemplate",
+			template = "ZO_GamepadFullWidthLeftLabelEntryTemplate",
 			header = firstRow and GetString(KELA_SETS_DIALOG_ZONES) or nil,
-			headerTemplate = firstRow and "Kela_GamepadMenuEntryFullWidthHeaderTemplate" or nil,
+			headerTemplate = "ZO_GamepadMenuEntryFullWidthHeaderTemplate",
 			templateData =
 			{
 				mapIndex = mapIndex,
@@ -586,7 +586,9 @@ function Kela_Sets_List:BuildSetsObtainableItemsData(dialog)
 
 	local listItem = 
     {
-        template = "Kela_GamepadFullWidthLabelEntryTemplate",
+        template = "ZO_GamepadFullWidthLeftLabelEntryTemplate",
+        -- A dialog keeps the header template of the first row that uses a row template: this one.
+        headerTemplate = "ZO_GamepadMenuEntryFullWidthHeaderTemplate",
         templateData = 
 		{
 			text = GetString(KELA_SETS_DIALOG_SEND).." "..zo_iconFormat("EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_textChat.dds", 44, 44),

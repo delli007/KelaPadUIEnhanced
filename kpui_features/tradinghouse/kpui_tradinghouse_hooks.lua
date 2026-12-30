@@ -62,7 +62,9 @@ local function SetUpStation(surface, resultTooltip, creationScene)
 		return false
 	end
 	SetTooltipStyles(resultTooltip)
-	stationTooltips[surface] = CreateControlFromVirtual("$(parent)TradingTip", resultTooltip, "KPUI_CraftingTooltip")
+	-- The template sets the tooltip up. Never do it a second time: the tooltip would then share the game's
+	-- section pools, and clearing it would empty every other tooltip.
+	stationTooltips[surface] = CreateControlFromVirtual("$(parent)TradingTip", resultTooltip, "ZO_CraftingTooltip_Gamepad")
 	stationTooltips[surface]:SetHidden(true)
 	creationScene:RegisterCallback("StateChange", function(oldState, newState)
 		if newState == SCENE_HIDDEN then
@@ -73,6 +75,8 @@ local function SetUpStation(surface, resultTooltip, creationScene)
 end
 
 local function ShowStationPrices(surface, itemLink, options)
+	-- The template's height limit is for a tooltip above an ingredients bar; this one fits all stations.
+	ZO_GamepadSmithingImprovement_TooltipScreenResizeHandler(stationTooltips[surface])
 	LayoutStationPrices(surface, stationTooltips[surface], itemLink, options)
 	stationTooltips[surface]:SetHidden(false)
 end
@@ -291,15 +295,27 @@ end
 
 -- A label and value on the create-listing screen, created on first use; hidden without a value.
 local listingRows = {}
+local function AddListingLabel(row, name, point, font, color)
+	local label = CreateControl("$(parent)"..name, row, CT_LABEL)
+	label:SetFont(font)
+	label:SetColor(color:UnpackRGBA())
+	label:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+	label:SetAnchor(point)
+	return label
+end
 local function SetListingRow(name, container, offsetY, label, value)
 	if value and not listingRows[name] then
-		listingRows[name] = CreateControlFromVirtual("$(parent)"..name, container, "KPUI_LabelValue")
+		local newRow = CreateControl("$(parent)"..name, container, CT_CONTROL)
+		newRow.label = AddListingLabel(newRow, "Label", LEFT, "ZoFontGamepad27", ZO_NORMAL_TEXT)
+		newRow.label:SetModifyTextType(MODIFY_TEXT_TYPE_UPPERCASE)
+		newRow.value = AddListingLabel(newRow, "Value", RIGHT, "ZoFontGamepad42", ZO_SELECTED_TEXT)
+		listingRows[name] = newRow
 	end
 	local row = listingRows[name]
 	if value then
 		TradingHouse.PlaceBelow(row, container:GetNamedChild("Rail"), 0, offsetY)
-		row:GetNamedChild("Label"):SetText(GetString(label))
-		row:GetNamedChild("Value"):SetText(value)
+		row.label:SetText(GetString(label))
+		row.value:SetText(value)
 	elseif row then
 		row:SetHidden(true)
 	end
@@ -756,7 +772,6 @@ function KelaPadUI.SetupTradingHouse()
 	SecurePostHook(ZO_GamepadStoreManager, "OnStateChanged", InstallOnShowing(InstallStoreHooks))
 
 	if ArkadiusTradeTools then
-		local KPUI_SelectorContainer
 		-- The ATT analysis-period selector extends the core guild dialog.
 		-- Without ATT, leave the core TRADING_HOUSE_CHANGE_ACTIVE_GUILD untouched.
 		local function SetupTradingHouseGuildItem(control, data, ...)
@@ -814,16 +829,10 @@ function KelaPadUI.SetupTradingHouse()
 				local label = control.label
 				label:SetFont("ZoFontGamepad34")
 
-				if not KPUI_SelectorContainer then KPUI_SelectorContainer = CreateControlFromVirtual("$(parent)KPUI_SelectorContainer", dialog, "KPUI_SelectorContainer") end
-				KelaPadUI.selectorContainer = KPUI_SelectorContainer
-				KelaPadUI.selectorContainer:ClearAnchors()
-				KelaPadUI.selectorContainer:SetAnchor(TOPLEFT, control, TOPRIGHT, 0, 0)
-				KelaPadUI.selectorContainer:SetAnchor(BOTTOMLEFT, control, BOTTOMRIGHT, 0, 0)			
-				KelaPadUI.selectorContainer:SetHidden(false)			
 				-- One selector for the session: a new one per row setup left an active
 				-- selector registered with directional input when the row was rebuilt.
 				if not KelaPadUI.selector then
-					KelaPadUI.selector = ZO_CurrencySelector_Gamepad:New(KPUI_SelectorContainer:GetNamedChild("Selector"))
+					KelaPadUI.selector = ZO_CurrencySelector_Gamepad:New(CreateControlFromVirtual("KelaPeriodSelector", dialog, "ZO_GamepadCurrencySelectorTemplate"))
 					KelaPadUI.selector:SetClampValues(true)
 					KelaPadUI.selector:SetMaxValue(30)
 				end
@@ -840,7 +849,6 @@ function KelaPadUI.SetupTradingHouse()
 			end
 			local function callbackRow(dialog)
 				KelaPadUI.selector:SetValue(KelaPadUI.GetATTAnalysisPeriod())
-				KelaPadUI.selectorContainer:SetHidden(false)
 				KelaPadUI.selector.control:SetHidden(false)
 				local targetControl = dialog.entryList:GetTargetControl()
 				KelaPadUI.selector:Activate()
@@ -848,9 +856,9 @@ function KelaPadUI.SetupTradingHouse()
 			end
 			local KelaOptionsPeriod = 
 			{
-				template = "Kela_GamepadFullWidthLabelEntryTemplate",
+				template = "ZO_GamepadFullWidthLeftLabelEntryTemplate",
 				header = GetString(KELA_MAINMENU_TITLE),
-				headerTemplate = "Kela_GamepadMenuEntryFullWidthHeaderTemplate",
+				headerTemplate = "ZO_GamepadMenuEntryFullWidthHeaderTemplate",
 				templateData =
 				{
 					text = GetString(KELA_SETTINGS_TRADE_ATTGRAPH_PERIOD),
