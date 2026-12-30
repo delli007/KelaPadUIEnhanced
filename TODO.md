@@ -5,5 +5,4 @@ and remove it here.
 
 ## Open work
 
-- Shorten the set dialog in `kpui_features/sets/kpui_sets_gamepad.lua` (`SetDialog`): its item rows
-  still use one multi-select dropdown for each kind of item.
+None.

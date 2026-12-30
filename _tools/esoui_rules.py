@@ -142,7 +142,9 @@ HOOK_CALL = re.compile(r"\b(SecurePostHook|ZO_PreHook|ZO_PostHook)\(\s*([A-Z][A-
 REGISTER_CALL = re.compile(r"RegisterForEvent\(\s*([^,]+?)\s*,\s*(EVENT_[A-Z0-9_]+)")
 FILTER_CALL = re.compile(r"AddFilterForEvent\(\s*([^,]+?)\s*,\s*(EVENT_[A-Z0-9_]+)")
 CHAT_CALL = re.compile(r"(?:^|[^\w.:])d\(|CHAT_SYSTEM:AddMessage\(|CHAT_ROUTER:AddSystemMessage\(")
-CHAT_SEND = re.compile(r"\b(?:StartChatInput|SendChatMessage|ExecuteChatCommand)\b")
+# What sends a message. StartChatInput is not here: it opens the chat box with a text, and the player sends it.
+CHAT_SEND = re.compile(r"\b(?:AutoSendChatInput|AutoSendTextEntry|SubmitTextEntry|ZO_ChatSystem_SubmitChat|"
+                       r"ZO_LinkHandler_InsertLinkAndSubmit|SendChatMessage|ExecuteChatCommand)\b")
 
 # Account-wide saved variables, with the reason each one is shared across
 # characters and servers on purpose (docs/ESOUI_RULES.md, "On purpose").

@@ -15,18 +15,6 @@ SafeAddString(SI_ITEM_FORMAT_STR_SET_NAME, "<<1>> (<<2>>/<<3>>)", 6)
 -- The browser, created the first time it is shown.
 local browser
 
--- The base UI keeps this as a file-local constant.
-local FORCE_FULL_DURABILITY = true
-
-local KELA_SETS_DIALOG_ITEM_WEAPON = 1
-local KELA_SETS_DIALOG_ITEM_LIGHTARMOR = 2
-local KELA_SETS_DIALOG_ITEM_MEDIUMARMOR = 3
-local KELA_SETS_DIALOG_ITEM_HEAVYARMOR = 4
-local KELA_SETS_DIALOG_ITEM_JEWELRY = 5
-local KELA_SETS_DIALOG_ITEM_UNIQUE = 6
--- The dialog's item dropdowns in the order they are listed.
-local SETS_DIALOG_BASIC_TYPES = { KELA_SETS_DIALOG_ITEM_WEAPON, KELA_SETS_DIALOG_ITEM_LIGHTARMOR, KELA_SETS_DIALOG_ITEM_MEDIUMARMOR, KELA_SETS_DIALOG_ITEM_HEAVYARMOR, KELA_SETS_DIALOG_ITEM_JEWELRY, KELA_SETS_DIALOG_ITEM_UNIQUE }
-
 -- Colors for the Set Type column. A LibSets set type that is not listed keeps the label's own color.
 local SET_TYPE_COLORS = {
 	[LIBSETS_SETTYPE_ARENA] = colors.COLOR_ORANGE,
@@ -62,23 +50,31 @@ local SET_ARMOR_SLOTS = { EQUIP_TYPE_CHEST, EQUIP_TYPE_FEET, EQUIP_TYPE_HAND, EQ
 local SET_WEAPON_SLOTS = { EQUIP_TYPE_ONE_HAND, EQUIP_TYPE_TWO_HAND }
 local SET_JEWELRY_SLOTS = { EQUIP_TYPE_NECK, EQUIP_TYPE_RING }
 
--- The set dialog's item dropdowns list weapons and worn items in these orders.
-local DIALOG_WEAPON_ORDER = {
-	WEAPONTYPE_SHIELD,
-	WEAPONTYPE_FIRE_STAFF,
-	WEAPONTYPE_FROST_STAFF,
-	WEAPONTYPE_LIGHTNING_STAFF,
-	WEAPONTYPE_HEALING_STAFF,
-	WEAPONTYPE_BOW,
-	WEAPONTYPE_DAGGER,
-	WEAPONTYPE_AXE,
-	WEAPONTYPE_HAMMER,
-	WEAPONTYPE_SWORD,
-	WEAPONTYPE_TWO_HANDED_AXE,
-	WEAPONTYPE_TWO_HANDED_HAMMER,
-	WEAPONTYPE_TWO_HANDED_SWORD,
+-- The set dialog's item dropdowns, in the order they are listed. KELA_SETS_METADATAATTRIBUTE<n> names each.
+local ITEM_GROUP = { WEAPON = 1, LIGHT = 2, MEDIUM = 3, HEAVY = 4, JEWELRY = 5, NAMED = 6 }
+local ITEM_GROUP_COUNT = 6
+-- Jewelry is armor of no type.
+local ITEM_GROUP_BY_ARMOR_TYPE = {
+	[ARMORTYPE_NONE] = ITEM_GROUP.JEWELRY,
+	[ARMORTYPE_LIGHT] = ITEM_GROUP.LIGHT,
+	[ARMORTYPE_MEDIUM] = ITEM_GROUP.MEDIUM,
+	[ARMORTYPE_HEAVY] = ITEM_GROUP.HEAVY,
 }
-local DIALOG_ARMOR_ORDER = {
+-- The kinds of item, in the order a dropdown lists them, with the slot each is compared in.
+local ITEM_KINDS = {
+	{ weaponType = WEAPONTYPE_SHIELD, equipSlot = EQUIP_SLOT_OFF_HAND },
+	{ weaponType = WEAPONTYPE_FIRE_STAFF, equipSlot = EQUIP_SLOT_MAIN_HAND },
+	{ weaponType = WEAPONTYPE_FROST_STAFF, equipSlot = EQUIP_SLOT_MAIN_HAND },
+	{ weaponType = WEAPONTYPE_LIGHTNING_STAFF, equipSlot = EQUIP_SLOT_MAIN_HAND },
+	{ weaponType = WEAPONTYPE_HEALING_STAFF, equipSlot = EQUIP_SLOT_MAIN_HAND },
+	{ weaponType = WEAPONTYPE_BOW, equipSlot = EQUIP_SLOT_MAIN_HAND },
+	{ weaponType = WEAPONTYPE_DAGGER, equipSlot = EQUIP_SLOT_MAIN_HAND },
+	{ weaponType = WEAPONTYPE_AXE, equipSlot = EQUIP_SLOT_MAIN_HAND },
+	{ weaponType = WEAPONTYPE_HAMMER, equipSlot = EQUIP_SLOT_MAIN_HAND },
+	{ weaponType = WEAPONTYPE_SWORD, equipSlot = EQUIP_SLOT_MAIN_HAND },
+	{ weaponType = WEAPONTYPE_TWO_HANDED_AXE, equipSlot = EQUIP_SLOT_MAIN_HAND },
+	{ weaponType = WEAPONTYPE_TWO_HANDED_HAMMER, equipSlot = EQUIP_SLOT_MAIN_HAND },
+	{ weaponType = WEAPONTYPE_TWO_HANDED_SWORD, equipSlot = EQUIP_SLOT_MAIN_HAND },
 	{ equipType = EQUIP_TYPE_HEAD, equipSlot = EQUIP_SLOT_HEAD },
 	{ equipType = EQUIP_TYPE_CHEST, equipSlot = EQUIP_SLOT_CHEST },
 	{ equipType = EQUIP_TYPE_SHOULDERS, equipSlot = EQUIP_SLOT_SHOULDERS },
@@ -88,13 +84,6 @@ local DIALOG_ARMOR_ORDER = {
 	{ equipType = EQUIP_TYPE_FEET, equipSlot = EQUIP_SLOT_FEET },
 	{ equipType = EQUIP_TYPE_NECK, equipSlot = EQUIP_SLOT_NECK },
 	{ equipType = EQUIP_TYPE_RING, equipSlot = EQUIP_SLOT_RING1 },
-}
--- The dropdown each armor type goes in. Jewelry is armor of no type.
-local DIALOG_ITEM_BY_ARMOR_TYPE = {
-	[ARMORTYPE_NONE] = KELA_SETS_DIALOG_ITEM_JEWELRY,
-	[ARMORTYPE_LIGHT] = KELA_SETS_DIALOG_ITEM_LIGHTARMOR,
-	[ARMORTYPE_MEDIUM] = KELA_SETS_DIALOG_ITEM_MEDIUMARMOR,
-	[ARMORTYPE_HEAVY] = KELA_SETS_DIALOG_ITEM_HEAVYARMOR,
 }
 -- Possible-bonus filter groups. 1-6 keep their original numbers; 7-10 were
 -- added later. KELA_SETSBONUSGROUP<n> is each group's label.
@@ -407,17 +396,20 @@ end
 -- The dialog of one set
 -- ---------------------------------------------------------------------------
 
-local SetDialog = {}
+local FIRST_QUALITY, LAST_QUALITY = ITEM_DISPLAY_QUALITY_MAGIC, ITEM_DISPLAY_QUALITY_LEGENDARY
+-- A set item's link takes its quality as a subtype: this plus the quality.
+local QUALITY_SUBTYPE_OFFSET = 365
 
-local function SetupDialogRow(control, data, ...)
-	ZO_SharedGamepadEntry_OnSetup(control, data, ...)
-	control.label:SetFont("ZoFontGamepad34")
-end
+local SetDialog = { quality = ITEM_DISPLAY_QUALITY_ARTIFACT }
 
 local function ClearDialogTooltips()
 	KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.LEFT_DIALOG)
 	KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE)
 	KelaPadUI.GamepadTooltips:ClearTooltip(KelaPadUI.TooltipType.COMPARE2)
+end
+
+local function CloseDialog()
+	ZO_Dialogs_ReleaseDialogOnButtonPress(SET_DIALOG)
 end
 
 -- Pans the world map to a set's location without touching the core pin
@@ -463,437 +455,359 @@ end
 
 function SetDialog:Show(set)
 	self.set = set
-	self.mapTarget = nil
+	self.mapPlace = nil
+	self.chatText = nil
+	self.openDropdown = nil
 	browser:ShowDetails(nil)
 	ZO_Dialogs_ShowPlatformDialog(SET_DIALOG)
 end
 
 -- Runs when the dialog is gone and the keybinds below it are back, however it was closed.
 function SetDialog:OnFinished()
-	if self.mapTarget then
-		ShowOnMap(self.mapTarget)
-	elseif browser:IsShowing() then
+	ClearDialogTooltips()
+	if self.mapPlace then
+		ShowOnMap(self.mapPlace)
+		return
+	end
+	if browser:IsShowing() then
 		browser:ShowDetails(self.set)
 	end
-end
-
-function SetDialog:CreateMapPinRows(dialog)
-	local data = self.set
-	if not data.canTeleport then return end
-
-	local rows = dialog.info.parametricList
-	local firstRow = true
-
-	local function SelectPlace(dialog)
-		self.mapTarget = dialog.entryList:GetTargetData()
-		dialog.info.blockDialogReleaseOnPress = false
-	end
-
-	-- A row that opens the map at a wayshrine (nodeIndex) or at a place by its name (pinName).
-	local function AddRow(zoneID, text, mapIndex, nodeIndex, pinName)
-		local icon = GetAllianceSymbolIcon(KelaPadUI.GetAlliance(zoneID))
-		rows[#rows + 1] =
-		{
-			template = "ZO_GamepadFullWidthLeftLabelEntryTemplate",
-			header = firstRow and GetString(KELA_SETS_DIALOG_ZONES) or nil,
-			headerTemplate = "ZO_GamepadMenuEntryFullWidthHeaderTemplate",
-			templateData =
-			{
-				mapIndex = mapIndex,
-				nodeIndex = nodeIndex,
-				pinName = pinName,
-				text = icon and zo_iconFormat(icon, 44, 44).." "..text or text,
-				setup = SetupDialogRow,
-				callback = SelectPlace,
-			},
-		}
-		firstRow = false
-	end
-
-	-- LibSets lists the same place several times: one row for each wayshrine or zone.
-	local isListed = {}
-	if data.setWayshrinesTrue then
-		for _, nodeIndex in ipairs(data.setWayshrines) do
-			local zoneID = LibSets.GetWayshrinesZoneId(nodeIndex)
-			local mapIndex = zoneID and GetMapIndexByZoneId(zoneID)
-			if mapIndex and not isListed[nodeIndex] then
-				local wayshrineName = select(2, GetFastTravelNodeInfo(nodeIndex))
-				AddRow(zoneID, LibSets.GetZoneName(zoneID)..": "..wayshrineName, mapIndex, nodeIndex)
-				isListed[nodeIndex] = true
-			end
-		end
-	elseif data.setZoneIds then
-		for _, placeID in ipairs(data.setZoneIds) do
-			local placeName = LibSets.GetZoneName(placeID)
-			local parentZoneID = GetParentZoneId(placeID)
-			local parentName = LibSets.GetZoneName(parentZoneID)
-			local isPartOfZone = placeName ~= parentName
-			local zoneID = isPartOfZone and parentZoneID or placeID
-			local mapIndex = GetMapIndexByZoneId(zoneID)
-			if mapIndex and not isListed[zoneID] then
-				AddRow(zoneID, isPartOfZone and parentName..": "..StripZonePart(placeName) or placeName, mapIndex, nil, placeName)
-				isListed[zoneID] = true
-			end
-		end
+	if self.chatText then
+		-- The game picks the keyboard or gamepad chat window. The gamepad one does not open over a dialog.
+		StartChatInput(self.chatText)
 	end
 end
 
-function SetDialog:BuildSetsObtainableItemsData(dialog)
-	local setID = self.set.setID
-	for _, basicType in ipairs(SETS_DIALOG_BASIC_TYPES) do
-		self.setsObtainableData[basicType]:Clear()
-	end
+-- Rows
 
-	local setItemIds = LibSets.GetSetItemIds(setID)
-	if not setItemIds then return end
-	-- The lowest item id of each kind is the one shown, so the choice does not depend on pairs() order.
-	local sortedItemIds = {}
-	for setItemId, isCorrect in pairs(setItemIds) do
-		if isCorrect == 1 then
-			sortedItemIds[#sortedItemIds + 1] = setItemId
-		end
-	end
-	table.sort(sortedItemIds)
+local function SetupTextRow(control, data, ...)
+	ZO_SharedGamepadEntry_OnSetup(control, data, ...)
+	control.label:SetFont("ZoFontGamepad34")
+end
 
-	-- Item ids by dropdown: weapons by weapon type, the rest by equip type. Named items (the ones with
-	-- flavor text) have their own dropdown, which holds both.
-	local weapons, worn = {}, {}
-	for _, basicType in ipairs(SETS_DIALOG_BASIC_TYPES) do
-		weapons[basicType] = {}
-		worn[basicType] = {}
-	end
-	for _, setItemId in ipairs(sortedItemIds) do
-		local itemLink = LibSets.buildItemLink(setItemId)
-		local itemType = GetItemLinkItemType(itemLink)
-		local isNamed = GetItemLinkFlavorText(itemLink) ~= ""
-		local items, kind
-		if itemType == ITEMTYPE_WEAPON then
-			items = weapons[isNamed and KELA_SETS_DIALOG_ITEM_UNIQUE or KELA_SETS_DIALOG_ITEM_WEAPON]
-			kind = GetItemLinkWeaponType(itemLink)
-		elseif isNamed or itemType == ITEMTYPE_ARMOR then
-			items = worn[isNamed and KELA_SETS_DIALOG_ITEM_UNIQUE or DIALOG_ITEM_BY_ARMOR_TYPE[GetItemLinkArmorType(itemLink)]]
-			kind = GetItemLinkEquipType(itemLink)
-		end
-		if items and not items[kind] then
-			items[kind] = setItemId
-		end
-	end
+local function CreateTextRow(text, callback)
+	return
+	{
+		template = "ZO_GamepadFullWidthLeftLabelEntryTemplate",
+		-- The dialog keeps the header template of the first row of a template it shows, header or not.
+		headerTemplate = "ZO_GamepadMenuEntryFullWidthHeaderTemplate",
+		templateData = { text = text, setup = SetupTextRow, callback = callback },
+	}
+end
 
-	local hasItems = {}
-	local function AddItem(basicType, setItemId, kind, equipSlot)
-		if setItemId then
-			local entry = ZO_ComboBox_Base:CreateItemEntry(GetItemLinkName(LibSets.buildItemLink(setItemId)))
-			entry.equipSlot = equipSlot
-			entry.setItemId = setItemId
-			entry.equipType = kind
-			self.setsObtainableData[basicType]:AddItem(entry)
-			hasItems[basicType] = true
-		end
+-- The game reuses a dialog's rows, also for its own dialogs, and calls resetFunction before it does.
+local function SetDropdownFonts(control, font, highlightFont, fontRatio)
+	local dropdown = control.dropdown
+	local oldFont, oldHighlightFont, oldFontRatio = dropdown.m_font, dropdown.m_highlightFont, dropdown.m_fontRatio
+	dropdown.m_font, dropdown.m_highlightFont, dropdown.m_fontRatio = font, highlightFont, fontRatio
+	control.resetFunction = function()
+		dropdown.m_font, dropdown.m_highlightFont, dropdown.m_fontRatio = oldFont, oldHighlightFont, oldFontRatio
+		control.resetFunction = nil
 	end
-	for _, basicType in ipairs(SETS_DIALOG_BASIC_TYPES) do
-		for _, weaponType in ipairs(DIALOG_WEAPON_ORDER) do
-			AddItem(basicType, weapons[basicType][weaponType], weaponType,
-				weaponType == WEAPONTYPE_SHIELD and EQUIP_SLOT_OFF_HAND or EQUIP_SLOT_MAIN_HAND)
-		end
-		for _, armor in ipairs(DIALOG_ARMOR_ORDER) do
-			AddItem(basicType, worn[basicType][armor.equipType], armor.equipType, armor.equipSlot)
-		end
-		if hasItems[basicType] then
-			table.insert(dialog.info.parametricList,
-				self:CreateMultiSelectionSetsDropdown(basicType, GetString(KELA_SETS_ITEM_DROPDOWN_TEXT), self.setsObtainableData[basicType]))
-		end
-	end
+end
 
-	local listItem = 
-    {
-        template = "ZO_GamepadFullWidthLeftLabelEntryTemplate",
-        -- A dialog keeps the header template of the first row that uses a row template: this one.
-        headerTemplate = "ZO_GamepadMenuEntryFullWidthHeaderTemplate",
-        templateData = 
+local function CreateDropdownRow(template, setup)
+	return
+	{
+		template = template,
+		templateData =
 		{
-			text = GetString(KELA_SETS_DIALOG_SEND).." "..zo_iconFormat("EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_textChat.dds", 44, 44),
-			setup = SetupDialogRow,
-			visible = not self.setIsBoundOnUp, 
+			setup = setup,
 			callback = function(dialog)
-				if self.itemTableDirty then
-					dialog.info.blockDialogReleaseOnPress = false
-					CHAT_SYSTEM:StartTextEntry(GetString(KELA_SETS_DIALOG_WTB))
-					-- Dropdown order, then equip type order: the links go in the same way every time.
-					for _, basicType in ipairs(SETS_DIALOG_BASIC_TYPES) do
-						local equipTypes = self.itemsIDToChat[basicType]
-						if type(equipTypes) == "table" then
-							local equipTypeKeys = {}
-							for equipType in pairs(equipTypes) do
-								equipTypeKeys[#equipTypeKeys + 1] = equipType
-							end
-							table.sort(equipTypeKeys)
-							for _, equipType in ipairs(equipTypeKeys) do
-								ZO_LinkHandler_InsertLink(LibSets.buildItemLink(equipTypes[equipType], self.currentQualityDropdownIndex + 366))
-							end
-						end
-					end
-					local chatSystem = SYSTEMS:GetObject("ChatSystem")
-					chatSystem:Maximize()
-				end
-            end,
+				SetDialog.openDropdown = dialog.entryList:GetTargetControl().dropdown
+				SetDialog.openDropdown:Activate()
+			end,
+			narrationText = ZO_GetDefaultParametricListDropdownNarrationText,
 		},
-    }
-	table.insert(dialog.info.parametricList, listItem)
+	}
 end
 
-function SetDialog:CreateMultiSelectionSetsDropdown(basicType, multiSelectionText, dropdownData)
+-- Quality of the items
 
-	local function refreshDialogSetInfoTooltip (itemData)
-		ClearDialogTooltips()
-		local itemLink = LibSets.buildItemLink(itemData.setItemId, self.currentQualityDropdownIndex + 366)
-		local equipSlot = itemData.equipSlot
-		KelaPadUI.GamepadTooltips:LayoutItem(KelaPadUI.TooltipType.LEFT_DIALOG, itemLink, NOT_EQUIPPED, NO_CREATOR_NAME, FORCE_FULL_DURABILITY)
-		if self.compareView then 
-			KelaPadUI.GamepadTooltips:LayoutItemStatComparisonItemLink(KelaPadUI.TooltipType.COMPARE, itemLink, equipSlot)
-			local itemLinkCompared =  GetItemLink(BAG_WORN, equipSlot)
-			if itemLinkCompared and itemLinkCompared ~= "" then 
-				KelaPadUI.GamepadTooltips:LayoutBagItem(KelaPadUI.TooltipType.COMPARE2, BAG_WORN, equipSlot)
-			else
-				KelaPadUI.GamepadTooltips:LayoutDescriptionTooltip(KelaPadUI.TooltipType.COMPARE2, GetString("SI_EQUIPSLOT", equipSlot), GetString(KELA_SETS_DIALOG_COMPARE_WRONGEQUIPSLOT))
+function SetDialog:CreateQualityItems()
+	local items = {}
+	for quality = FIRST_QUALITY, LAST_QUALITY do
+		local name = GetItemQualityColor(quality):Colorize(GetString("SI_ITEMDISPLAYQUALITY", quality))
+		items[#items + 1] = ZO_ComboBox_Base:CreateItemEntry(name, function()
+			self.quality = quality
+		end)
+	end
+	return items
+end
+
+function SetDialog:CreateQualityRow()
+	local items = self:CreateQualityItems()
+	local row = CreateDropdownRow("ZO_Gamepad_Dropdown_Item_FullWidth", function(control, data, ...)
+		ZO_SharedGamepadEntry_OnSetup(control, data, ...)
+		local dropdown = control.dropdown
+		SetDropdownFonts(control, "ZoFontGamepad27", "ZoFontGamepad34", dropdown.m_fontRatio)
+		dropdown:SetSortsItems(false)
+		dropdown:ClearItems()
+		for _, item in ipairs(items) do
+			dropdown:AddItem(item, ZO_COMBOBOX_SUPPRESS_UPDATE)
+		end
+		dropdown:UpdateItems()
+		local IGNORE_CALLBACK = true
+		dropdown:SelectItemByIndex(self.quality - FIRST_QUALITY + 1, IGNORE_CALLBACK)
+	end)
+	row.header = GetString(KELA_SETS_DIALOG_REQUEST_HEADER)
+	row.headerTemplate = "ZO_GamepadMenuEntryFullWidthHeaderTemplate"
+	return row
+end
+
+-- The set's items, in a dropdown for each group
+
+function SetDialog:GetItemLink(itemId)
+	return LibSets.buildItemLink(itemId, QUALITY_SUBTYPE_OFFSET + self.quality)
+end
+
+-- Shows an item beside the dialog, how it would change the player's stats, and what is worn in its slot.
+function SetDialog:ShowItem(itemId, equipSlot)
+	local tooltips, types = KelaPadUI.GamepadTooltips, KelaPadUI.TooltipType
+	local itemLink = self:GetItemLink(itemId)
+	local FORCE_FULL_DURABILITY = true
+	tooltips:LayoutItem(types.LEFT_DIALOG, itemLink, NOT_EQUIPPED, NO_CREATOR_NAME, FORCE_FULL_DURABILITY)
+	tooltips:LayoutItemStatComparisonItemLink(types.COMPARE, itemLink, equipSlot)
+	if GetItemLink(BAG_WORN, equipSlot) ~= "" then
+		tooltips:LayoutBagItem(types.COMPARE2, BAG_WORN, equipSlot)
+	else
+		tooltips:LayoutDescriptionTooltip(types.COMPARE2, GetString("SI_EQUIPSLOT", equipSlot), GetString(KELA_SETS_DIALOG_COMPARE_WRONGEQUIPSLOT))
+	end
+end
+
+function SetDialog:CreateItem(itemId, equipSlot)
+	local item = ZO_ComboBox_Base:CreateItemEntry(GetItemLinkName(LibSets.buildItemLink(itemId)))
+	item.itemId = itemId
+	item.onEnter = function()
+		self:ShowItem(itemId, equipSlot)
+	end
+	item.onExit = ClearDialogTooltips
+	return item
+end
+
+-- Named items, the ones with flavor text, have a group of their own.
+local function GetItemGroup(itemLink)
+	if GetItemLinkFlavorText(itemLink) ~= "" then
+		return ITEM_GROUP.NAMED
+	elseif GetItemLinkWeaponType(itemLink) ~= WEAPONTYPE_NONE then
+		return ITEM_GROUP.WEAPON
+	end
+	return ITEM_GROUP_BY_ARMOR_TYPE[GetItemLinkArmorType(itemLink)]
+end
+
+-- The index of an item's kind in ITEM_KINDS.
+local function GetItemKind(itemLink)
+	local weaponType, equipType = GetItemLinkWeaponType(itemLink), GetItemLinkEquipType(itemLink)
+	local isWeapon = weaponType ~= WEAPONTYPE_NONE
+	for index, kind in ipairs(ITEM_KINDS) do
+		if isWeapon and kind.weaponType == weaponType or not isWeapon and kind.equipType == equipType then
+			return index
+		end
+	end
+end
+
+-- [group][kind] = item id. A set has an item of a kind for each trait: the lowest id stands for them, so
+-- the choice does not depend on the order pairs gives.
+local function FindSetItems(setID)
+	local found = {}
+	for group = 1, ITEM_GROUP_COUNT do
+		found[group] = {}
+	end
+	for itemId, state in pairs(LibSets.GetSetItemIds(setID) or {}) do
+		if state == LIBSETS_SET_ITEMID_TABLE_VALUE_OK then
+			local itemLink = LibSets.buildItemLink(itemId)
+			local group, kind = GetItemGroup(itemLink), GetItemKind(itemLink)
+			if kind then
+				found[group][kind] = zo_min(itemId, found[group][kind] or itemId)
 			end
 		end
 	end
+	return found
+end
 
-    return
-    {
-        template = "ZO_GamepadMultiSelectionDropdownItem",
-        templateData = 
-        {
-            setup = function(control, data, selected, reselectingDuringRebuild, enabled, active)
-                local dropdown = control.dropdown
-				dropdown.basicType = basicType
-				dropdown.dropdownData = dropdownData
-                self.dialogDropdowns[basicType] = dropdown
-				dropdown.isKelaDialogSetItemsDropdown = true
-				dropdown.m_font = "ZoFontGamepad22"
-				dropdown.m_highlightFont = "ZoFontGamepad27"
-				dropdown.m_fontRatio = 2
-                dropdown:SetNormalColor(ZO_GAMEPAD_COMPONENT_COLORS.UNSELECTED_INACTIVE:UnpackRGB())
-                dropdown:SetHighlightedColor(ZO_GAMEPAD_COMPONENT_COLORS.SELECTED_ACTIVE:UnpackRGB())
-                dropdown:SetSelectedItemTextColor(selected)
-                dropdown:SetSortsItems(false)
-                dropdown:SetNoSelectionText(GetString("KELA_SETS_METADATAATTRIBUTE", dropdown.basicType))
-                dropdown:SetMultiSelectionTextFormatter(multiSelectionText)				
-				dropdown.refreshTooltipFunction = refreshDialogSetInfoTooltip	
-				-- The row control is reused, so take off the callbacks the last setup put on it before adding
-				-- these, or every setup would add another copy.
-				local previous = dropdown.kelaCallbacks
-				if previous then
-					dropdown:UnregisterCallback("OnItemSelected", previous.selected)
-					dropdown:UnregisterCallback("OnItemDeselected", previous.deselected)
-					dropdown:UnregisterCallback("OnHideDropdown", previous.hidden)
-				end
-				local callbacks = {}
-				dropdown.kelaCallbacks = callbacks
-				callbacks.selected = function(itemControl, itemData)
-					self.dialogSetItemsDoOne = false
-					if not self.DialogSetItemsTooltipOn then
-						if itemData.setItemId ~= "" then
-							dropdown.itemData = itemData
-							dropdown.refreshTooltipFunction(dropdown.itemData)
-						end
-						self.DialogSetItemsTooltipOn = true
-					end
-				end
-				callbacks.deselected = function(itemControl, itemData)
-					if self.DialogSetItemsTooltipOn then
-						self.DialogSetItemsTooltipOn = false
-					end
-				end
-				callbacks.hidden = function()
-					if not self.dialogSetItemsDoOne then
-						local dropdownData = dropdown.dropdownData
-						self.itemsIDToChat[dropdown.basicType] = nil
-						for i, k in pairs(dropdownData.selectedItems) do
-							if (k["equipType"] and k["setItemId"]) then
-								self.itemsIDToChat[dropdown.basicType] = self.itemsIDToChat[dropdown.basicType] or {}
-								self.itemsIDToChat[dropdown.basicType][k["equipType"]] = k["setItemId"]
-							end
-						end
-						self.itemTableDirty = next(self.itemsIDToChat) ~= nil
-						self.dialogSetItemsDoOne = true
-					end
-					KelaPadUI.RefreshGamepadDialogKeybinds(SET_DIALOG)
-					ClearDialogTooltips()
-				end
-				dropdown:RegisterCallback("OnItemSelected", callbacks.selected)
-				dropdown:RegisterCallback("OnItemDeselected", callbacks.deselected)
-				dropdown:RegisterCallback("OnHideDropdown", callbacks.hidden)
-					dropdown:LoadData(dropdownData)
-            end,
-            callback = function(dialog)
-                local targetData = dialog.entryList:GetTargetData()
-                local targetControl = dialog.entryList:GetTargetControl()
-                targetControl.dropdown:Activate()
-            end,
-        },
-    }
+function SetDialog:FillItemGroups()
+	local found = FindSetItems(self.set.setID)
+	for group, groupData in ipairs(self.itemGroups) do
+		groupData:Clear()
+		for index, kind in ipairs(ITEM_KINDS) do
+			local itemId = found[group][index]
+			if itemId then
+				groupData:AddItem(self:CreateItem(itemId, kind.equipSlot))
+			end
+		end
+	end
+end
+
+function SetDialog:HasSelectedItems()
+	for _, groupData in ipairs(self.itemGroups) do
+		if groupData:GetNumSelectedItems() > 0 then
+			return true
+		end
+	end
+	return false
+end
+
+function SetDialog:CreateItemGroupRow(group)
+	return CreateDropdownRow("ZO_GamepadMultiSelectionDropdownItem", function(control, data, selected)
+		local dropdown = control.dropdown
+		SetDropdownFonts(control, "ZoFontGamepad22", "ZoFontGamepad27", 2)
+		dropdown:SetNormalColor(ZO_GAMEPAD_COMPONENT_COLORS.UNSELECTED_INACTIVE:UnpackRGB())
+		dropdown:SetHighlightedColor(ZO_GAMEPAD_COMPONENT_COLORS.SELECTED_ACTIVE:UnpackRGB())
+		dropdown:SetSelectedItemTextColor(selected)
+		dropdown:SetSortsItems(false)
+		dropdown:SetNoSelectionText(GetString("KELA_SETS_METADATAATTRIBUTE", group))
+		dropdown:SetMultiSelectionTextFormatter(GetString(KELA_SETS_ITEM_DROPDOWN_TEXT))
+		dropdown:LoadData(self.itemGroups[group])
+	end)
+end
+
+-- Puts links to the chosen items in the chat box, in the order they are listed.
+function SetDialog:SendToChat()
+	if not self:HasSelectedItems() then
+		return
+	end
+	local links = {}
+	for _, groupData in ipairs(self.itemGroups) do
+		for _, item in ipairs(groupData:GetAllItems()) do
+			if groupData:IsItemSelected(item) then
+				links[#links + 1] = self:GetItemLink(item.itemId)
+			end
+		end
+	end
+	self.chatText = GetString(KELA_SETS_DIALOG_WTB)..table.concat(links)
+	CloseDialog()
+end
+
+-- Where the set is found, one place for each wayshrine or zone: { zoneId, text, mapIndex } with the
+-- nodeIndex of a wayshrine or the pinName of a place, which PanToSetPin looks for. LibSets lists the same
+-- place several times.
+
+local function GetWayshrinePlaces(set)
+	local places, isListed = {}, {}
+	for _, nodeIndex in ipairs(set.setWayshrines) do
+		local zoneId = LibSets.GetWayshrinesZoneId(nodeIndex)
+		local mapIndex = zoneId and GetMapIndexByZoneId(zoneId)
+		if mapIndex and not isListed[nodeIndex] then
+			isListed[nodeIndex] = true
+			local _, wayshrineName = GetFastTravelNodeInfo(nodeIndex)
+			places[#places + 1] = { zoneId = zoneId, text = LibSets.GetZoneName(zoneId)..": "..wayshrineName, mapIndex = mapIndex, nodeIndex = nodeIndex }
+		end
+	end
+	return places
+end
+
+local function GetZonePlaces(set)
+	local places, isListed = {}, {}
+	for _, placeId in ipairs(set.setZoneIds or {}) do
+		local parentZoneId = GetParentZoneId(placeId)
+		local placeName, parentName = LibSets.GetZoneName(placeId), LibSets.GetZoneName(parentZoneId)
+		local isPartOfZone = placeName ~= parentName
+		local zoneId = isPartOfZone and parentZoneId or placeId
+		local mapIndex = GetMapIndexByZoneId(zoneId)
+		if mapIndex and not isListed[zoneId] then
+			isListed[zoneId] = true
+			local text = isPartOfZone and parentName..": "..StripZonePart(placeName) or placeName
+			places[#places + 1] = { zoneId = zoneId, text = text, mapIndex = mapIndex, pinName = placeName }
+		end
+	end
+	return places
+end
+
+local function GetPlaces(set)
+	return set.setWayshrinesTrue and GetWayshrinePlaces(set) or GetZonePlaces(set)
+end
+
+function SetDialog:CreatePlaceRow(place)
+	local icon = GetAllianceSymbolIcon(KelaPadUI.GetAlliance(place.zoneId))
+	return CreateTextRow(icon and zo_iconFormat(icon, 44, 44).." "..place.text or place.text, function()
+		self.mapPlace = place
+		CloseDialog()
+	end)
+end
+
+-- The dialog
+
+-- Items can be asked for in chat, unless they are bound when they are picked up.
+local function CanRequestItems(set)
+	return set.setBindType ~= BIND_TYPE_ON_PICKUP
+end
+
+function SetDialog:AddRequestRows(rows)
+	self:FillItemGroups()
+	rows[#rows + 1] = self.qualityRow
+	for group, groupData in ipairs(self.itemGroups) do
+		if #groupData:GetAllItems() > 0 then
+			rows[#rows + 1] = self.itemGroupRows[group]
+		end
+	end
+	rows[#rows + 1] = self.sendRow
+end
+
+function SetDialog:CreateRows()
+	local rows = {}
+	if CanRequestItems(self.set) then
+		self:AddRequestRows(rows)
+	end
+	for index, place in ipairs(GetPlaces(self.set)) do
+		local row = self:CreatePlaceRow(place)
+		row.header = index == 1 and GetString(KELA_SETS_DIALOG_ZONES) or nil
+		rows[#rows + 1] = row
+	end
+	return rows
+end
+
+-- Fills the dialog with nothing chosen: when it opens, and for Reset.
+function SetDialog:Setup(dialog)
+	dialog.info.parametricList = self:CreateRows()
+	dialog:setupFunc()
+	KelaPadUI.RefreshGamepadDialogKeybinds(SET_DIALOG)
+end
+
+function SetDialog:GetDescription()
+	local canRequest = CanRequestItems(self.set)
+	local color = canRequest and colors.COLOR_SOON or colors.COLOR_NOTSOON
+	local bindText = GetString(KELA_SETS_BOUNDDROPDOWN_HEADER)..": "..color:Colorize(GetString("KELA_SETSBOUND", self.set.setBindType))
+	return canRequest and GetString(KELA_SETS_DIALOG_TEXT).."\n"..bindText or bindText
 end
 
 function SetDialog:Register()
-	self.dialogDropdowns = {}
-	self.setIsBoundOnUp = false
-	self.compareView = true	
-	self.currentQualityDropdownIndex = 3
-	
-	-- drop-down lists
-	self.itemsIDToChat = {}
-
-	-- available items
-	self.setsObtainableData = {}
-	for _, basicType in ipairs(SETS_DIALOG_BASIC_TYPES) do
-		self.setsObtainableData[basicType] = ZO_MultiSelection_ComboBox_Data_Gamepad:New()
+	self.qualityRow = self:CreateQualityRow()
+	self.itemGroups, self.itemGroupRows = {}, {}
+	for group = 1, ITEM_GROUP_COUNT do
+		self.itemGroups[group] = ZO_MultiSelection_ComboBox_Data_Gamepad:New()
+		self.itemGroupRows[group] = self:CreateItemGroupRow(group)
 	end
+	local sendIcon = zo_iconFormat("EsoUI/Art/MenuBar/Gamepad/gp_playerMenu_icon_textChat.dds", 44, 44)
+	self.sendRow = CreateTextRow(GetString(KELA_SETS_DIALOG_SEND).." "..sendIcon, function() self:SendToChat() end)
 
-	self.setItemQuallityEntry = 		
+	local buttons = KelaPadUI.ParametricSelectBackButtons(SET_DIALOG)
+	buttons[#buttons + 1] =
 	{
-		template = "ZO_Gamepad_Dropdown_Item_FullWidth",
-		header = GetString(KELA_SETS_DIALOG_REQUEST_HEADER),
-		headerTemplate = "ZO_GamepadMenuEntryFullWidthHeaderTemplate",
-		templateData =
-		{
-			setup = function(control, data, selected, reselectingDuringRebuild, enabled, active)
-				ZO_SharedGamepadEntry_OnSetup(control, data, selected, reselectingDuringRebuild, enabled, active)
-				local dropdown = control.dropdown
-				self.qualityDropdown = dropdown
-				
-				dropdown.m_font = "ZoFontGamepad27"
-				dropdown.m_highlightFont = "ZoFontGamepad34"
-				dropdown:SetSortsItems(false)
-				dropdown:ClearItems()
-				local function CreateColorizedLabel(index)
-					local color = GetItemQualityColor(index)
-					local label = GetString("SI_ITEMQUALITY", index)
-					return color:Colorize(label)
-				end
-				local function UpdateDropdownSelection(dropdown)
-					local currentIndex 
-					currentIndex = self.currentQualityDropdownIndex
-					if currentIndex then
-						dropdown:SetSelectedItemText(CreateColorizedLabel(currentIndex + 1))
-					else
-						dropdown:SetSelectedItemText(CreateColorizedLabel(3))
-					end	
-				end
-				local function SelectSetsQuality(comboBox, name, entry, selectionChange)
-					if selectionChange then
-						self.currentQualityDropdownIndex = dropdown:GetHighlightedIndex()
-					end
-				end
-				for quality = 2, 5 do
-					dropdown:AddItem(ZO_ComboBox:CreateItemEntry(CreateColorizedLabel(quality), SelectSetsQuality, ZO_COMBOBOX_SUPRESS_UPDATE))
-				end
-				dropdown:UpdateItems()
-				UpdateDropdownSelection(dropdown)
-			end,
-			callback = function(dialog)
-				local targetControl = dialog.entryList:GetTargetControl()
-				targetControl.dropdown:Activate()
-				targetControl.dropdown:SetHighlightedItem(self.currentQualityDropdownIndex)
-			end,
-			isDropdown = true,	
-		},
+		keybind = "DIALOG_RESET",
+		text = KELA_SETS_DIALOG_RESET_FILTERS,
+		visible = function() return CanRequestItems(self.set) end,
+		enabled = function() return self:HasSelectedItems() end,
+		callback = function(dialog) self:Setup(dialog) end,
 	}
-
-    local setupFunction = function(dialog)
-		self.itemsIDToChat = {}
-		self.DialogSetItemsTooltipOn = false
-		self.dialogSetItemsDoOne = false
-		self.itemTableDirty = false	
-		dialog.info.blockDialogReleaseOnPress = true
-		dialog.info.parametricList = {}
-		table.insert(dialog.info.parametricList, self.setItemQuallityEntry) 
-		self:BuildSetsObtainableItemsData(dialog)
-		
-		self:CreateMapPinRows(dialog)
-        dialog:setupFunc()
-    end
-	
-	-- close lists when leaving the dialog unexpectedly
-    local noChoiceCallback = function(dialog)
-		for i, dropdown in pairs(self.dialogDropdowns) do
-			dropdown:Deactivate(true)
-		end
-		if self.qualityDropdown then
-			self.qualityDropdown:Deactivate(true)
-		end
-	end	
-
-    -- Reset Filters
-    local resetFilterButton =
-    {
-        keybind = "DIALOG_RESET",
-        text = KELA_SETS_DIALOG_RESET_FILTERS,
-        enabled = function(dialog)
-            return self.itemTableDirty
-        end,
-        callback = function(dialog)
-			dialog.info.setup(dialog)
-        end,
-    }
-
-    KelaPadUI.RegisterGamepadDialog(SET_DIALOG,
-    {
-        gamepadInfo =
-        {
-            dialogType = GAMEPAD_DIALOGS.PARAMETRIC,
-        },
-		title =
-		{
-			text = function(dialog)
-						return colors.COLOR_WHITE:Colorize(self.set.setName)
-					end,
-		},
-		mainText = 
-		{
-			text = 	function(dialog)
-						local data = self.set
-						local color
-						if data.setBindType == 1 then
-							color = colors.COLOR_NOTSOON
-							self.setIsBoundOnUp = true
-						else
-							color = colors.COLOR_SOON
-							self.setIsBoundOnUp = false
-						end
-						local text = GetString(KELA_SETS_DIALOG_TEXT).."\n"..GetString(KELA_SETS_BOUNDDROPDOWN_HEADER)..": "..color:Colorize(GetString("KELA_SETSBOUND", data.setBindType))
-						return text
-					end,
-		},	
-        setup = setupFunction,
-        parametricList = { },
-        blockDialogReleaseOnPress = true,
-        buttons =
-        {
-			{
-				keybind = "DIALOG_PRIMARY",
-				text = SI_GAMEPAD_SELECT_OPTION,
-				callback = function(dialog)
-					local targetData = dialog.entryList:GetTargetData()
-					if targetData and targetData.callback then
-						targetData.callback(dialog)
-					end
-				end,
-			},
-            {
-                keybind = "DIALOG_NEGATIVE",
-                text = SI_DIALOG_CANCEL,
-                callback =  function(dialog)
-					dialog.info.blockDialogReleaseOnPress = false
-                end,
-            },
-            resetFilterButton,
-        },
-        noChoiceCallback = noChoiceCallback,
-        finishedCallback = function() self:OnFinished() end,
-    })
+	KelaPadUI.RegisterGamepadDialog(SET_DIALOG,
+	{
+		gamepadInfo = { dialogType = GAMEPAD_DIALOGS.PARAMETRIC },
+		title = { text = function() return colors.COLOR_WHITE:Colorize(self.set.setName) end },
+		mainText = { text = function() return self:GetDescription() end },
+		setup = function(dialog) self:Setup(dialog) end,
+		parametricList = {},
+		blockDialogReleaseOnPress = true,
+		buttons = buttons,
+		-- Closed by the game with a dropdown open: the dropdown has to give its keybinds back.
+		noChoiceCallback = function()
+			if self.openDropdown then
+				local BLOCK_CALLBACK = true
+				self.openDropdown:Deactivate(BLOCK_CALLBACK)
+			end
+		end,
+		finishedCallback = function() self:OnFinished() end,
+	})
 end
-
 
 -- The two compare tooltips stand in a row to the right of the dialog's own.
 local function AnchorTooltipRightOf(tooltipType, neighborType)
@@ -1002,7 +916,17 @@ function source:GetFilters()
 	return filters
 end
 
+-- LibSets also has sets that left the game. The game's set collection does not list those, nor the crafted
+-- sets and the level-up rewards. Asked when the list is shown: the collection may not be ready at startup.
+local function IsInGame(set)
+	return set.setSource == LIBSETS_SETTYPE_CRAFTED or set.setSource == LIBSETS_SETTYPE_SPECIAL
+		or GetNumItemSetCollectionPieces(set.setID) > 0
+end
+
 function source:IsListed(set, needle)
+	if not IsInGame(set) then
+		return false
+	end
 	for _, filter in ipairs(FILTERS) do
 		local wanted, value = self[filter.field], set[filter.key]
 		if wanted ~= nil and value ~= wanted
@@ -1040,9 +964,11 @@ end
 function source:GetActions(set)
 	local actions =
 	{
-		{ label = GetString(SI_GAMEPAD_SELECT_OPTION), action = function() SetDialog:Show(set) end },
 		{ label = GetString(KELA_SETSKEY_COMPARE), keybind = "UI_SHORTCUT_SECONDARY", action = function() self:SetComparedSet(set) end },
 	}
+	if CanRequestItems(set) or #GetPlaces(set) > 0 then
+		actions[#actions + 1] = { label = GetString(SI_GAMEPAD_SELECT_OPTION), action = function() SetDialog:Show(set) end }
+	end
 	if self.comparedSet then
 		actions[#actions + 1] = { label = GetString(KELA_SETSKEY_CLEARCOMPARE), keybind = "UI_SHORTCUT_QUATERNARY", action = function() self:SetComparedSet(nil) end }
 	end

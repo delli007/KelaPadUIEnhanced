@@ -11,6 +11,8 @@ these bullets become the new `changelog.txt` entry and the list is emptied.
 - Sets browser: the list of sets takes far less work to build.
 - Sets browser: it now works like the Loot Log and the other tables. Pick a filter from a menu and see the filters in use above the list. Searching for a mix such as "light/medium" finds sets too.
 - Sets browser: the drop mechanics of a set no longer show "nil" lines. Each one is listed once, by its name when there is no description.
+- Sets browser: sending set items to chat uses the chat window you have chosen, so the gamepad chat no longer pops up when you use the keyboard chat. Sets that bind when picked up no longer offer items to request.
+- Sets browser: six old dungeon sets that left the game, such as Treasures of the Earthforge, are no longer listed.
 - Tables (sets, loot log, collectibles, Raidificator, character knowledge): one button clears all filters, and going back to a table returns to the row you were on. On screens with a single table, L1 and R1 change the sort column.
 - Trading: the guild sales table in the guild store tooltip no longer goes missing after you look at an item that has none.
 - Trading: the "Price (lot)" heading above your previous listings now shows whenever one of them is a stack, and a crafting part without an ATT price shows N/A instead of an earlier item's price.
