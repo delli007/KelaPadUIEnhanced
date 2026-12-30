@@ -54,9 +54,8 @@ Each rule below exists because breaking it shipped a bug or drew an ESOUI review
   `KelaPadUI.Setup*()` function called from `KelaPadUI_OnLoaded`, never when a file loads. Startup
   is eager; do not add lazy loading for sets or trading history.
 - **UI is built in Lua** (`WINDOW_MANAGER:CreateControl`, `CreateControlFromVirtual` for core
-  templates, `ZO_ObjectPool`, `KelaPadUI.Const.TextStyles`). Only the Sets browser's two XML files
-  remain, and the audit fails on any other. A list row or dialog that needs a template by name uses
-  one of the game's.
+  templates, `ZO_ObjectPool`, `KelaPadUI.Const.TextStyles`). There is no XML, and
+  the audit fails on any. A list row or dialog that needs a template by name uses one of the game's.
 - **Never initialize a game control a second time** (`CreateControlFromVirtual` already runs the
   template's own setup). A tooltip set up twice shares its text with every tooltip in the game and
   empties them all when it is cleared.
@@ -106,8 +105,9 @@ in `KELA_RETIRED_SETTING_IDS`. A row's `enabled` may be a function; read it with
   `ShowConfirmDialog`. For a filter menu: `RegisterFilterDialog` with `FilterSearchRow`,
   `FilterCheckboxRow` and `FilterClearRow`. A text field row's callback: `FocusDialogEditBox`.
 - `kpui_core/kpui_gamepad_browser.lua`: `GamepadBrowser`, filters and a sortable table for any data
-  source (Loot Log, Collectibles Tracker, Raidificator, Character Knowledge). Build filters with
-  `SearchFilter`, `ChoiceFilter`, `ToggleFilter`, `GetQualityOptions` and `GetOptionLabel`.
+  source (Sets, Loot Log, Collectibles Tracker, Raidificator, Character Knowledge). The comment
+  at its top lists what a source can define. Build filters with
+  `SearchFilter`, `ChoiceFilter`, `ToggleFilter`, `WithHeader`, `GetQualityOptions` and `GetOptionLabel`.
 - `kpui_core/kpui_gamepad_sheet.lua`: `Sheet` and `GamepadSheetScreen`, a list and a scrolling
   panel (Fight Stats).
 - `KelaPadUI.TradingHouse`, `KelaPadUI.GetItemPrices` and `GetDeal`, `KelaPadUI.DungeonInfo.Get(zoneId)`, `KelaPadUI.GetDailyResetBoundary`,

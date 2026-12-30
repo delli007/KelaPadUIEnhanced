@@ -5,5 +5,5 @@ and remove it here.
 
 ## Open work
 
-- Move the Sets browser onto the shared `GamepadBrowser` and remove its two XML files, the last ones,
-  with their entries in `XML_ALLOWLIST` in `_tools/audit_addon.py`.
+- Shorten the set dialog in `kpui_features/sets/kpui_sets_gamepad.lua` (`SetDialog`): its item rows
+  still use one multi-select dropdown for each kind of item.

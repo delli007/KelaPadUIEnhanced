@@ -64,8 +64,17 @@ local function SetUpStation(surface, resultTooltip, creationScene)
 	SetTooltipStyles(resultTooltip)
 	-- The template sets the tooltip up. Never do it a second time: the tooltip would then share the game's
 	-- section pools, and clearing it would empty every other tooltip.
-	stationTooltips[surface] = CreateControlFromVirtual("$(parent)TradingTip", resultTooltip, "ZO_CraftingTooltip_Gamepad")
-	stationTooltips[surface]:SetHidden(true)
+	local priceTooltip = CreateControlFromVirtual("$(parent)TradingTip", resultTooltip, "ZO_CraftingTooltip_Gamepad")
+	priceTooltip:SetHidden(true)
+	-- The template's height limit is for a tooltip above an ingredients bar; this one fits all stations.
+	local function LimitHeight()
+		ZO_GamepadSmithingImprovement_TooltipScreenResizeHandler(priceTooltip)
+		priceTooltip.forceResizeUpdate = true
+	end
+	LimitHeight()
+	priceTooltip:UnregisterForEvent(EVENT_SCREEN_RESIZED)
+	priceTooltip:RegisterForEvent(EVENT_SCREEN_RESIZED, LimitHeight)
+	stationTooltips[surface] = priceTooltip
 	creationScene:RegisterCallback("StateChange", function(oldState, newState)
 		if newState == SCENE_HIDDEN then
 			HideStationPrices(surface)
@@ -75,8 +84,6 @@ local function SetUpStation(surface, resultTooltip, creationScene)
 end
 
 local function ShowStationPrices(surface, itemLink, options)
-	-- The template's height limit is for a tooltip above an ingredients bar; this one fits all stations.
-	ZO_GamepadSmithingImprovement_TooltipScreenResizeHandler(stationTooltips[surface])
 	LayoutStationPrices(surface, stationTooltips[surface], itemLink, options)
 	stationTooltips[surface]:SetHidden(false)
 end
@@ -775,188 +782,194 @@ function KelaPadUI.SetupTradingHouse()
 		-- The ATT analysis-period selector extends the core guild dialog.
 		-- Without ATT, leave the core TRADING_HOUSE_CHANGE_ACTIVE_GUILD untouched.
 		local function SetupTradingHouseGuildItem(control, data, ...)
-		ZO_SharedGamepadEntry_OnSetup(control, data, ...)
-		-- Guilds that have hired a trader get the guild trader icon.
-		if data.hasTrader then
-			control.statusIndicator:AddIcon("EsoUI/Art/Guild/Gamepad/gp_ownership_icon_guildTrader.dds")
-		end
-		if data.isCurrentGuild then
-			control.statusIndicator:AddIcon("EsoUI/Art/Inventory/Gamepad/gp_inventory_icon_equipped.dds")
-		end
-		if data.hasTrader or data.isCurrentGuild then
-			control.statusIndicator:Show()
-		end
-	end
-	local function GetGuildSelectionNarrationText(entryData, entryControl)
-		return ZO_FormatRadioButtonNarrationText(entryData.text, entryData.isCurrentGuild)
-	end
-	local function SetupGuildSelectionDialog(dialog)
-		local currentGuildId = GetSelectedTradingHouseGuildId()
-		dialog.info.parametricList = {}
-		local indexToSelect = nil
-		for i = 1, GetNumGuilds() do
-			local guildId = GetGuildId(i)
-			local guildName = GetGuildName(guildId)
-			local allianceId = GetGuildAlliance(guildId)
-			local icon = ZO_GetLargeAllianceSymbolIcon(allianceId)
-			local listItem = 
-			{
-				template = "ZO_GamepadSubMenuEntryWithStatusTemplate",
-				templateData = 
-				{
-					 guildId = guildId,
-					 guildName = guildName,
-					 allianceId = allianceId,
-					 hasTrader = GetGuildOwnedKioskInfo(guildId) ~= nil,
-					 fontScaleOnSelection = false,
-					 setup = SetupTradingHouseGuildItem,
-					 isCurrentGuild = guildId == currentGuildId,
-					 narrationText = GetGuildSelectionNarrationText,
-				},
-				icon = icon,
-				text = guildName,
-			}
-			table.insert(dialog.info.parametricList, listItem)
-			if guildId == currentGuildId then
-				indexToSelect = i
+			ZO_SharedGamepadEntry_OnSetup(control, data, ...)
+			-- Guilds that have hired a trader get the guild trader icon.
+			if data.hasTrader then
+				control.statusIndicator:AddIcon("EsoUI/Art/Guild/Gamepad/gp_ownership_icon_guildTrader.dds")
+			end
+			if data.isCurrentGuild then
+				control.statusIndicator:AddIcon("EsoUI/Art/Inventory/Gamepad/gp_inventory_icon_equipped.dds")
+			end
+			if data.hasTrader or data.isCurrentGuild then
+				control.statusIndicator:Show()
 			end
 		end
-		if IsKPUITradingHouseSettingEnabled() then
-			dialog.info.blockDialogReleaseOnPress = true
-			-- ATT analysis period
-			local function setupRow (control, data, selected, reselectingDuringRebuild, enabled, active)
-				ZO_SharedGamepadEntry_OnSetup(control, data, selected, reselectingDuringRebuild, enabled, active)
-				local label = control.label
-				label:SetFont("ZoFontGamepad34")
-
-				-- One selector for the session: a new one per row setup left an active
-				-- selector registered with directional input when the row was rebuilt.
-				if not KelaPadUI.selector then
-					KelaPadUI.selector = ZO_CurrencySelector_Gamepad:New(CreateControlFromVirtual("KelaPeriodSelector", dialog, "ZO_GamepadCurrencySelectorTemplate"))
-					KelaPadUI.selector:SetClampValues(true)
-					KelaPadUI.selector:SetMaxValue(30)
+		local function GetGuildSelectionNarrationText(entryData, entryControl)
+			return ZO_FormatRadioButtonNarrationText(entryData.text, entryData.isCurrentGuild)
+		end
+		local function SetupGuildSelectionDialog(dialog)
+			local currentGuildId = GetSelectedTradingHouseGuildId()
+			dialog.info.parametricList = {}
+			local indexToSelect = nil
+			for i = 1, GetNumGuilds() do
+				local guildId = GetGuildId(i)
+				local guildName = GetGuildName(guildId)
+				local allianceId = GetGuildAlliance(guildId)
+				local icon = ZO_GetLargeAllianceSymbolIcon(allianceId)
+				local listItem = 
+				{
+					template = "ZO_GamepadSubMenuEntryWithStatusTemplate",
+					templateData = 
+					{
+						 guildId = guildId,
+						 guildName = guildName,
+						 allianceId = allianceId,
+						 hasTrader = GetGuildOwnedKioskInfo(guildId) ~= nil,
+						 fontScaleOnSelection = false,
+						 setup = SetupTradingHouseGuildItem,
+						 isCurrentGuild = guildId == currentGuildId,
+						 narrationText = GetGuildSelectionNarrationText,
+					},
+					icon = icon,
+					text = guildName,
+				}
+				table.insert(dialog.info.parametricList, listItem)
+				if guildId == currentGuildId then
+					indexToSelect = i
 				end
-				-- The digits anchor to the selector's right edge and run leftward. Pin that
-				-- edge to the row's right edge and show only the digits 30 needs: a new
-				-- selector has all ten digits visible, which spilled over the row's label.
-				KelaPadUI.selector.control:ClearAnchors()
-				KelaPadUI.selector.control:SetAnchor(RIGHT, control, RIGHT, -20, 0)
-				KelaPadUI.selector:UpdateDigitVisibility()
-				KelaPadUI.selector.control:SetHidden(false)
-				if not KelaPadUI.selectorActive then
+			end
+			if IsKPUITradingHouseSettingEnabled() then
+				dialog.info.blockDialogReleaseOnPress = true
+				-- ATT analysis period
+				local function setupRow (control, data, selected, reselectingDuringRebuild, enabled, active)
+					ZO_SharedGamepadEntry_OnSetup(control, data, selected, reselectingDuringRebuild, enabled, active)
+					local label = control.label
+					label:SetFont("ZoFontGamepad34")
+
+					-- One selector for the session: a new one per row setup left an active
+					-- selector registered with directional input when the row was rebuilt.
+					if not KelaPadUI.selector then
+						KelaPadUI.selector = ZO_CurrencySelector_Gamepad:New(CreateControlFromVirtual("KelaPeriodSelector", dialog, "ZO_GamepadCurrencySelectorTemplate"))
+						KelaPadUI.selector:SetClampValues(true)
+						KelaPadUI.selector:SetMaxValue(30)
+					end
+					-- The digits anchor to the selector's right edge and run leftward. Pin that
+					-- edge to the row's right edge and show only the digits 30 needs: a new
+					-- selector has all ten digits visible, which spilled over the row's label.
+					KelaPadUI.selector.control:ClearAnchors()
+					KelaPadUI.selector.control:SetAnchor(RIGHT, control, RIGHT, -20, 0)
+					KelaPadUI.selector:UpdateDigitVisibility()
+					KelaPadUI.selector.control:SetHidden(false)
+					if not KelaPadUI.selectorActive then
+						KelaPadUI.selector:SetValue(KelaPadUI.GetATTAnalysisPeriod())
+					end
+				end
+				local function callbackRow(dialog)
 					KelaPadUI.selector:SetValue(KelaPadUI.GetATTAnalysisPeriod())
+					KelaPadUI.selector.control:SetHidden(false)
+					local targetControl = dialog.entryList:GetTargetControl()
+					KelaPadUI.selector:Activate()
+					KelaPadUI.selectorActive = true
 				end
-			end
-			local function callbackRow(dialog)
-				KelaPadUI.selector:SetValue(KelaPadUI.GetATTAnalysisPeriod())
-				KelaPadUI.selector.control:SetHidden(false)
-				local targetControl = dialog.entryList:GetTargetControl()
-				KelaPadUI.selector:Activate()
-				KelaPadUI.selectorActive = true
-			end
-			local KelaOptionsPeriod = 
-			{
-				template = "ZO_GamepadFullWidthLeftLabelEntryTemplate",
-				header = GetString(KELA_MAINMENU_TITLE),
-				headerTemplate = "ZO_GamepadMenuEntryFullWidthHeaderTemplate",
-				templateData =
+				local KelaOptionsPeriod = 
 				{
-					text = GetString(KELA_SETTINGS_TRADE_ATTGRAPH_PERIOD),
-					setup = setupRow,
-					callback = callbackRow,
-					visible = function()
-							return SCENE_MANAGER:GetCurrentScene():GetName() == "gamepad_trading_house"
-						end,
-				},
-			}
-			table.insert(dialog.info.parametricList, KelaOptionsPeriod)
+					template = "ZO_GamepadFullWidthLeftLabelEntryTemplate",
+					header = GetString(KELA_MAINMENU_TITLE),
+					headerTemplate = "ZO_GamepadMenuEntryFullWidthHeaderTemplate",
+					templateData =
+					{
+						text = GetString(KELA_SETTINGS_TRADE_ATTGRAPH_PERIOD),
+						setup = setupRow,
+						callback = callbackRow,
+						visible = function()
+								return SCENE_MANAGER:GetCurrentScene():GetName() == "gamepad_trading_house"
+							end,
+					},
+				}
+				table.insert(dialog.info.parametricList, KelaOptionsPeriod)
+			end
+			dialog:setupFunc()
+			if indexToSelect then
+				dialog.entryList:SetSelectedIndexWithoutAnimation(indexToSelect)
+			end
 		end
-		dialog:setupFunc()
-		if indexToSelect then
-			dialog.entryList:SetSelectedIndexWithoutAnimation(indexToSelect)
+		-- The selector exists once its row has been shown.
+		local function KelaHideSelector()
+			if KelaPadUI.selector then
+				KelaPadUI.selector.control:SetHidden(true)
+			end
 		end
-	end
-	local function KelaDeactivateSelector()
-		if not KelaPadUI.selector then return end
-		KelaPadUI.selector:SetValue(KelaPadUI.GetATTAnalysisPeriod())
-		KelaPadUI.selector:Deactivate()
-		KelaPadUI.selectorActive = false
-	end
-	local function KelaUpdateTradingHouseTooltip()
-		if TRADING_HOUSE_GAMEPAD.currentListObject:GetTradingHouseMode() == ZO_TRADING_HOUSE_MODE_LISTINGS then 
-			GAMEPAD_TRADING_HOUSE_LISTINGS:UpdateItemSelectedTooltip(KelaPadUI.TradingHouseSelectedData)
-		elseif TRADING_HOUSE_GAMEPAD.currentListObject:GetTradingHouseMode() == ZO_TRADING_HOUSE_MODE_SELL  then					
-			GAMEPAD_TRADING_HOUSE_SELL:UpdateItemSelectedTooltip(KelaPadUI.TradingHouseSelectedData)
+		local function KelaDeactivateSelector()
+			if not KelaPadUI.selector then return end
+			KelaPadUI.selector:SetValue(KelaPadUI.GetATTAnalysisPeriod())
+			KelaPadUI.selector:Deactivate()
+			KelaPadUI.selectorActive = false
+		end
+		local function KelaUpdateTradingHouseTooltip()
+			if TRADING_HOUSE_GAMEPAD.currentListObject:GetTradingHouseMode() == ZO_TRADING_HOUSE_MODE_LISTINGS then 
+				GAMEPAD_TRADING_HOUSE_LISTINGS:UpdateItemSelectedTooltip(KelaPadUI.TradingHouseSelectedData)
+			elseif TRADING_HOUSE_GAMEPAD.currentListObject:GetTradingHouseMode() == ZO_TRADING_HOUSE_MODE_SELL  then					
+				GAMEPAD_TRADING_HOUSE_SELL:UpdateItemSelectedTooltip(KelaPadUI.TradingHouseSelectedData)
+			end	
+		end
+		local noChoiceCallback = function(dialog)
+			KelaDeactivateSelector()
+			KelaHideSelector()
 		end	
-	end
-    local noChoiceCallback = function(dialog)
-		KelaDeactivateSelector()
-		if KelaPadUI.selector then KelaPadUI.selector.control:SetHidden(true) end
-	end	
-	ESO_Dialogs["TRADING_HOUSE_CHANGE_ACTIVE_GUILD"] =
-	{
-		gamepadInfo =
+		ESO_Dialogs["TRADING_HOUSE_CHANGE_ACTIVE_GUILD"] =
 		{
-			dialogType = GAMEPAD_DIALOGS.PARAMETRIC,
-		},
-		setup = SetupGuildSelectionDialog,
-		blockDialogReleaseOnPress = IsKPUITradingHouseSettingEnabled() and true,
-		title =
-		{
-			text = SI_GAMEPAD_TRADING_HOUSE_GUILD_SELECTION,
-		},
-		buttons =
-		{
-			[1] =
+			gamepadInfo =
 			{
-				text = SI_GAMEPAD_SELECT_OPTION,
-				callback = function(dialog)
-					local data = dialog.entryList:GetTargetData()
-					if IsKPUITradingHouseSettingEnabled() then
-						if data.guildId then
-							dialog.info.blockDialogReleaseOnPress = false
-							-- Route through the selector manager so the choice is persisted.
-							-- Calling SelectTradingHouseGuildId directly changes the active guild
-							-- only until the trading-house scene is shown again, which resets it
-							-- from the saved guild id.
-							ZO_GUILD_SELECTOR_MANAGER:SetSelectedGuildStoreId(data.guildId)
-							KelaPadUI.selector.control:SetHidden(true)
-							zo_callLater(KelaUpdateTradingHouseTooltip, 150)
-						else
-							if KelaPadUI.selectorActive then
-								local amount = KelaPadUI.selector:GetValue()
-								if amount == 0 then amount = 1 end
-								KelaPadUI.SetSetting(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD, amount, true)
-								KelaDeactivateSelector()						
-							elseif data and data.callback then
-								data.callback(dialog)
-							end					
-						end
-					else
-						if data.guildId then
-							ZO_GUILD_SELECTOR_MANAGER:SetSelectedGuildStoreId(data.guildId)
-						end
-					end
-				end
+				dialogType = GAMEPAD_DIALOGS.PARAMETRIC,
 			},
-
-			[2] =
+			setup = SetupGuildSelectionDialog,
+			blockDialogReleaseOnPress = IsKPUITradingHouseSettingEnabled() and true,
+			title =
 			{
-				text = SI_DIALOG_EXIT,
-				callback = function(dialog)
-					if IsKPUITradingHouseSettingEnabled() then
-						if KelaPadUI.selectorActive then
-							KelaDeactivateSelector()
+				text = SI_GAMEPAD_TRADING_HOUSE_GUILD_SELECTION,
+			},
+			buttons =
+			{
+				[1] =
+				{
+					text = SI_GAMEPAD_SELECT_OPTION,
+					callback = function(dialog)
+						local data = dialog.entryList:GetTargetData()
+						if IsKPUITradingHouseSettingEnabled() then
+							if data.guildId then
+								dialog.info.blockDialogReleaseOnPress = false
+								-- Route through the selector manager so the choice is persisted.
+								-- Calling SelectTradingHouseGuildId directly changes the active guild
+								-- only until the trading-house scene is shown again, which resets it
+								-- from the saved guild id.
+								ZO_GUILD_SELECTOR_MANAGER:SetSelectedGuildStoreId(data.guildId)
+								KelaHideSelector()
+								zo_callLater(KelaUpdateTradingHouseTooltip, 150)
+							else
+								if KelaPadUI.selectorActive then
+									local amount = KelaPadUI.selector:GetValue()
+									if amount == 0 then amount = 1 end
+									KelaPadUI.SetSetting(KelaPadUI.Setting.SYSTEM, KelaPadUI.Setting.PANEL_TRADE_ATT_PERIOD, amount, true)
+									KelaDeactivateSelector()						
+								elseif data and data.callback then
+									data.callback(dialog)
+								end					
+							end
 						else
-							KelaPadUI.selector.control:SetHidden(true)
-							dialog.info.blockDialogReleaseOnPress = false
-						end	
-						zo_callLater(KelaUpdateTradingHouseTooltip, 150)
+							if data.guildId then
+								ZO_GUILD_SELECTOR_MANAGER:SetSelectedGuildStoreId(data.guildId)
+							end
+						end
 					end
-				end
-			}
-		},
-        noChoiceCallback = noChoiceCallback,
-	}
+				},
+
+				[2] =
+				{
+					text = SI_DIALOG_EXIT,
+					callback = function(dialog)
+						if IsKPUITradingHouseSettingEnabled() then
+							if KelaPadUI.selectorActive then
+								KelaDeactivateSelector()
+							else
+								KelaHideSelector()
+								dialog.info.blockDialogReleaseOnPress = false
+							end	
+							zo_callLater(KelaUpdateTradingHouseTooltip, 150)
+						end
+					end
+				}
+			},
+			noChoiceCallback = noChoiceCallback,
+		}
 	end
 end

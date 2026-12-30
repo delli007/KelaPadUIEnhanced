@@ -9,8 +9,7 @@ file, a constant that does not exist.
 Everything the add-on shares lives in one global table, KelaPadUI. Any other
 global assignment, at file scope or inside a function, is flagged unless the
 name is in ALLOWED_GLOBALS: make it local, or a KelaPadUI field if other files
-need it. XML bodies call KelaPadUI fields (for example KelaPadUI.SetsOnInitialize(self)),
-so no XML handler needs a global. (The KELA_* string IDs are created by ZO_CreateStringId,
+need it. (The KELA_* string IDs are created by ZO_CreateStringId,
 not by assignment, so they are not affected.)
 
 A read of KelaPadUI.X (or KelaPadUI.X.Y when every assignment to KelaPadUI.X is

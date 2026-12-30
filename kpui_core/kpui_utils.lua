@@ -44,8 +44,9 @@ end
 
 -- The fragments every full-screen gamepad screen shares, after the screen's own.
 function KelaPadUI.AddScreenFragments(scene, ...)
-	for _, fragment in ipairs({ ... }) do
-		scene:AddFragment(fragment)
+	-- select, not ipairs: a nil argument must not hide the ones after it.
+	for index = 1, select("#", ...) do
+		scene:AddFragment((select(index, ...)))
 	end
 	scene:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW)
 	scene:AddFragmentGroup(FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_RIGHT)

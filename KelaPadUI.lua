@@ -75,18 +75,6 @@ local function KelaWarnLegacyAddon()
 	end)
 end
 
---KelaPadUI scenes
-local kelaSetsScene = SCENE_MANAGER:GetScene("kelaSets")
-local kelaSetsListFragment = ZO_FadeSceneFragment:New(Kela_Sets_List_Gamepad)
-kelaSetsScene:AddFragmentGroup(FRAGMENT_GROUP.GAMEPAD_DRIVEN_UI_WINDOW)
-kelaSetsScene:AddFragmentGroup(FRAGMENT_GROUP.FRAME_TARGET_GAMEPAD_RIGHT)
-kelaSetsScene:AddFragment(kelaSetsListFragment)
-kelaSetsScene:AddFragment(GAMEPAD_NAV_QUADRANT_1_BACKGROUND_FRAGMENT)
-kelaSetsScene:AddFragment(GAMEPAD_NAV_QUADRANT_2_3_4_BACKGROUND_FRAGMENT)
-kelaSetsScene:AddFragment(MINIMIZE_CHAT_FRAGMENT)
-kelaSetsScene:AddFragment(GAMEPAD_MENU_SOUND_FRAGMENT)
-GAMEPAD_TOOLTIPS:AddTooltipInstantScene(GAMEPAD_RIGHT_TOOLTIP, kelaSetsScene)
-
 -----------------------
 --Options Root Scene
 -----------------------
@@ -209,7 +197,7 @@ local function KelaPadUI_OnLoaded(eventType, addonName)
 		KelaPadUI.SetupGroupMenuFix()
 	end
 
-	KelaPadUI.SetsList:SetMasterSetsList()
+	KelaPadUI.SetupSets()
 
 	local hasTradingProvider = TamrielTradeCentre ~= nil or ArkadiusTradeTools ~= nil or MasterMerchant ~= nil
 	if hasTradingProvider and IsFeatureEnabled(KelaPadUI.Setting.PANEL_TRADE_ENABLED) then

@@ -24,6 +24,9 @@ is open, what we do on purpose, and which review findings were wrong. The finish
 | Hooks on objects such as `GAMEPAD_GROUP_MENU` | Their classes are file-local, so the class cannot be hooked. |
 | Probe for `ZO_BATTLEGROUND_SCOREBOARD_PLAYER_SMALL_ROW_HEIGHT_GAMEPAD` | Defined only on the test server (12.2.0). It turns our fix off once the game has its own. |
 | Local chat lines (rapport, Tome claims, Group Finder) | Only the player sees them, and each has a setting. "WTB" only fills the chat box; the player sends it. |
+| Our tooltip class overrides methods of `ZO_GamepadTooltip` | `KPUI_GamepadTooltip` inherits it and overrides `Initialize`, `InitializeTooltip`, `ClearLines` and `ClearStatusLabel` on our own object. The game's class and its tooltips are untouched. Its layout call is a copy because the game's is a local function. |
+| Larger text in the game's menus | Row setups call `SetFont` on the game's labels, and `RedefineTooltipStyles` changes the shared tooltip styles. The game has no setting for either, and readable text is a main feature. A cleaner way would replace it. |
+| The sales graph uses Arkadius Trade Tools' internals | `KelaAddGraphDot` replaces `AddDot` on our own graph, and reads its fields, to draw the current TTC and ATT prices as wider marks. ATT's graphs are untouched. Check it after an ATT update. |
 
 ## False positives
 

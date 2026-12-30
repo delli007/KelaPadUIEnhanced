@@ -31,8 +31,6 @@ kpui_core/kpui_settings_gamepad.lua
 kpui_core/kpui_tooltip_gamepad.lua
 
 kpui_features/sets/kpui_sets_gamepad.lua
-kpui_features/sets/kpui_sets_gamepad.xml
-kpui_features/sets/kpui_sets_list_gamepad.xml
 
 kpui_features/kpui_trait_research_gamepad.lua
 

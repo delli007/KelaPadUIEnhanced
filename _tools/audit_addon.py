@@ -2,7 +2,7 @@
 """Static audit for KelaPadUI Enhanced.
 
 Checks manifest entries, add-on identity (folder, manifest, runtime name, event
-namespaces), Lua syntax, XML well-formedness and the frozen XML allowlist,
+namespaces), Lua syntax, no XML (UI is built in Lua),
 Cyrillic text (except localized `kpui_lang` files), removed references,
 commented debug lines, TODO markers, direct SI constant assignments, setting ID
 allocation, version consistency, BOM/U+FFFD encoding damage, broken quoted
@@ -19,7 +19,6 @@ import re
 import shutil
 import subprocess
 import sys
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -221,13 +220,6 @@ SETTING_BLOCKS = (
     (7800, 7899, "action bar"),
     (7900, 7999, "reserve"),
 )
-# Legacy XML files, grandfathered. New UI is built in Lua; this allowlist exists
-# so the set can only shrink. Adding a file here is a deliberate exception to
-# the Lua-first rule in AGENTS.md, not a routine step.
-XML_ALLOWLIST = {
-    "kpui_features/sets/kpui_sets_list_gamepad.xml",
-    "kpui_features/sets/kpui_sets_gamepad.xml",
-}
 CHANGELOG = ROOT / "changelog.txt"
 QUOTED_KELA_GETSTRING = re.compile(r'GetString\(\s*"(KELA_[A-Z0-9_]+)"\s*\)')
 EVENT_NAMESPACE = re.compile(
@@ -487,18 +479,7 @@ def check_xml():
     checked = 0
     for path in iter_files({".xml"}):
         checked += 1
-        relative = path.relative_to(ROOT).as_posix()
-        if relative not in XML_ALLOWLIST:
-            errors.append(
-                "XML: {} is not in XML_ALLOWLIST; build new UI in Lua "
-                "(see AGENTS.md)".format(relative)
-            )
-        try:
-            ET.parse(path)
-        except Exception as exc:  # noqa: BLE001 - report parser message
-            errors.append("XML: {}: {}".format(relative, exc))
-    for relative in sorted(XML_ALLOWLIST - {path.relative_to(ROOT).as_posix() for path in iter_files({".xml"})}):
-        errors.append("XML allowlist entry does not exist: {}".format(relative))
+        errors.append("XML: {}: build UI in Lua (see AGENTS.md)".format(path.relative_to(ROOT).as_posix()))
     return errors, checked
 
 
@@ -910,7 +891,6 @@ def main():
     print("Lua interpreter:", LUA53 if LUA53 else "not found")
     print("Lua files checked:", lua_count)
     print("XML files checked:", xml_count)
-    print("XML allowlist: {} frozen legacy file(s)".format(len(XML_ALLOWLIST)))
     print("Virtual templates checked:", virtual_count)
     if dialog_hook_errors:
         print("Dialog hook guard: {} violation(s)".format(len(dialog_hook_errors)))

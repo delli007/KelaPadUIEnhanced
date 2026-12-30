@@ -348,11 +348,12 @@ end
 -- ---------------------------------------------------------------------------
 
 function source:GetFilters()
+	local IS_REQUIRED = true
 	return
 	{
 		Filter.SearchFilter(self, "search"),
-		Filter.ChoiceFilter(self, "server", GetString(KELA_CHARACTER_KNOWLEDGE_SERVER), GetServerOptions),
-		Filter.ChoiceFilter(self, "charId", GetString(KELA_CHARACTER_KNOWLEDGE_CHARACTER), GetCharacterOptions),
+		Filter.ChoiceFilter(self, "server", GetString(KELA_CHARACTER_KNOWLEDGE_SERVER), GetServerOptions, IS_REQUIRED),
+		Filter.ChoiceFilter(self, "charId", GetString(KELA_CHARACTER_KNOWLEDGE_CHARACTER), GetCharacterOptions, IS_REQUIRED),
 		Filter.ChoiceFilter(self, "category", GetString(KELA_CHARACTER_KNOWLEDGE_TYPE), GetTypeOptions),
 		Filter.ChoiceFilter(self, "quality", GetString(KELA_CHARACTER_KNOWLEDGE_QUALITY), Filter.GetQualityOptions),
 		Filter.ChoiceFilter(self, "known", GetString(KELA_CHARACTER_KNOWLEDGE_KNOWN), GetKnownOptions),

@@ -403,17 +403,17 @@ local function FillQualities(control, itemLink, links, lastControl)
 		for _, quality in ipairs(TradingHouse.ITEM_QUALITIES) do
 			local info = pricesByQuality[quality] and pricesByQuality[quality][provider.id]
 			if info and info.Avg ~= 0 then
-				local row = AddPriceRow(control, sourceName, info, GetItemQualityColor(GetItemLinkDisplayQuality(links[quality])))
-				-- The number of lots says something only once a lot held more than one.
+				AddPriceRow(control, sourceName, info, GetItemQualityColor(GetItemLinkDisplayQuality(links[quality])))
 				hasStack = hasStack or info.AmountCount ~= info.EntryCount
-				if not hasStack then
-					SetTexts(row, { Lots = "" })
-				end
 				sourceName = " "
 			end
 		end
 	end
+	-- The number of lots says something only when a lot held more than one.
 	SetTexts(control.header, { Lots = hasStack and GetString(KELA_TRADING_LOTS) or "" })
+	for index = 1, control.rowCount do
+		control.rows[index].labels.Lots:SetHidden(not hasStack)
+	end
 	return EndTable(control), control.rowCount > 0
 end
 

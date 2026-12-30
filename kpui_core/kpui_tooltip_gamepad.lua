@@ -133,8 +133,10 @@ function KPUI_GamepadTooltip:InitializeTooltip(tooltipType, window, prefix, quad
         bgFragment = bgFragment,
         darkBgFragment = darkBgFragment,
         autoShowBg = true,
+        defaultAutoShowBg = true,
         bgType = bgType,
         resetScroll = true,
+        scrollIndicatorSide = scrollIndicatorSide,
     }
     self:SetScrollIndicatorSide(tooltipType, scrollIndicatorSide)
 end
@@ -235,8 +237,8 @@ local function AddComparedSet(tooltip, data)
 	AddSetBonuses(tooltip, data)
 end
 
-function KelaPadUI.TooltipLayouts.LayoutSetTooltip(self, data)
-	local comparedData = KelaPadUI.SetsList.comparedSetData
+-- A set, or a set below the one it is compared with.
+function KelaPadUI.TooltipLayouts.LayoutSetTooltip(self, data, comparedData)
 	if comparedData then
 		AddComparedSet(self, comparedData)
 		local divider = self:AcquireSection(self:GetStyle("bodySection"))
@@ -256,7 +258,7 @@ function KelaPadUI.TooltipLayouts.LayoutSetTooltip(self, data)
 
 		if data.setZoneNames then 
 			local ZoneText
-			if data.setDropMechanic and data.DMText then
+			if data.DMText then
 				ZoneText = GetString(KELA_SETSLIST_HEADER_DROPZONE)..": "..colors.COLOR_WHITE:Colorize(tostring(data.setZoneNames)).." ("..data.DMText..")"
 			else
 				ZoneText = GetString(KELA_SETSLIST_HEADER_DROPZONE)..": "..colors.COLOR_WHITE:Colorize(tostring(data.setZoneNames))
@@ -307,7 +309,7 @@ function KelaPadUI.TooltipLayouts.LayoutSetTooltip(self, data)
 		
 		AddSetBonuses(self, data, true)
 
-		if data.setDropMechanic then 
+		if data.DMTextFull then 
 			local bodySection = self:AcquireSection(self:GetStyle("bodySection"))	
 			bodySection:AddLine(colors.COLOR_WHITE:Colorize(GetString(KELA_SETS_TOOLTIP_DROPMECHANIC)), self:GetStyle("bodyDescription"))
 			self:AddSection(bodySection)
